@@ -3,13 +3,13 @@
 // This file is subject to the license terms in the LICENSE file
 // found in the top-level of this distribution
 
-#include <stormkit/engine/render/framegraphs/GraphResource.mpp>
+#include <stormkit/engine/render/framegraph/GraphResource.mpp>
 
 namespace stormkit::engine {
     /////////////////////////////////////
     /////////////////////////////////////
     GraphResourceBase::GraphResourceBase(std::string name, GraphID creator)
-        : m_creator { creator } {
+        : m_creator { creator }, m_name { std::move(name) } {
         static GraphID s_next_id = 0;
 
         m_id = s_next_id++;
