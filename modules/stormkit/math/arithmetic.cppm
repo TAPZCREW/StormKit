@@ -14,11 +14,22 @@ import std;
 import stormkit.core.meta.concepts;
 import stormkit.core.types;
 import stormkit.core.typesafe.safecasts;
+import stormkit.core.ranges.numeric_range;
+
+using namespace stormkit::literals;
 
 export namespace stormkit::math {
     template<meta::arithmetic T>
     [[nodiscard]]
     constexpr auto floor(T v) noexcept -> T;
+
+    template<meta::arithmetic T>
+    [[nodiscard]]
+    constexpr auto ln(T v) noexcept -> T;
+
+    template<meta::arithmetic T>
+    [[nodiscard]]
+    constexpr auto log10(T v) noexcept -> T;
 
     template<meta::arithmetic T>
     [[nodiscard]]
@@ -74,6 +85,42 @@ namespace stormkit::math {
         // } else {
         return as<T>(std::floor(v));
         // }
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<meta::arithmetic T>
+    STORMKIT_CONST STORMKIT_FORCE_INLINE
+    constexpr auto log(T v) noexcept -> T {
+        if consteval {
+            auto v_ = as<f64>(v);
+
+            const auto z  = (v_ - 1.) / (v_ + 1.);
+            const auto z2 = z * z;
+
+            auto term = z;
+            auto sum  = 0.;
+            for (auto i : range(15)) {
+                sum += term / as<f64>(2 * i + 1);
+                term *= z2;
+            }
+            return as<T>(2. * sum);
+        } else {
+            return as<T>(std::log(v));
+        }
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<meta::arithmetic T>
+    STORMKIT_CONST STORMKIT_FORCE_INLINE
+    constexpr auto log10(T v) noexcept -> T {
+        if consteval {
+            constexpr auto ln10_factor = f64 { 2.3025850929940456840179914546844 };
+            return as<T>(as<f64>(log(v)) / ln10_factor);
+        } else {
+            return as<T>(std::log10(v));
+        }
     }
 
     ////////////////////////////////////////

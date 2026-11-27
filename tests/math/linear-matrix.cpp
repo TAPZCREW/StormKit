@@ -11,7 +11,11 @@ import stormkit.test;
 #include <stormkit/test/test_macro.hpp>
 
 using namespace stormkit;
+using namespace stormkit::math::literals;
 using namespace std::literals;
+
+using stormkit::math::col;
+using stormkit::math::row;
 
 namespace {
     auto _ = test::test_suite {
@@ -37,17 +41,17 @@ namespace {
           { "linear.matrix.operator[]",
             [] static {
                 auto a = math::imat4 { 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 3, 4, 0, 0, 0 };
-                EXPECTS(a[0]->x == 0);
-                EXPECTS(a[0]->y == 1);
-                EXPECTS(a[0][0] == 0);
-                EXPECTS(a[0][1] == 1);
+                EXPECTS((a[0, 0] == 0));
+                EXPECTS((a[0, 1] == 1));
+                EXPECTS((a[row, 0][0] == 0));
+                EXPECTS((a[row, 0][1] == 1));
                 EXPECTS((a[0, 0] == 0));
                 EXPECTS((a[0, 1] == 1));
 
-                a[0]->y = 5;
+                a[0, 1] = 5;
 
-                EXPECTS(a[0]->y == 5);
-                EXPECTS(a[0][1] == 5);
+                EXPECTS((a[0, 1] == 5));
+                EXPECTS((a[0_row][1] == 5));
                 EXPECTS((a[0, 1] == 5));
             } },
           {
@@ -66,7 +70,7 @@ namespace {
             "linear.matrix.transpose",
             [] static {
                 const auto a = math::mat3x4<i32> {
-                    { math::ivec4 { 0, 1, 0, 0 }, math::ivec4 { 0, 0, 2, 0 }, math::ivec4 { 0, 0, 0, 3 } }
+                    { 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 3 }
                 };
 
                 const auto result = math::transpose(a);
@@ -96,7 +100,9 @@ namespace {
 
                 EXPECTS((result[0, 1] == 0));
                 EXPECTS((result[1, 2] == 0));
-            },
+            }
+
+            ,
           }, {
             "linear.matrix.is_inversible",
             [] static {
@@ -238,6 +244,7 @@ namespace {
                 auto a = math::imat4x3 {
                     { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 }
                 };
+                using T = decltype(a);
 
                 const auto as_string = as<string>(a);
                 EXPECTS((as_string == OUTPUT));

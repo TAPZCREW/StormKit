@@ -19,6 +19,7 @@ module;
 export module stormkit.core.types;
 
 import std;
+export import mdspan;
 
 namespace stdp = std::pmr;
 
@@ -120,8 +121,13 @@ export {
         template<typename T, std::size_t Extent = std::dynamic_extent>
         using array_view = std::span<T, Extent>;
 
-        template<typename T, class Extents, class LayoutPolicy = std::layout_right, class AccessorPolicy = std::default_accessor<T>>
-        using mdarray_view = std::mdspan<T, Extents, LayoutPolicy, AccessorPolicy>;
+        // template<typename T, class Extents, class LayoutPolicy = std::layout_right, class AccessorPolicy =
+        // std::default_accessor<T>> using mdarray_view = std::mdspan<T, Extents, LayoutPolicy, AccessorPolicy>;
+        template<typename T,
+                 class Extents,
+                 class LayoutPolicy   = std26::layout_right,
+                 class AccessorPolicy = std26::default_accessor<T>>
+        using mdarray_view = std26::mdspan<T, Extents, LayoutPolicy, AccessorPolicy>;
 
         using std::basic_string;
         using std::basic_string_view;

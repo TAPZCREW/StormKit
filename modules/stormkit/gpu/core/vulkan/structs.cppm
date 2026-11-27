@@ -78,8 +78,8 @@ namespace stormkit::gpu {
                               const math::irect&        rect,
                               core::source_location_arg location) noexcept -> VkRect2D {
         return VkRect2D {
-            .offset = { rect.x,                    rect.y                     },
-            .extent = { as<u32>(rect.width.value), as<u32>(rect.height.value) }
+            .offset = { rect->x,              rect->y               },
+            .extent = { as<u32>(rect->width), as<u32>(rect->height) }
         };
     }
 
@@ -89,12 +89,12 @@ namespace stormkit::gpu {
     constexpr auto tag_invoke(cmeta::tag<core::as<VkViewport>>, const viewport& viewport, core::source_location_arg) noexcept
       -> VkViewport {
         return VkViewport {
-            .x        = viewport.position.x(),
-            .y        = viewport.position.y(),
+            .x        = viewport.position->x,
+            .y        = viewport.position->y,
             .width    = viewport.extent.width,
             .height   = viewport.extent.height,
-            .minDepth = viewport.depth.x(),
-            .maxDepth = viewport.depth.y(),
+            .minDepth = viewport.depth->x,
+            .maxDepth = viewport.depth->y,
         };
     }
 
@@ -104,7 +104,7 @@ namespace stormkit::gpu {
     constexpr auto tag_invoke(cmeta::tag<core::as<VkRect2D>>, const scissor& scissor, core::source_location_arg) noexcept
       -> VkRect2D {
         return VkRect2D {
-            .offset = { scissor.offset.x(),   scissor.offset.y()    },
+            .offset = { scissor.offset->x,    scissor.offset->y     },
             .extent = { scissor.extent.width, scissor.extent.height }
         };
     }
@@ -127,7 +127,7 @@ namespace stormkit::gpu {
         STORMKIT_FORCE_INLINE
         STORMKIT_PURE
     constexpr auto tag_invoke(cmeta::tag<core::as<Out>>, const math::ivec2& vector, core::source_location_arg) noexcept -> Out {
-        return Out { .x = vector.x, .y = vector.y };
+        return Out { .x = vector->x, .y = vector->y };
     }
 
     /////////////////////////////////////
@@ -136,7 +136,7 @@ namespace stormkit::gpu {
         STORMKIT_FORCE_INLINE
         STORMKIT_PURE
     constexpr auto tag_invoke(cmeta::tag<core::as<Out>>, const math::ivec3& vector, core::source_location_arg) noexcept -> Out {
-        return Out { .x = vector.x, .y = vector.y, .z = vector.z };
+        return Out { .x = vector->x, .y = vector->y, .z = vector->z };
     }
 
     /////////////////////////////////////

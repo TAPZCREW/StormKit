@@ -2,6 +2,7 @@ add_requires("frozen", { system = false, configs = { modules = true, std_import 
 add_requires("unordered_dense", { system = false, configs = { modules = true, std_import = true } })
 add_requires("nontype_functional main")
 add_requires("status-code", { system = false })
+add_requires("mdspan")
 
 local src_core_dir = path.join(src_dir, "core")
 local module_core_dir = path.join(module_dir, "core")
@@ -44,7 +45,7 @@ target("core", function()
     add_headerfiles(path.join(include_dir, "(stormkit/core/**.hpp)"), "$(builddir)/.gens/include/(stormkit/core/*.hpp)")
     add_includedirs(include_dir, { public = true })
 
-    add_packages("frozen", "unordered_dense", "nontype_functional", "status-code", { public = true })
+    add_packages("frozen", "unordered_dense", "nontype_functional", "status-code", "mdspan", { public = true })
 
     on_config(function(target)
         local output, errors = os.iorunv("git", { "rev-parse", "--abbrev-ref", "HEAD" })

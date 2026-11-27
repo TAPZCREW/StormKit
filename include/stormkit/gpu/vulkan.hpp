@@ -2,19 +2,22 @@
 // This file is subject to the license terms in the LICENSE file
 // found in the top-level of this distribution
 
+#ifndef STORMKIT_GPU_VULKAN_HPP
+#define STORMKIT_GPU_VULKAN_HPP
+
 #include <stormkit/core/platform_macro.hpp>
 
 #ifdef STORMKIT_DEFINE_VK_PLATFORM
-    #ifdef STORMKIT_OS_IS_LINUX
+    #if STORMKIT_OS_IS_LINUX
         #define VK_USE_PLATFORM_XCB_KHR
         #define VK_USE_PLATFORM_WAYLAND_KHR
-    #elifdef STORMKIT_OS_IS_WINDOWS
+    #elif STORMKIT_OS_IS_WINDOWS
         #define VK_USE_PLATFORM_WIN32_KHR
         #include <stormkit/core/platform/windows.hpp>
         #undef OPAQUE
-    #elifdef STORMKIT_OS_IS_MACOS
+    #elif STORMKIT_OS_IS_MACOS
         #define VK_USE_PLATFORM_MACOS_MVK
-    #elifdef STORMKIT_OS_IS_IOS
+    #elif STORMKIT_OS_IS_IOS
         #define VK_USE_PLATFORM_IOS_MVK
     #endif
 #endif
@@ -40,4 +43,6 @@
             const auto _result = line;                      \
             core::ensures(_result == vk::Result::eSuccess); \
         }
+#endif
+
 #endif

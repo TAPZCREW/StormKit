@@ -15,49 +15,78 @@ import stormkit.core.typesafe.safecasts;
 import stormkit.core.typesafe.checked_value;
 import stormkit.core.types;
 import stormkit.core.hash;
+import stormkit.core.containers.accessor;
 
 import stormkit.math.arithmetic;
 import stormkit.math.extent;
 import stormkit.math.linear.vector;
 
+namespace cmeta = stormkit::core::meta;
+
 export namespace stormkit::math {
-    template<core::meta::arithmetic T>
-    struct rect {
+    template<typename Storage_type, cmeta::arithmetic T>
+    struct width_accessor {
+        element_accessor<Storage_type, T, 2> width;
+    };
+
+    template<typename Storage_type, cmeta::arithmetic T>
+    struct height_accessor {
+        element_accessor<Storage_type, T, 3> height;
+    };
+
+    template<typename Storage_type, cmeta::arithmetic T>
+    struct left_accessor {
+        element_accessor<Storage_type, T, 0> left;
+    };
+
+    template<typename Storage_type, cmeta::arithmetic T>
+    struct top_accessor {
+        element_accessor<Storage_type, T, 1> top;
+    };
+
+    template<typename Storage_type, cmeta::arithmetic T>
+    struct right_accessor {
+        element_accessor<Storage_type, T, 2> right;
+    };
+
+    template<typename Storage_type, cmeta::arithmetic T>
+    struct bottom_accessor {
+        element_accessor<Storage_type, T, 3> bottom;
+    };
+} // namespace stormkit::math
+
+namespace stormkit::math {
+    template<cmeta::arithmetic T>
+    using rect_base = vec_base<T,
+                               4,
+                               cmeta::bind_back<x_accessor, T>::template type,
+                               cmeta::bind_back<y_accessor, T>::template type,
+                               cmeta::bind_back<width_accessor, T>::template type,
+                               cmeta::bind_back<height_accessor, T>::template type>;
+    template<cmeta::arithmetic T>
+    using bounding_rect_base = vec_base<T,
+                                        4,
+                                        cmeta::bind_back<left_accessor, T>::template type,
+                                        cmeta::bind_back<top_accessor, T>::template type,
+                                        cmeta::bind_back<right_accessor, T>::template type,
+                                        cmeta::bind_back<bottom_accessor, T>::template type>;
+} // namespace stormkit::math
+
+export namespace stormkit::math {
+    template<cmeta::arithmetic T>
+    struct rect: rect_base<T> {
         using value_type = T;
-
-        value_type           x      = value_type { 0 };
-        value_type           y      = value_type { 0 };
-        positive<value_type> width  = value_type { 0 };
-        positive<value_type> height = value_type { 0 };
-
-        constexpr auto position() const noexcept -> vec2<value_type>;
-        constexpr auto extent() const noexcept -> extent2<value_type>;
-
-        template<core::meta::arithmetic U>
-        constexpr auto to() const noexcept -> rect<U>;
+        using rect_base<T>::operator->;
     };
 
     using irect = rect<i32>;
     using urect = rect<u32>;
     using frect = rect<f32>;
 
-    template<core::meta::arithmetic T>
-    rect(T, T, T, T) -> rect<T>;
-
-    template<core::meta::arithmetic T>
-    struct bounding_rect {
+    template<cmeta::arithmetic T>
+    struct bounding_rect: bounding_rect_base<T> {
         using value_type = T;
-
-        value_type left   = value_type { 0 };
-        value_type top    = value_type { 0 };
-        value_type right  = value_type { 0 };
-        value_type bottom = value_type { 0 };
-
-        constexpr auto topleft() const noexcept -> vec2<value_type>;
-        constexpr auto bottomright() const noexcept -> vec2<value_type>;
-
-        template<core::meta::arithmetic U>
-        constexpr auto to() const noexcept -> rect<U>;
+        using bounding_rect_base<T>::operator->;
     };
 
     using ibounding_rect = bounding_rect<i32>;
@@ -99,58 +128,6 @@ export namespace stormkit::math {
 } // namespace stormkit::math
 
 namespace stormkit::math {
-    ////////////////////////////////////////
-    ////////////////////////////////////////
-    template<core::meta::arithmetic T>
-    STORMKIT_FORCE_INLINE STORMKIT_PURE
-    constexpr auto rect<T>::position() const noexcept -> vec2<T> {
-        return { x, y };
-    }
-
-    ////////////////////////////////////////
-    ////////////////////////////////////////
-    template<core::meta::arithmetic T>
-    STORMKIT_FORCE_INLINE STORMKIT_PURE
-    constexpr auto rect<T>::extent() const noexcept -> extent2<T> {
-        return { width.value, height.value };
-    }
-
-    ////////////////////////////////////////
-    ////////////////////////////////////////
-    template<core::meta::arithmetic T>
-    template<core::meta::arithmetic U>
-    STORMKIT_FORCE_INLINE
-    STORMKIT_PURE
-    constexpr auto rect<T>::to() const noexcept -> rect<U> {
-        return { as<U>(x), as<U>(y), as<U>(width), as<U>(height) };
-    }
-
-    ////////////////////////////////////////
-    ////////////////////////////////////////
-    template<core::meta::arithmetic T>
-    STORMKIT_FORCE_INLINE STORMKIT_PURE
-    constexpr auto bounding_rect<T>::topleft() const noexcept -> vec2<T> {
-        return { left, top };
-    }
-
-    ////////////////////////////////////////
-    ////////////////////////////////////////
-    template<core::meta::arithmetic T>
-    STORMKIT_FORCE_INLINE STORMKIT_PURE
-    constexpr auto bounding_rect<T>::bottomright() const noexcept -> vec2<T> {
-        return { right, bottom };
-    }
-
-    ////////////////////////////////////////
-    ////////////////////////////////////////
-    template<core::meta::arithmetic T>
-    template<core::meta::arithmetic U>
-    STORMKIT_FORCE_INLINE
-    STORMKIT_PURE
-    constexpr auto bounding_rect<T>::to() const noexcept -> rect<U> {
-        return { as<U>(left), as<U>(top), as<U>(right), as<U>(bottom) };
-    }
-
     ////////////////////////////////////////
     ////////////////////////////////////////
     template<core::meta::arithmetic T>

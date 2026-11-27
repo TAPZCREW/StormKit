@@ -187,9 +187,41 @@ namespace stormkit { inline namespace core { namespace meta::details {
     struct replace_first<A, C<B, D, Ts...>> {
         using type = C<A, D, Ts...>;
     };
+
+    template<template<class...> typename C, typename... Bind_args>
+    struct bind_back {
+        template<class... Front_args>
+        using type = C<Front_args..., Bind_args...>;
+    };
+
+    template<template<class...> typename C, typename... Bind_args>
+    struct bind_front {
+        template<class... Back_args>
+        using type = C<Bind_args..., Back_args...>;
+    };
 }}} // namespace stormkit::core::meta::details
 
 export namespace stormkit { inline namespace core { namespace meta {
+    /*
+    template<template<class...> typename C, typename... Bind_args>
+    using bind_back = typename details::bind_back<C, Bind_args...>::type;
+
+    template<template<class...> typename C, typename... Bind_args>
+    using bind_front = typename details::bind_front<C, Bind_args...>::type;
+    */
+
+    template<template<class...> typename C, typename... Bind_args>
+    struct bind_back {
+        template<class... Front_args>
+        using type = C<Front_args..., Bind_args...>;
+    };
+
+    template<template<class...> typename C, typename... Bind_args>
+    struct bind_front {
+        template<class... Back_args>
+        using type = C<Bind_args..., Back_args...>;
+    };
+
     template<typename T>
     using to_plain_type = std::remove_cvref_t<T>;
 

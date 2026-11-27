@@ -61,17 +61,16 @@ using namespace stormkit::literals;
 export namespace stormkit::math {
     template<cmeta::arithmetic T, usize N>
     struct vec;
-}
 
-namespace stormkit::math {
-    template<cmeta::arithmetic T, usize N, template<class, class> typename... Bound_accessors>
+    template<cmeta::arithmetic T, usize N, template<class> typename... Bound_accessors>
     struct STORMKIT_TRIVIALLY_RELOCATABLE alignas(array<T, N>) vec_base {
         using value_type   = T;
         using storage_type = array<T, N>;
-        using size_type    = usize;
+        template<bool Const>
+        using view_type = mdarray_view<meta::conditional<Const, const T, T>, std26::extents<usize, N>>;
+        using size_type = usize;
         template<typename Self>
-        using accessor_view_type = accessor_view<T,
-                                                 meta::forward_ref_to<Self, meta::forward_const_to<Self, storage_type>>,
+        using accessor_view_type = accessor_view<meta::forward_ref_to<Self, meta::forward_const_to<Self, storage_type>>,
                                                  Bound_accessors...>;
 
         using reference       = value_type&;
@@ -98,8 +97,8 @@ namespace stormkit::math {
 
         template<typename Self>
         [[nodiscard]]
-        constexpr auto operator[](this Self& self STORMKIT_LIFETIMEBOUND, size_type i) noexcept
-          -> conditional_reference<cmeta::const_qualified<Self>>;
+        constexpr auto operator[](this Self&& self STORMKIT_LIFETIMEBOUND, size_type i) noexcept
+          -> conditional_reference<cmeta::const_qualified<cmeta::remove_refs_of<Self>>>;
 
         template<typename Self>
         [[nodiscard]]
@@ -137,6 +136,12 @@ namespace stormkit::math {
         template<typename Self>
         constexpr auto swap(this Self& self, Self& other) noexcept -> void;
 
+        template<typename Self>
+        [[nodiscard]]
+        constexpr operator view_type<cmeta::const_qualified<Self>>(this Self& self STORMKIT_LIFETIMEBOUND) noexcept;
+
+        [[nodiscard]]
+        static constexpr auto size() noexcept -> size_type;
         [[nodiscard]]
         static constexpr auto extent() noexcept -> size_type;
 
@@ -145,58 +150,49 @@ namespace stormkit::math {
             requires(sizeof...(Bound_accessors) > 0);
     };
 
-    template<cmeta::arithmetic T, typename Storage_type>
+    template<typename Storage_type, cmeta::arithmetic T>
     struct x_accessor {
-        element_accessor<T, Storage_type, 0> x;
+        element_accessor<Storage_type, T, 0> x;
     };
 
-    template<cmeta::arithmetic T, typename Storage_type>
+    template<typename Storage_type, cmeta::arithmetic T>
     struct y_accessor {
-        element_accessor<T, Storage_type, 1> y;
+        element_accessor<Storage_type, T, 1> y;
     };
 
-    template<cmeta::arithmetic T, typename Storage_type>
+    template<typename Storage_type, cmeta::arithmetic T>
     struct z_accessor {
-        element_accessor<T, Storage_type, 2> z;
+        element_accessor<Storage_type, T, 2> z;
     };
 
-    template<cmeta::arithmetic T, typename Storage_type>
+    template<typename Storage_type, cmeta::arithmetic T>
     struct w_accessor {
-        element_accessor<T, Storage_type, 3> w;
+        element_accessor<Storage_type, T, 3> w;
     };
 
     template<cmeta::arithmetic T>
-    using vec1_base = vec_base<T, 1, x_accessor>;
+    using vec1_base = vec_base<T, 1, cmeta::bind_back<x_accessor, T>::template type>;
 
     template<cmeta::arithmetic T>
-    using vec2_base = vec_base<T, 2, x_accessor, y_accessor>;
+    using vec2_base = vec_base<T,
+                               2,
+                               cmeta::bind_back<x_accessor, T>::template type,
+                               cmeta::bind_back<y_accessor, T>::template type>;
 
     template<cmeta::arithmetic T>
-    using vec3_base = vec_base<T, 3, x_accessor, y_accessor, z_accessor>;
+    using vec3_base = vec_base<T,
+                               3,
+                               cmeta::bind_back<x_accessor, T>::template type,
+                               cmeta::bind_back<y_accessor, T>::template type,
+                               cmeta::bind_back<z_accessor, T>::template type>;
 
     template<cmeta::arithmetic T, usize N>
-    using vecn_base = vec_base<T, N, x_accessor, y_accessor, z_accessor, w_accessor>;
-} // namespace stormkit::math
-
-export namespace stormkit::math {
-    template<cmeta::arithmetic T, usize N>
-    constexpr auto operator==(const vec<T, N>& lhs, const vec<T, N>& rhs) noexcept -> bool;
-
-    template<cmeta::arithmetic T, usize N>
-    constexpr auto operator<=>(const vec<T, N>& lhs, const vec<T, N>& rhs) noexcept -> synth_three_way_result<T>;
-
-    template<usize Index, cmeta::arithmetic T, usize N>
-    constexpr auto get(vec<T, N>& vec) noexcept -> T&;
-    template<usize Index, cmeta::arithmetic T, usize N>
-    constexpr auto get(vec<T, N>&& vec) noexcept -> T;
-
-    template<usize Index, cmeta::arithmetic T, usize N>
-    constexpr auto get(const vec<T, N>& vec) noexcept -> const T&;
-    template<usize Index, cmeta::arithmetic T, usize N>
-    constexpr auto get(const vec<T, N>&& vec) noexcept -> T;
-
-    template<cmeta::arithmetic T, usize N>
-    constexpr auto swap(vec<T, N>& lhs, vec<T, N>& rhs) noexcept -> void;
+    using vecn_base = vec_base<T,
+                               N,
+                               cmeta::bind_back<x_accessor, T>::template type,
+                               cmeta::bind_back<y_accessor, T>::template type,
+                               cmeta::bind_back<z_accessor, T>::template type,
+                               cmeta::bind_back<w_accessor, T>::template type>;
 
     namespace meta {
         template<typename T>
@@ -210,7 +206,47 @@ export namespace stormkit::math {
 
         template<typename T>
         concept is_vec_4 = is_vec<T> and T::extent() == 4;
+
+        namespace plain {
+            template<typename T>
+            concept is_vec = meta::is_vec<cmeta::to_plain_type<T>>;
+
+            template<typename T>
+            concept is_vec_2 = meta::is_vec_2<cmeta::to_plain_type<T>>;
+
+            template<typename T>
+            concept is_vec_3 = meta::is_vec_3<cmeta::to_plain_type<T>>;
+
+            template<typename T>
+            concept is_vec_4 = meta::is_vec_4<cmeta::to_plain_type<T>>;
+        } // namespace plain
+
+        namespace decayed {
+            template<typename T>
+            concept is_vec = meta::is_vec<cmeta::to_decayed_type<T>>;
+
+            template<typename T>
+            concept is_vec_2 = meta::is_vec_2<cmeta::to_decayed_type<T>>;
+
+            template<typename T>
+            concept is_vec_3 = meta::is_vec_3<cmeta::to_decayed_type<T>>;
+
+            template<typename T>
+            concept is_vec_4 = meta::is_vec_4<cmeta::to_decayed_type<T>>;
+        } // namespace decayed
     } // namespace meta
+
+    template<cmeta::arithmetic T, usize N>
+    constexpr auto operator==(const vec<T, N>& lhs, const vec<T, N>& rhs) noexcept -> bool;
+
+    template<cmeta::arithmetic T, usize N>
+    constexpr auto operator<=>(const vec<T, N>& lhs, const vec<T, N>& rhs) noexcept -> synth_three_way_result<T>;
+
+    template<usize Index, meta::plain::is_vec T>
+    constexpr auto get(T&& vec) noexcept -> cmeta::forward_like<T, typename T::value_type>;
+
+    template<cmeta::arithmetic T, usize N>
+    constexpr auto swap(vec<T, N>& lhs, vec<T, N>& rhs) noexcept -> void;
 
     template<cmeta::arithmetic T>
     struct vec<T, 1>: vec1_base<T> {
@@ -298,6 +334,9 @@ export namespace stormkit::math {
       -> array_view<const T, N>;
 } // namespace stormkit::math
 
+export template<stormkit::math::meta::is_vec T>
+inline constexpr auto std::format_kind<T> = std::range_format::disabled;
+
 export template<cmeta::arithmetic T, stormkit::usize N>
 struct std::tuple_size<stormkit::math::vec<T, N>>: std::integral_constant<stormkit::usize, N> {};
 
@@ -313,18 +352,18 @@ struct std::tuple_element<Index, stormkit::math::vec<T, N>> {
 namespace stormkit::math {
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<cmeta::arithmetic T, usize N, template<class, class> typename... Bound_accessors>
+    template<cmeta::arithmetic T, usize N, template<class> typename... Bound_accessors>
     template<typename Self>
     STORMKIT_FORCE_INLINE
-    constexpr auto vec_base<T, N, Bound_accessors...>::operator[](this Self& self, size_type i) noexcept
-      -> conditional_reference<cmeta::const_qualified<Self>> {
+    constexpr auto vec_base<T, N, Bound_accessors...>::operator[](this Self&& self, size_type i) noexcept
+      -> conditional_reference<cmeta::const_qualified<cmeta::remove_refs_of<Self>>> {
         EXPECTS(i < extent());
         return self.storage[i];
     }
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<cmeta::arithmetic T, usize N, template<class, class> typename... Bound_accessors>
+    template<cmeta::arithmetic T, usize N, template<class> typename... Bound_accessors>
     template<typename Self>
     STORMKIT_FORCE_INLINE
     constexpr auto vec_base<T, N, Bound_accessors...>::data(this Self& self) noexcept
@@ -334,7 +373,7 @@ namespace stormkit::math {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<cmeta::arithmetic T, usize N, template<class, class> typename... Bound_accessors>
+    template<cmeta::arithmetic T, usize N, template<class> typename... Bound_accessors>
     template<typename Self>
     STORMKIT_FORCE_INLINE
     constexpr auto vec_base<T, N, Bound_accessors...>::begin(this Self& self) noexcept
@@ -344,7 +383,7 @@ namespace stormkit::math {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<cmeta::arithmetic T, usize N, template<class, class> typename... Bound_accessors>
+    template<cmeta::arithmetic T, usize N, template<class> typename... Bound_accessors>
     STORMKIT_FORCE_INLINE
     constexpr auto vec_base<T, N, Bound_accessors...>::cbegin() const & noexcept -> const_iterator {
         return stdr::cbegin(storage);
@@ -352,7 +391,7 @@ namespace stormkit::math {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<cmeta::arithmetic T, usize N, template<class, class> typename... Bound_accessors>
+    template<cmeta::arithmetic T, usize N, template<class> typename... Bound_accessors>
     template<typename Self>
     STORMKIT_FORCE_INLINE
     constexpr auto vec_base<T, N, Bound_accessors...>::end(this Self& self) noexcept
@@ -362,7 +401,7 @@ namespace stormkit::math {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<cmeta::arithmetic T, usize N, template<class, class> typename... Bound_accessors>
+    template<cmeta::arithmetic T, usize N, template<class> typename... Bound_accessors>
     STORMKIT_FORCE_INLINE
     constexpr auto vec_base<T, N, Bound_accessors...>::cend() const & noexcept -> const_iterator {
         return stdr::cend(storage);
@@ -370,7 +409,7 @@ namespace stormkit::math {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<cmeta::arithmetic T, usize N, template<class, class> typename... Bound_accessors>
+    template<cmeta::arithmetic T, usize N, template<class> typename... Bound_accessors>
     template<typename Self>
     STORMKIT_FORCE_INLINE
     constexpr auto vec_base<T, N, Bound_accessors...>::rbegin(this Self& self) noexcept
@@ -380,7 +419,7 @@ namespace stormkit::math {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<cmeta::arithmetic T, usize N, template<class, class> typename... Bound_accessors>
+    template<cmeta::arithmetic T, usize N, template<class> typename... Bound_accessors>
     STORMKIT_FORCE_INLINE
     constexpr auto vec_base<T, N, Bound_accessors...>::crbegin() const & noexcept -> const_reverse_iterator {
         return stdr::crbegin(storage);
@@ -388,7 +427,7 @@ namespace stormkit::math {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<cmeta::arithmetic T, usize N, template<class, class> typename... Bound_accessors>
+    template<cmeta::arithmetic T, usize N, template<class> typename... Bound_accessors>
     template<typename Self>
     STORMKIT_FORCE_INLINE
     constexpr auto vec_base<T, N, Bound_accessors...>::rend(this Self& self) noexcept
@@ -398,7 +437,7 @@ namespace stormkit::math {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<cmeta::arithmetic T, usize N, template<class, class> typename... Bound_accessors>
+    template<cmeta::arithmetic T, usize N, template<class> typename... Bound_accessors>
     STORMKIT_FORCE_INLINE
     constexpr auto vec_base<T, N, Bound_accessors...>::crend() const & noexcept -> const_reverse_iterator {
         return stdr::crend(storage);
@@ -406,7 +445,7 @@ namespace stormkit::math {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<cmeta::arithmetic T, usize N, template<class, class> typename... Bound_accessors>
+    template<cmeta::arithmetic T, usize N, template<class> typename... Bound_accessors>
     STORMKIT_FORCE_INLINE
     constexpr auto vec_base<T, N, Bound_accessors...>::fill(T value) noexcept -> void {
         return storage.fill(value);
@@ -414,7 +453,16 @@ namespace stormkit::math {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<cmeta::arithmetic T, usize N, template<class, class> typename... Bound_accessors>
+    template<cmeta::arithmetic T, usize N, template<class> typename... Bound_accessors>
+    template<typename Self>
+    STORMKIT_FORCE_INLINE
+    constexpr vec_base<T, N, Bound_accessors...>::operator view_type<cmeta::const_qualified<Self>>(this Self& self) noexcept {
+        return view_type<cmeta::const_qualified<Self>> { self };
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<cmeta::arithmetic T, usize N, template<class> typename... Bound_accessors>
     template<typename Self>
     STORMKIT_FORCE_INLINE
     constexpr auto vec_base<T, N, Bound_accessors...>::swap(this Self& self, Self& other) noexcept -> void {
@@ -423,7 +471,15 @@ namespace stormkit::math {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<cmeta::arithmetic T, usize N, template<class, class> typename... Bound_accessors>
+    template<cmeta::arithmetic T, usize N, template<class> typename... Bound_accessors>
+    STORMKIT_CONST STORMKIT_FORCE_INLINE
+    constexpr auto vec_base<T, N, Bound_accessors...>::size() noexcept -> size_type {
+        return N;
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<cmeta::arithmetic T, usize N, template<class> typename... Bound_accessors>
     STORMKIT_CONST STORMKIT_FORCE_INLINE
     constexpr auto vec_base<T, N, Bound_accessors...>::extent() noexcept -> size_type {
         return N;
@@ -431,7 +487,7 @@ namespace stormkit::math {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<cmeta::arithmetic T, usize N, template<class, class> typename... Bound_accessors>
+    template<cmeta::arithmetic T, usize N, template<class> typename... Bound_accessors>
     template<typename Self>
         STORMKIT_FORCE_INLINE
     constexpr auto vec_base<T, N, Bound_accessors...>::operator->(this Self&& self STORMKIT_LIFETIMEBOUND) noexcept
@@ -459,42 +515,10 @@ namespace stormkit::math {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<usize Index, cmeta::arithmetic T, usize N>
+    template<usize Index, meta::plain::is_vec T>
     STORMKIT_FORCE_INLINE
-    constexpr auto get(vec<T, N>& vec) noexcept -> T& {
-        return vec[Index];
-    }
-
-    ////////////////////////////////////////
-    ////////////////////////////////////////
-    template<usize Index, cmeta::arithmetic T, usize N>
-    STORMKIT_FORCE_INLINE
-    constexpr auto get(vec<T, N>&& vec) noexcept -> T {
-        return vec[Index];
-    }
-
-    ////////////////////////////////////////
-    ////////////////////////////////////////
-    template<usize Index, cmeta::arithmetic T, usize N>
-    STORMKIT_FORCE_INLINE
-    constexpr auto get(const vec<T, N>& vec) noexcept -> const T& {
-        return vec[Index];
-    }
-
-    ////////////////////////////////////////
-    ////////////////////////////////////////
-    template<usize Index, cmeta::arithmetic T, usize N>
-    STORMKIT_FORCE_INLINE
-    constexpr auto get(const vec<T, N>&& vec) noexcept -> T {
-        return vec[Index];
-    }
-
-    ////////////////////////////////////////
-    ////////////////////////////////////////
-    template<cmeta::arithmetic T, usize N>
-    STORMKIT_FORCE_INLINE
-    constexpr auto swap(vec<T, N>& lhs, vec<T, N>& rhs) noexcept -> void {
-        lhs.swap(rhs);
+    constexpr auto get(T&& vec) noexcept -> cmeta::forward_like<T, typename T::value_type> {
+        return std::forward<T>(vec)[Index];
     }
 
     ////////////////////////////////////////

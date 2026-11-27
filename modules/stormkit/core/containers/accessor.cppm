@@ -16,16 +16,15 @@ import stormkit.core.meta.type_manipulation;
 import stormkit.core.meta.concepts;
 
 export namespace stormkit { inline namespace core {
-    template<typename T, typename Storage_type, usize Index>
+    template<typename Storage_type, typename T, usize Index>
         requires(meta::reference<Storage_type>)
     struct STORMKIT_VIEW element_accessor {
-        using value_type = T;
+        using value_type   = T;
+        using element_type = meta::forward_ref_to<Storage_type, meta::forward_const_to<Storage_type, value_type>>;
 
         static constexpr auto index = Index;
 
         Storage_type storage;
-
-        using element_type = meta::forward_ref_to<Storage_type, meta::forward_const_to<Storage_type, T>>;
 
         constexpr auto value(this auto&& self) noexcept -> element_type;
 
@@ -52,19 +51,34 @@ export namespace stormkit { inline namespace core {
             requires(meta::has_three_way_comparaison_operator<T, U>);
     };
 
+    template<typename Storage_type, typename T, usize... Indices>
+        requires(meta::reference<Storage_type>)
+    struct STORMKIT_VIEW compound_accessor {
+        using value_type = T;
+    };
+
     namespace meta {
         template<typename T>
         concept is_element_accessor = specialization_of_nttp_ttv<T, element_accessor>;
 
+        template<typename T>
+        concept is_compound_accessor = specialization_of_nttp_ttv<T, compound_accessor>;
+
         namespace plain {
             template<typename T>
             concept is_element_accessor = meta::is_element_accessor<meta::to_plain_type<T>>;
-        }
+
+            template<typename T>
+            concept is_compound_accessor = meta::is_compound_accessor<meta::to_plain_type<T>>;
+        } // namespace plain
 
         namespace decayed {
             template<typename T>
             concept is_element_accessor = meta::is_element_accessor<meta::to_decayed_type<T>>;
-        }
+
+            template<typename T>
+            concept is_compound_accessor = meta::is_compound_accessor<meta::to_decayed_type<T>>;
+        } // namespace decayed
     } // namespace meta
 
     template<meta::is_element_accessor First, typename Second>
@@ -78,9 +92,9 @@ export namespace stormkit { inline namespace core {
     constexpr auto tag_invoke(as_fn<To>, const Element& element, source_location_arg = std::source_location::current()) noexcept
       -> To;
 
-    template<typename T, typename Storage_type, template<class, class> typename... Bound_accessors>
+    template<typename Storage_type, template<class> typename... Bound_accessors>
         requires(meta::reference<Storage_type>)
-    struct STORMKIT_VIEW accessor_view final: public Bound_accessors<T, Storage_type>... {
+    struct STORMKIT_VIEW accessor_view final: public Bound_accessors<Storage_type>... {
         constexpr explicit accessor_view(Storage_type storage) noexcept;
 
         template<typename Self>
@@ -96,28 +110,28 @@ export namespace stormkit { inline namespace core {
 namespace stormkit { inline namespace core {
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<typename T, typename Storage_type, usize Index>
+    template<typename Storage_type, typename T, usize Index>
         requires(meta::reference<Storage_type>)
     STORMKIT_FORCE_INLINE
-    constexpr auto element_accessor<T, Storage_type, Index>::value(this auto&& self) noexcept -> element_type {
+    constexpr auto element_accessor<Storage_type, T, Index>::value(this auto&& self) noexcept -> element_type {
         return std::forward<element_type>(self.storage[index]);
     }
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<typename T, typename Storage_type, usize Index>
+    template<typename Storage_type, typename T, usize Index>
         requires(meta::reference<Storage_type>)
     STORMKIT_FORCE_INLINE
-    constexpr element_accessor<T, Storage_type, Index>::operator element_type(this auto&& self) noexcept {
+    constexpr element_accessor<Storage_type, T, Index>::operator element_type(this auto&& self) noexcept {
         return std::forward<element_type>(self.value());
     }
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<typename T, typename Storage_type, usize Index>
+    template<typename Storage_type, typename T, usize Index>
         requires(meta::reference<Storage_type>)
     STORMKIT_FORCE_INLINE
-    constexpr auto element_accessor<T, Storage_type, Index>::operator&() noexcept -> meta::remove_refs_of<element_type>*
+    constexpr auto element_accessor<Storage_type, T, Index>::operator&() noexcept -> meta::remove_refs_of<element_type>*
         requires(meta::lvalue_ref<element_type>)
     {
         return &value();
@@ -125,11 +139,11 @@ namespace stormkit { inline namespace core {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<typename T, typename Storage_type, usize Index>
+    template<typename Storage_type, typename T, usize Index>
         requires(meta::reference<Storage_type>)
     template<typename U>
     STORMKIT_FORCE_INLINE
-    constexpr auto element_accessor<T, Storage_type, Index>::operator=(U&& val) noexcept -> element_accessor&
+    constexpr auto element_accessor<Storage_type, T, Index>::operator=(U&& val) noexcept -> element_accessor&
         requires(meta::assignable_from<element_type, U>)
     {
         storage[index] = std::forward<U>(val);
@@ -138,10 +152,10 @@ namespace stormkit { inline namespace core {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<typename T, typename Storage_type, usize Index>
+    template<typename Storage_type, typename T, usize Index>
         requires(meta::reference<Storage_type>)
     STORMKIT_FORCE_INLINE
-    constexpr auto element_accessor<T, Storage_type, Index>::operator*(this auto&& self) noexcept -> decltype(auto)
+    constexpr auto element_accessor<Storage_type, T, Index>::operator*(this auto&& self) noexcept -> decltype(auto)
         requires(meta::has_deref_operator<element_type>)
     {
         return *self.value();
@@ -149,10 +163,10 @@ namespace stormkit { inline namespace core {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<typename T, typename Storage_type, usize Index>
+    template<typename Storage_type, typename T, usize Index>
         requires(meta::reference<Storage_type>)
     STORMKIT_FORCE_INLINE
-                constexpr auto element_accessor<T, Storage_type, Index>::operator->() noexcept
+                constexpr auto element_accessor<Storage_type, T, Index>::operator->() noexcept
                 -> meta::remove_refs_of<element_type>*
                     requires(meta::has_deref_call_operator<element_type>)
     {
@@ -161,11 +175,11 @@ namespace stormkit { inline namespace core {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<typename T, typename Storage_type, usize Index>
+    template<typename Storage_type, typename T, usize Index>
         requires(meta::reference<Storage_type>)
     template<typename U>
     STORMKIT_FORCE_INLINE
-    constexpr auto element_accessor<T, Storage_type, Index>::operator==(const U& other) const noexcept -> bool
+    constexpr auto element_accessor<Storage_type, T, Index>::operator==(const U& other) const noexcept -> bool
         requires(meta::has_equality_operator<T, U>)
     {
         return value() == other;
@@ -173,11 +187,11 @@ namespace stormkit { inline namespace core {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<typename T, typename Storage_type, usize Index>
+    template<typename Storage_type, typename T, usize Index>
         requires(meta::reference<Storage_type>)
     template<typename U>
     STORMKIT_FORCE_INLINE
-    constexpr auto element_accessor<T, Storage_type, Index>::operator<=>(const U& other) const noexcept
+    constexpr auto element_accessor<Storage_type, T, Index>::operator<=>(const U& other) const noexcept
       -> decltype(value() <=> other)
         requires(meta::has_three_way_comparaison_operator<T, U>)
     {
@@ -202,20 +216,20 @@ namespace stormkit { inline namespace core {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<typename T, typename Storage_type, template<class, class> typename... Bound_accessors>
+    template<typename Storage_type, template<class> typename... Bound_accessors>
         requires(meta::reference<Storage_type>)
     STORMKIT_FORCE_INLINE
-    constexpr accessor_view<T, Storage_type, Bound_accessors...>::accessor_view(Storage_type storage) noexcept
-        : Bound_accessors<T, Storage_type> { std::forward<Storage_type>(storage) }... {
+    constexpr accessor_view<Storage_type, Bound_accessors...>::accessor_view(Storage_type storage) noexcept
+        : Bound_accessors<Storage_type> { std::forward<Storage_type>(storage) }... {
     }
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<typename T, typename Storage_type, template<class, class> typename... Bound_accessors>
+    template<typename Storage_type, template<class> typename... Bound_accessors>
         requires(meta::reference<Storage_type>)
     template<typename Self>
     STORMKIT_FORCE_INLINE
-    constexpr auto accessor_view<T, Storage_type, Bound_accessors...>::operator->(this Self&& self) noexcept -> decltype(auto) {
+    constexpr auto accessor_view<Storage_type, Bound_accessors...>::operator->(this Self&& self) noexcept -> decltype(auto) {
         return &self;
     }
 }} // namespace stormkit::core
