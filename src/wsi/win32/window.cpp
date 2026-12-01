@@ -49,8 +49,8 @@ auto adjust_extent(const math::uextent2& extent, ::win32::DWORD style, ::win32::
     auto rect = ::win32::RECT {
         .left   = 0,
         .top    = 0,
-        .right  = as<::win32::LONG>(extent.width),
-        .bottom = as<::win32::LONG>(extent.height)
+        .right  = as<::win32::LONG>(extent->width.value()),
+        .bottom = as<::win32::LONG>(extent->height.value())
     };
 
     ::win32::AdjustWindowRectEx(&rect, style, ::win32::FALSE, style_ex);
@@ -140,8 +140,8 @@ namespace stormkit::wsi::win32 {
                                                              style,
                                                              ::win32::CW_USEDEFAULT,
                                                              ::win32::CW_USEDEFAULT,
-                                                             adjusted.width,
-                                                             adjusted.height,
+                                                             adjusted->width.value(),
+                                                             adjusted->height.value(),
                                                              nullptr,
                                                              nullptr,
                                                              h_instance,
@@ -186,7 +186,12 @@ namespace stormkit::wsi::win32 {
         if (win32_state_.external_context) return;
 
         auto       hbrush = hbrush::create(::win32::Rgb(color.r, color.g, color.b));
-        const auto rect = ::win32::RECT { 0, 0, as<::win32::LONG>(state_.extent.width), as<::win32::LONG>(state_.extent.height) };
+        const auto rect   = ::win32::RECT {
+            0,
+            0,
+            as<::win32::LONG>(state_.extent->width.value()),
+            as<::win32::LONG>(state_.extent->height.value())
+        };
 
         ::win32::FillRect(gdi_frame_data_.context, &rect, hbrush);
         ::win32::InvalidateRect(window_handle_, nullptr, ::win32::FALSE);
@@ -198,8 +203,10 @@ namespace stormkit::wsi::win32 {
     auto window::fill_framebuffer(array_view<const ucolor_rgb> pixels) noexcept -> void {
         if (win32_state_.external_context) return;
 
-        const auto [width, height] = extent();
-        const auto count           = std::min(as<u32>(stdr::size(pixels)), height * width);
+        const auto& ext    = extent();
+        const auto  width  = ext->width.value();
+        const auto  height = ext->height.value();
+        const auto  count  = std::min(as<u32>(stdr::size(pixels)), height * width);
         stdr::copy(pixels | stdv::take(count) | stdv::transform([](const auto& col) static noexcept {
                        return as<u32>(col.r) << 16 | as<u32>(col.g) << 8 | col.b;
                    }),
@@ -237,8 +244,8 @@ namespace stormkit::wsi::win32 {
                               ::win32::HWND_TOP,
                               0,
                               0,
-                              adjusted.width,
-                              adjusted.height,
+                              adjusted->width.value(),
+                              adjusted->height.value(),
                               ::win32::SWP_NOACTIVATE | ::win32::SWP_NOZORDER | ::win32::SWP_NOMOVE | ::win32::SWP_NOOWNERZORDER);
     }
 
@@ -267,8 +274,8 @@ namespace stormkit::wsi::win32 {
                               nullptr,
                               x,
                               y,
-                              as<i32>(state_.extent.width),
-                              as<i32>(state_.extent.height),
+                              as<i32>(state_.extent->width.value()),
+                              as<i32>(state_.extent->height.value()),
                               ::win32::SWP_NOZORDER | ::win32::SWP_NOACTIVATE | ::win32::SWP_FRAMECHANGED);
 
         window_base::set_fullscreen(fullscreen);
@@ -444,12 +451,13 @@ namespace stormkit::wsi::win32 {
     auto window::gdiinit() noexcept -> void {
         const auto hdesktop = ::win32::GetDC(nullptr);
 
-        gdi_frame_data_               = GDIFrameData {};
-        gdi_frame_data_.extent.width  = as<::win32::LONG>(extent().width);
-        gdi_frame_data_.extent.height = as<::win32::LONG>(extent().height);
+        gdi_frame_data_                        = GDIFrameData {};
+        gdi_frame_data_.extent->width.value()  = as<::win32::LONG>(extent()->width.value());
+        gdi_frame_data_.extent->height.value() = as<::win32::LONG>(extent()->height.value());
         // as<math::extent2<::win32::LONG>>(extent());
 
-        const auto [width, height] = gdi_frame_data_.extent;
+        const auto width  = gdi_frame_data_.extent->width.value();
+        const auto height = gdi_frame_data_.extent->height.value();
 
         const auto byte_count = as<usize>(width * height) * sizeof(u32);
 
@@ -607,8 +615,8 @@ namespace stormkit::wsi::win32 {
                         auto& gdi_frame_data = window.gdi_frame_data();
                         window.gdiinit();
 
-                        const auto width  = as<i32>(gdi_frame_data.extent.width);
-                        const auto height = as<i32>(gdi_frame_data.extent.height);
+                        const auto width  = as<i32>(gdi_frame_data.extent->width.value());
+                        const auto height = as<i32>(gdi_frame_data.extent->height.value());
 
                         auto ps  = ::win32::PAINTSTRUCT {};
                         auto hdc = ::win32::BeginPaint(window_handle, &ps);

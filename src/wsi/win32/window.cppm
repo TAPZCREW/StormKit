@@ -176,8 +176,8 @@ namespace stormkit::wsi::win32 {
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
     inline auto window::resize(u32 width, u32 height) noexcept -> void {
-        win32_state_.last_extent.width  = width;
-        win32_state_.last_extent.height = height;
+        win32_state_.last_extent->width.value()  = width;
+        win32_state_.last_extent->height.value() = height;
     }
 
     /////////////////////////////////////

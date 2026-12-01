@@ -1,50 +1,139 @@
 # AGENTS.md
 
-Guidelines for AI agents and contributors working in this repository.
+Guidance for AI coding agents working in this repository.
 
-## Golden rule: never edit source files directly
+## Project Overview
 
-**An AI agent must never write to, rename, move, or delete any source file.**
-Read them freely — only never
-modify them in place.
+StormKit is a modular C++ toolkit (LGPL-3.0) built with **xmake** and **C++20/23 named modules**.
+Language level is `cxxlatest` / `clatest` (C++26 in practice); the standard library is imported via `import std;`.
 
-All proposed changes go to the dedicated folder **`proposals/`** instead:
+Modules (libraries): `core`, `math`, `log`, `entities`, `image`, `wsi`, `gpu`, `main`, `test`.
+`core` is always built; the others are toggled by xmake options (defaults: `math`/`log`/`image`/`wsi` = on, `entities`/`gpu` = off).
 
-1. Write your change as a self-contained artifact under `proposals/`:
-   - a unified diff (`proposals/<short-description>.patch`) applying against the current
-     sources, **or**
-   - a complete replacement file at the mirrored path
-     (`proposals/driver/src/hid/foo_commands.cppm`), **or**
-   - a short design note (`proposals/<short-description>.md`) when the change is not yet
-     concrete enough for a patch.
-2. Prefix the file name with the date or a short slug so parallel proposals do not collide
-   (`2026-10-19-vibration-sample-0x02.patch`).
-3. In your final message, list the files you created under `proposals/` and what the user
-   must do to apply them (e.g. `git apply proposals/xxx.patch`, or copy file X over Y).
-4. **Wait.** Do not apply the patch yourself, do not run a build to "verify" a change you
-   made to the real tree, and do not touch `build/`, `.xmake/`, `packages/`.
+## Build & Test
 
-Only the human user applies a proposal to the real sources. After they have applied it,
-they may ask you to review the result — reviewing and reading remain allowed at all times.
+Requires xmake >= 3.0.0 and a recent Clang with a modular std library. xmake pulls two package repositories automatically (`nazara-repo`, `tapzcrew-repo`).
 
-Everything below documents the conventions your proposals must follow so that they can be
-applied as-is.
+```sh
+# configure (see xmake/options.xmake.lua for all options)
+xmake f -m debug -k shared --tests=y --examples=y --gpu=y
 
-## Formatting
+xmake b          # build (add -v for verbose, as CI does)
+xmake test       # run tests (CI runs `xmake test -v`)
+```
 
-- C++: `clang-format` with the repository `.clang-format` (LLVM base, 4-space indent,
-  120 columns, aligned consecutive declarations/assignments/trailing comments,
-  `InsertBraces: false`, aligned array-of-struct literals). Run it before committing.
-- Byte arrays / descriptors may use `// clang-format off/on` blocks — preserve them.
-- `.gitattributes` maps `.cppm` / `.mpp` / `.ixx` to C++ for Linguist.
+Key options: `--devmode=y` (enables tests, examples, mold, sanitizers), `--tests`, `--examples`, `--tools`, `--sanitizers`, `--mold`, `--lto`, `--shared_deps`, `--compile_commands=y` (regenerates `build/compile_commands.json` for clangd), `--vsxmake`.
 
-## Before you finish
+Local configure flags are persisted in `.xmake_configure_flags`.
 
-1. Your work lives **only** under `proposals/`.
-2. Any `.cpp`/`.cppm`/`.hpp` content you produce must already be `clang-format`-clean
-   (`.clang-format`: LLVM base, 4-space indent, 120 columns) — you cannot run the formatter
-   on the real tree, so match the style by hand.
-3. Do not commit anything under `build/`, `.xmake/`, `packages/`, `.clice/`.
-4. Report clearly: which proposal files you created, which source files they affect once
-   applied, and what you could not verify (no test suite exists yet, and you cannot build
-   unapplied changes).
+### Dependencies by module
+
+- core: glm, frozen, unordered_dense
+- image: gli, libpng >= 1.6, libjpeg-turbo
+- gpu: Vulkan, VulkanMemoryAllocator
+- GPU examples: nzsl (Nazara Shading Language compiler, used via the `compile.shaders` rule)
+
+## Repository Layout
+
+| Path | Contents |
+| --- | --- |
+| `xmake.lua` | Root build file; module/target lists live here |
+| `xmake/options.xmake.lua` | All build options |
+| `xmake/rules/*.xmake.lua` | Shared rules: `stormkit::flags`, `stormkit::library`, `stormkit::example`, resources, wayland, windows |
+| `xmake/targets/*.xmake.lua` | One target file per module; add new modules here and to the lists in root `xmake.lua` |
+| `modules/stormkit.cppm` | Umbrella module; re-exports enabled libraries via `STORMKIT_IMPORT_<NAME>` defines |
+| `modules/stormkit/<lib>/` | Module interface units (`.cppm`), named `stormkit.<lib>.<part>` |
+| `src/<lib>/` | Implementation units (`.cpp`, impl partitions); platform subdirs: `win32`, `posix`, `linux`, `darwin`, `macos`, `ios` |
+| `include/stormkit/<lib>/` | Classic headers: export macros (`api.hpp`), `platform_macro.hpp`, contract/try macros, polyfills |
+| `tests/<lib>/**/*.cpp` | Unit tests, one file per test suite |
+| `examples/<lib>/<name>/` | Example apps using the `stormkit::example` rule |
+| `tools/terra/` | Tool that generates `tools/terra/examples.h` from `examples.h.tpl` |
+| `proposals/` | Design documents and patches (not compiled) |
+| `luals/` | Lua language-server submodule; Lua config in `.luarc.json`, `.emmyrc.json`, `.stylua.toml` |
+| `build/`, `.xmake/`, `tests_generated/` | Generated; never edit |
+
+## C++ / Modules Conventions
+
+- Never `#include` standard library headers in module code; use `import std;` plus `import stormkit.<lib>;`. Real `#include`s only appear in the global module fragment (`module;` block) for platform/export macros.
+- Typical `.cppm` shape:
+
+  ```cpp
+  // Copyright header (see below)
+
+  module;
+
+  #include <stormkit/core/api.hpp>
+  #include <stormkit/core/platform_macro.hpp>
+
+  export module stormkit.core.foo;
+
+  import std;
+  import stormkit.core.types;
+
+  export namespace stormkit { inline namespace core {
+      // declarations
+  }} // namespace stormkit::core
+
+  ////////////////////////////////////////////////////////////////////
+  ///                      IMPLEMENTATION                          ///
+  ////////////////////////////////////////////////////////////////////
+
+  namespace stormkit { inline namespace core {
+      // definitions
+  }} // namespace stormkit::core
+  ```
+
+- Each library uses its own export macro (`STORMKIT_CORE_API`, `STORMKIT_GPU_API`, ...) from `include/stormkit/<lib>/api.hpp`; hot functions use `STORMKIT_FORCE_INLINE`, `STORMKIT_CONST`, `STORMKIT_PURE` (each one on its own line, before the declaration).
+- Library code lives in `namespace stormkit { inline namespace <lib> { ... } }`; nested namespaces are used inside (e.g. `stormkit::gpu::core`, `stormkit::image::details`).
+
+## Naming & Style (enforced by `.clang-format` — run clang-format on every touched file)
+
+- 4-space indent, no tabs, 130-column limit, `namespace a::b {` compact style, namespaces fully indented, trailing commas on wrapped lists/enums, `}` attached (K&R).
+- Functions always use trailing return types: `auto foo(...) noexcept -> T;`.
+- Pointer/qualifier alignment left: `int* ptr`. Qualifier order: `static inline volatile restrict constexpr const type`.
+- **Naming (the "new convention", being applied module by module):** types, variables, functions, enum class values and constants are all `lower_snake_case` (e.g. `image_format::srgb8`, `pixel_cache_size`). Only macros are `SCREAMING_SNAKE_CASE`, always `STORMKIT_`-prefixed. Do not introduce new `SCREAMING_CASE` constants or PascalCase enum values.
+- Every file starts with the exact license header:
+
+  ```cpp
+  // Copyright (C) 2026 Arthur LAURENT <arthur.laurent4@gmail.com>
+  // This file is subject to the license terms in the LICENSE file
+  // found in the top-level of this distribution
+  ```
+
+- YAML: `.yamlfix.toml`; Lua: `.stylua.toml`; Swift: `.swift-format`.
+
+## Tests
+
+Custom framework (`stormkit.test` module + `include/stormkit/test/test_macro.hpp`) — not gtest. One `.cpp` per suite:
+
+```cpp
+namespace {
+    auto _ = test::test_suite {
+        "core.parallelism",
+        {
+          { "locked.write",
+            [] static noexcept {
+                EXPECTS(some_condition);
+            } },
+        }
+    };
+} // namespace
+```
+
+- `tests.xmake.lua` parses the suite name and test names out of the source to register runconfigs, so keep that exact `test_suite { "name", { { "test-name", ...` shape.
+- Do not use `<` or `>` in test/suite names (breaks test registration on Windows); use `_` instead.
+- Run all tests with `xmake test`; individual tests are registered as per-module targets (`core-locked`, ...) with `--test_name=` runargs.
+
+## CI & Git Conventions
+
+- CI: GitHub Actions (`linux.yml`, `windows.yml`, `macos.yml`, `ios.yml`, `android.yml`) on push/PR to **`develop`**; matrix over llvm + libc++/libstdc++ (and msvc variants), static/shared, debug/releasedbg. Put `ci skip` in the commit message to skip CI runs.
+- Commit messages: `type(scope) description`, where type is `feat`, `fix` or `nfc` (non-functional change / refactor / style); e.g. `fix(wsi) update wsi module against new convention (#89)`. Merged PRs append the PR number.
+- Work happens in feature branches (e.g. `update-gpu`) targeting `develop`.
+
+## Gotchas
+
+- `modules/stormkit/gpu/core/vulkan/enums.cppm` and `structs.cppm` are **generated** from the adjacent `.tpl` + `mapping.json` files. Never hand-edit the generated files; change the template/mapping instead.
+- Platform-specific code is separated under `src/<lib>/{win32,posix,linux,darwin,macos,ios}`; CI workflows skip changes that only touch another platform's directories, so keep platform code in the right folder.
+- `foo.lua` and similar scripts contain hex-escaped generated strings — leave them alone unless explicitly asked.
+- clangd configuration (`.clangd`) expects `-std=c++26 -Iinclude` and `build/compile_commands.json`; configure with `--compile_commands=y` to keep LSP working.
+- Adding a new library module requires: option in `xmake/options.xmake.lua`, target in `xmake/targets/`, entry in the module lists in root `xmake.lua` (configvar + umbrella module deps), and a `STORMKIT_<LIB>_API` header in `include/stormkit/<lib>/api.hpp`.

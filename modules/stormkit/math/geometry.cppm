@@ -16,6 +16,7 @@ import stormkit.core.typesafe.checked_value;
 import stormkit.core.types;
 import stormkit.core.hash;
 import stormkit.core.containers.accessor;
+import stormkit.core.string.format;
 
 import stormkit.math.arithmetic;
 import stormkit.math.extent;
@@ -93,23 +94,28 @@ export namespace stormkit::math {
     using ubounding_rect = bounding_rect<u32>;
     using fbounding_rect = bounding_rect<f32>;
 
-    template<core::meta::arithmetic T>
-    auto to_string(const rect<T>& value) noexcept -> string;
-
-    template<core::meta::arithmetic T>
-    auto to_string(const bounding_rect<T>& value) noexcept -> string;
-
     template<core::meta::hash Ret = hash32, core::meta::arithmetic T>
     constexpr auto hasher(const rect<T>& value) noexcept -> Ret;
 
     template<core::meta::hash Ret = hash32, core::meta::arithmetic T>
     constexpr auto hasher(const bounding_rect<T>& value) noexcept -> Ret;
 
-    template<core::meta::arithmetic T, typename FormatContext>
-    auto format_as(const rect<T>& value, FormatContext& ctx) -> decltype(ctx.out());
+    template<typename CharT, core::meta::arithmetic T>
+    constexpr auto tag_invoke(format_as_fn<CharT>, const rect<T>& value, cmeta::format_context auto& ctx) noexcept
+      -> decltype(ctx.out());
 
-    template<core::meta::arithmetic T, typename FormatContext>
-    auto format_as(const bounding_rect<T>& value, FormatContext& ctx) -> decltype(ctx.out());
+    template<typename CharT, core::meta::arithmetic T>
+    constexpr auto tag_invoke(format_as_fn<CharT>, const bounding_rect<T>& value, cmeta::format_context auto& ctx) noexcept
+      -> decltype(ctx.out());
+
+    template<core::meta::arithmetic T>
+    constexpr auto tag_invoke(as_fn<string>, const rect<T>& value, source_location_arg = std::source_location::current()) noexcept
+      -> string;
+
+    template<core::meta::arithmetic T>
+    constexpr auto tag_invoke(as_fn<string>,
+                              const bounding_rect<T>& value,
+                              source_location_arg = std::source_location::current()) noexcept -> string;
 
     template<typename T>
     constexpr auto to_bounding_rect(const rect<T>& value) noexcept -> bounding_rect<T>;
@@ -127,23 +133,13 @@ export namespace stormkit::math {
     constexpr auto AABB(const vec2<T>& pos, const rect<T>& rect) noexcept -> bool;
 } // namespace stormkit::math
 
+export template<cmeta::arithmetic T>
+inline constexpr auto std::format_kind<stormkit::math::rect<T>> = std::range_format::disabled;
+
+export template<cmeta::arithmetic T>
+inline constexpr auto std::format_kind<stormkit::math::bounding_rect<T>> = std::range_format::disabled;
+
 namespace stormkit::math {
-    ////////////////////////////////////////
-    ////////////////////////////////////////
-    template<core::meta::arithmetic T>
-    STORMKIT_FORCE_INLINE
-    inline auto to_string(const rect<T>& value) noexcept -> string {
-        return std::format("{}", value);
-    }
-
-    ////////////////////////////////////////
-    ////////////////////////////////////////
-    template<core::meta::arithmetic T>
-    STORMKIT_FORCE_INLINE
-    inline auto to_string(const bounding_rect<T>& value) noexcept -> string {
-        return std::format("{}", value);
-    }
-
     ////////////////////////////////////////
     ////////////////////////////////////////
     template<core::meta::hash Ret, core::meta::arithmetic T>
@@ -162,28 +158,46 @@ namespace stormkit::math {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<core::meta::arithmetic T, typename FormatContext>
+    template<typename CharT, core::meta::arithmetic T>
     STORMKIT_FORCE_INLINE
-    inline auto format_as(const rect<T>& point, FormatContext& ctx) -> decltype(ctx.out()) {
+    constexpr auto tag_invoke(format_as_fn<CharT>, const rect<T>& value, cmeta::format_context auto& ctx) noexcept
+      -> decltype(ctx.out()) {
         return std::format_to(ctx.out(),
-                              "[rect x = {}, y = {}, width = {}, height = {}]",
-                              point.x,
-                              point.y,
-                              point.width,
-                              point.height);
+                              "[rect .x = {}, .y = {}, .width = {}, .height = {}]",
+                              value->x.value(),
+                              value->y.value(),
+                              value->width.value(),
+                              value->height.value());
     }
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<core::meta::arithmetic T, typename FormatContext>
+    template<typename CharT, core::meta::arithmetic T>
     STORMKIT_FORCE_INLINE
-    inline auto format_as(const bounding_rect<T>& point, FormatContext& ctx) -> decltype(ctx.out()) {
+    constexpr auto tag_invoke(format_as_fn<CharT>, const bounding_rect<T>& value, cmeta::format_context auto& ctx) noexcept
+      -> decltype(ctx.out()) {
         return std::format_to(ctx.out(),
-                              "[bounding_rect left = {}, top = {}, right = {}, bottom = {}]",
-                              point.left,
-                              point.top,
-                              point.right,
-                              point.bottom);
+                              "[bounding_rect .left = {}, .top = {}, .right = {}, .bottom = {}]",
+                              value->left.value(),
+                              value->top.value(),
+                              value->right.value(),
+                              value->bottom.value());
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<core::meta::arithmetic T>
+    STORMKIT_FORCE_INLINE
+    constexpr auto tag_invoke(as_fn<string>, const rect<T>& value, source_location_arg) noexcept -> string {
+        return std::format("{}", value);
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<core::meta::arithmetic T>
+    STORMKIT_FORCE_INLINE
+    constexpr auto tag_invoke(as_fn<string>, const bounding_rect<T>& value, source_location_arg) noexcept -> string {
+        return std::format("{}", value);
     }
 
     ////////////////////////////////////////

@@ -41,8 +41,7 @@ namespace stormkit::image::details {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto save_ppm(const image& image, image_codec_format format, const stdfs::path& filepath) noexcept
-      -> image::result<void> {
+    auto save_ppm(const image& image, image_codec_format format, const stdfs::path& filepath) noexcept -> image::result<void> {
         TryTo(bytes, save_ppm(image, format));
         Try(io::writefile(filepath, bytes));
         return {};
@@ -56,21 +55,21 @@ namespace stormkit::image::details {
 
         auto output = dynarray<byte> {};
         if (format == image_codec_format::ascii) {
-            auto result = std::format("P3\n{}\n{}\n255\n"sv, data.extent.width, data.extent.height);
+            auto result = std::format("P3\n{}\n{}\n255\n"sv, data.extent->width.value(), data.extent->height.value());
 
             const auto& extent = output_image.extent();
-            for (auto [i, j] : multi_range(extent.height, extent.width)) {
-                const auto pixel = output_image.pixel(i * output_image.extent().width + j);
+            for (auto [i, j] : multi_range(extent->height.value(), extent->width.value())) {
+                const auto pixel = output_image.pixel(i * extent->width.value() + j);
 
                 result += std::format("{} {} {}\n"sv, as<u16>(pixel[0]), as<u16>(pixel[1]), as<u16>(pixel[2]));
 
-                if (j == extent.width) result += '\n';
+                if (j == extent->width.value()) result += '\n';
             }
 
             output.reserve(std::size(result) * sizeof(char));
             stdr::copy(view_of(as_bytes, result), std::back_inserter(output));
         } else if (format == image_codec_format::binary) {
-            auto header = std::format("P3\n{}\n{}\n255\n"sv, data.extent.width, data.extent.height);
+            auto header = std::format("P3\n{}\n{}\n255\n"sv, data.extent->width.value(), data.extent->height.value());
             output.reserve((std::size(header) + std::size(output_image)) * sizeof(char));
 
             stdr::copy(view_of(as_bytes, header), std::back_inserter(output));

@@ -80,7 +80,7 @@ namespace stormkit::image::details {
             std::memcpy(&header, stdr::data(raw_header), stdr::size(raw_header));
         });
 
-        const auto extent   = math::uextent3 { .width = byte_swap(header.width), .height = byte_swap(header.height) };
+        const auto extent   = math::uextent3 { byte_swap(header.width), byte_swap(header.height) };
         const auto channels = header.channels;
         const auto format   = channels_to_format.at(header.channels)[header.colorspace];
 
@@ -90,7 +90,7 @@ namespace stormkit::image::details {
         // const auto chunks      = array_view { std::start_lifetime_as_array<u8>(stdr::data(data) + size_of_header, CHUNKS_SIZE),
         //                                       CHUNKS_SIZE };
         const auto chunks      = array_view { std::bit_cast<const u8*>(stdr::data(data) + size_of_header), chunks_sizes };
-        const auto output_size = extent.width * extent.height * channels;
+        const auto output_size = extent->width.value() * extent->height.value() * channels;
 
         auto output = dynarray<byte> {};
         output.reserve(output_size);

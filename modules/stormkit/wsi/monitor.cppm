@@ -82,8 +82,8 @@ namespace stormkit::wsi {
         if (auto ret = std::size(extents) <=> std::size(other.extents); ret != 0) return ret;
 
         for (auto i : range(std::size(extents))) {
-            if (auto ret = extents[i].width <=> other.extents[i].width; ret != 0) return ret;
-            if (auto ret = extents[i].height <=> other.extents[i].height; ret != 0) return ret;
+            if (auto ret = extents[i]->width.value() <=> other.extents[i]->width.value(); ret != 0) return ret;
+            if (auto ret = extents[i]->height.value() <=> other.extents[i]->height.value(); ret != 0) return ret;
         }
 
         return std::strong_ordering::equal;
@@ -97,8 +97,8 @@ namespace stormkit::wsi {
         if (name != other.name) return false;
         if (std::size(extents) != std::size(other.extents)) return false;
         for (auto i : range(std::size(extents))) {
-            if (extents[i].width != other.extents[i].width) return false;
-            if (extents[i].height != other.extents[i].height) return false;
+            if (extents[i]->width.value() != other.extents[i]->width.value()) return false;
+            if (extents[i]->height.value() != other.extents[i]->height.value()) return false;
         }
 
         return true;
