@@ -41,6 +41,20 @@ namespace {
 
                 EXPECTS(as<string>(br) == std::format("{}", br));
             } },
+          { "geometry.rect.hash",
+            [] static {
+                static_assert(meta::has_hasher<math::irect>);
+
+                const auto r = math::irect { 1, 2, 3, 4 };
+                EXPECTS(hash_of<hash64>(r) == hash_of<hash64>(math::irect { 1, 2, 3, 4 }));
+            } },
+          { "geometry.bounding_rect.hash",
+            [] static {
+                static_assert(meta::has_hasher<math::ibounding_rect>);
+
+                const auto br = math::ibounding_rect { 1, 2, 6, 8 };
+                EXPECTS(hash_of<hash64>(br) == hash_of<hash64>(math::ibounding_rect { 1, 2, 6, 8 }));
+            } },
           }
     };
 } // namespace

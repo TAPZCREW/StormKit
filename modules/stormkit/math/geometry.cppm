@@ -94,11 +94,11 @@ export namespace stormkit::math {
     using ubounding_rect = bounding_rect<u32>;
     using fbounding_rect = bounding_rect<f32>;
 
-    template<core::meta::hash Ret = hash32, core::meta::arithmetic T>
-    constexpr auto hasher(const rect<T>& value) noexcept -> Ret;
+    template<core::meta::hash Ret, core::meta::arithmetic T>
+    constexpr auto tag_invoke(hash_fn<Ret>, const rect<T>& value) noexcept -> Ret;
 
-    template<core::meta::hash Ret = hash32, core::meta::arithmetic T>
-    constexpr auto hasher(const bounding_rect<T>& value) noexcept -> Ret;
+    template<core::meta::hash Ret, core::meta::arithmetic T>
+    constexpr auto tag_invoke(hash_fn<Ret>, const bounding_rect<T>& value) noexcept -> Ret;
 
     template<typename CharT, core::meta::arithmetic T>
     constexpr auto tag_invoke(format_as_fn<CharT>, const rect<T>& value, cmeta::format_context auto& ctx) noexcept
@@ -144,16 +144,16 @@ namespace stormkit::math {
     ////////////////////////////////////////
     template<core::meta::hash Ret, core::meta::arithmetic T>
     STORMKIT_FORCE_INLINE
-    constexpr auto hasher(const rect<T>& value) noexcept -> Ret {
-        return hash<Ret>(value.x, value.y, value.width, value.height);
+    constexpr auto tag_invoke(hash_fn<Ret>, const rect<T>& value) noexcept -> Ret {
+        return hash_of<Ret, T, T, T, T>(value->x, value->y, value->width, value->height);
     }
 
     ////////////////////////////////////////
     ////////////////////////////////////////
     template<core::meta::hash Ret, core::meta::arithmetic T>
     STORMKIT_FORCE_INLINE
-    constexpr auto hasher(const bounding_rect<T>& value) noexcept -> Ret {
-        return hash(value.left, value.top, value.right, value.bottom);
+    constexpr auto tag_invoke(hash_fn<Ret>, const bounding_rect<T>& value) noexcept -> Ret {
+        return hash_of<Ret, T, T, T, T>(value->left, value->top, value->right, value->bottom);
     }
 
     ////////////////////////////////////////
