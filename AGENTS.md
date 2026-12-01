@@ -111,10 +111,11 @@ Local configure flags are persisted in `.xmake_configure_flags`.
   ```
 
 - Each library uses its own export macro (`STORMKIT_CORE_API`, `STORMKIT_GPU_API`, ...) from `include/stormkit/<lib>/api.hpp`; hot functions use `STORMKIT_FORCE_INLINE`, `STORMKIT_CONST`, `STORMKIT_PURE` (each one on its own line, before the declaration).
-- Library code lives in `namespace stormkit { inline namespace <lib> { ... } }`; nested namespaces are used inside (e.g. `stormkit::gpu::core`, `stormkit::image::details`).
+- Library code lives in `namespace stormkit::<lib> { ... }`; nested namespaces are used inside (e.g. `stormkit::gpu::core`, `stormkit::image::details`).
 - Use C++26 features as supported by LLVM.
 - If a type alias exists in `modules/stormkit/core/types.cppm`, import the module and use it; avoid all usage of `std::initializer_list` in constructors and do not use `std::regex`.
-- Use `STORMKIT_CONST` / `STORMKIT_PURE` macros if it doesn't introduce undefined behavior, use `STORMKIT_FORCE_INLINE` when it is a guaranteed optimization.
+- Use `STORMKIT_CONST` / `STORMKIT_PURE` / `STORMKIT_TRIVIALLY_RELOCATABLE` / `STORMKIT_INTRINSIC` macros when they don't introduce undefined behavior; use `STORMKIT_FORCE_INLINE` when it is a guaranteed optimization.
+- Use `STORMKIT_OWNER` / `STORMKIT_VIEW` / `STORMKIT_LIFETIMEBOUND` when applicable.
 - Always prefer `as` and `narrow` casts when a cast is needed.
 - Never use dynamic polymorphism (`virtual`) unless explicitly asked.
 
