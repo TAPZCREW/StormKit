@@ -102,15 +102,7 @@ namespace stormkit::image::details {
         auto bit_depth  = 0;
         auto color_type = 0;
 
-        png_get_IHDR(png_ptr,
-                     info_ptr,
-                     &extent->width.value(),
-                     &extent->height.value(),
-                     &bit_depth,
-                     &color_type,
-                     nullptr,
-                     nullptr,
-                     nullptr);
+        png_get_IHDR(png_ptr, info_ptr, &extent->width, &extent->height, &bit_depth, &color_type, nullptr, nullptr, nullptr);
 
         if (color_type == PNG_COLOR_TYPE_GRAY) png_set_expand_gray_1_2_4_to_8(png_ptr);
         else if (color_type == PNG_COLOR_TYPE_PALETTE) {
@@ -120,15 +112,7 @@ namespace stormkit::image::details {
         if (bit_depth < 8) png_set_packing(png_ptr);
         if (png_get_valid(png_ptr, info_ptr, PNG_INFO_tRNS)) png_set_tRNS_to_alpha(png_ptr);
 
-        png_get_IHDR(png_ptr,
-                     info_ptr,
-                     &extent->width.value(),
-                     &extent->height.value(),
-                     &bit_depth,
-                     &color_type,
-                     nullptr,
-                     nullptr,
-                     nullptr);
+        png_get_IHDR(png_ptr, info_ptr, &extent->width, &extent->height, &bit_depth, &color_type, nullptr, nullptr, nullptr);
 
         switch (color_type) {
             case PNG_COLOR_TYPE_GRAY: {
@@ -173,13 +157,13 @@ namespace stormkit::image::details {
         png_read_update_info(png_ptr, info_ptr);
 
         const auto row_bytes = png_get_rowbytes(png_ptr, info_ptr);
-        image_memory.resize(extent->height.value() * row_bytes);
+        image_memory.resize(extent->height * row_bytes);
 
-        auto row_pointers = dynarray<byte*> { extent->height.value(), nullptr };
+        auto row_pointers = dynarray<byte*> { as<u32>(extent->height), nullptr };
 
         auto buff_pos = std::data(image_memory);
 
-        for (auto i : range(extent->height.value())) row_pointers[i] = &buff_pos[row_bytes * i];
+        for (auto i : range<u32>(extent->height)) row_pointers[i] = &buff_pos[row_bytes * i];
 
         png_read_image(png_ptr, std::bit_cast<png_bytepp>(std::data(row_pointers)));
         png_read_end(png_ptr, info_ptr);
@@ -242,8 +226,8 @@ namespace stormkit::image::details {
 
         png_set_IHDR(png_ptr,
                      info_ptr,
-                     data.extent->width.value(),
-                     data.extent->height.value(),
+                     data.extent->width,
+                     data.extent->height,
                      8,
                      PNG_COLOR_TYPE_RGB_ALPHA,
                      PNG_INTERLACE_NONE,
@@ -251,11 +235,11 @@ namespace stormkit::image::details {
                      PNG_FILTER_TYPE_DEFAULT);
         png_write_info(png_ptr, info_ptr);
 
-        auto rows = dynarray<byte*> { data.extent->height.value(), nullptr };
-        for (auto i : range(data.extent->height.value()))
+        auto rows = dynarray<byte*> { as<u32>(data.extent->height), nullptr };
+        for (auto i : range<u32>(data.extent->height))
             rows[i] = const_cast<
-              byte*>(&data.data[i * data.extent->width.value() * data.channel_count * data.bytes_per_channel]); // TODO Fix this
-                                                                                                                // shit
+              byte*>(&data.data[i * data.extent->width * data.channel_count * data.bytes_per_channel]); // TODO Fix this
+                                                                                                        // shit
 
         png_set_rows(png_ptr, info_ptr, std::bit_cast<png_bytepp>(std::data(rows)));
         png_write_png(png_ptr, info_ptr, PNG_TRANSFORM_IDENTITY, nullptr);

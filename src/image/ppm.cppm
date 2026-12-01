@@ -55,21 +55,21 @@ namespace stormkit::image::details {
 
         auto output = dynarray<byte> {};
         if (format == image_codec_format::ascii) {
-            auto result = std::format("P3\n{}\n{}\n255\n"sv, data.extent->width.value(), data.extent->height.value());
+            auto result = std::format("P3\n{}\n{}\n255\n"sv, data.extent->width, data.extent->height);
 
             const auto& extent = output_image.extent();
-            for (auto [i, j] : multi_range(extent->height.value(), extent->width.value())) {
-                const auto pixel = output_image.pixel(i * extent->width.value() + j);
+            for (auto [i, j] : multi_range<u32, u32>(extent->height, extent->width)) {
+                const auto pixel = output_image.pixel(i * extent->width + j);
 
                 result += std::format("{} {} {}\n"sv, as<u16>(pixel[0]), as<u16>(pixel[1]), as<u16>(pixel[2]));
 
-                if (j == extent->width.value()) result += '\n';
+                if (j == extent->width) result += '\n';
             }
 
             output.reserve(std::size(result) * sizeof(char));
             stdr::copy(view_of(as_bytes, result), std::back_inserter(output));
         } else if (format == image_codec_format::binary) {
-            auto header = std::format("P3\n{}\n{}\n255\n"sv, data.extent->width.value(), data.extent->height.value());
+            auto header = std::format("P3\n{}\n{}\n255\n"sv, data.extent->width, data.extent->height);
             output.reserve((std::size(header) + std::size(output_image)) * sizeof(char));
 
             stdr::copy(view_of(as_bytes, header), std::back_inserter(output));

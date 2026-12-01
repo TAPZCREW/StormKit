@@ -30,127 +30,129 @@ using namespace std::literals;
 
 namespace stdr = std::ranges;
 
-export {
-    namespace stormkit::math {
-        template<typename Storage_type, cmeta::arithmetic T>
-        struct extent_width_accessor {
-            element_accessor<Storage_type, T, 0> width;
-        };
+export namespace stormkit::math {
+    template<typename Storage_type, cmeta::arithmetic T>
+    struct extent_width_accessor {
+        element_accessor<Storage_type, T, 0> width;
+    };
 
-        template<typename Storage_type, cmeta::arithmetic T>
-        struct extent_height_accessor {
-            element_accessor<Storage_type, T, 1> height;
-        };
+    template<typename Storage_type, cmeta::arithmetic T>
+    struct extent_height_accessor {
+        element_accessor<Storage_type, T, 1> height;
+    };
 
-        template<typename Storage_type, cmeta::arithmetic T>
-        struct extent_depth_accessor {
-            element_accessor<Storage_type, T, 2> depth;
-        };
+    template<typename Storage_type, cmeta::arithmetic T>
+    struct extent_depth_accessor {
+        element_accessor<Storage_type, T, 2> depth;
+    };
 
-        template<cmeta::arithmetic T, usize N>
-        struct extent;
+    template<cmeta::arithmetic T, usize N>
+    struct extent;
+} // namespace stormkit::math
 
-        template<cmeta::arithmetic T>
-        using extent2_base = vec_base<T,
-                                      2,
-                                      cmeta::bind_back<extent_width_accessor, T>::template type,
-                                      cmeta::bind_back<extent_height_accessor, T>::template type>;
+namespace stormkit::math {
+    template<cmeta::arithmetic T>
+    using extent2_base = vec_base<T,
+                                  2,
+                                  cmeta::bind_back<extent_width_accessor, T>::template type,
+                                  cmeta::bind_back<extent_height_accessor, T>::template type>;
 
-        template<cmeta::arithmetic T>
-        using extent3_base = vec_base<T,
-                                      3,
-                                      cmeta::bind_back<extent_width_accessor, T>::template type,
-                                      cmeta::bind_back<extent_height_accessor, T>::template type,
-                                      cmeta::bind_back<extent_depth_accessor, T>::template type>;
+    template<cmeta::arithmetic T>
+    using extent3_base = vec_base<T,
+                                  3,
+                                  cmeta::bind_back<extent_width_accessor, T>::template type,
+                                  cmeta::bind_back<extent_height_accessor, T>::template type,
+                                  cmeta::bind_back<extent_depth_accessor, T>::template type>;
+} // namespace stormkit::math
 
-        template<cmeta::arithmetic T>
-        struct extent<T, 2>: extent2_base<T> {
-            using value_type    = extent2_base<T>::value_type;
-            using ordering_type = cmeta::arithmetic_ordering_type<T>;
-            using size_type     = extent2_base<T>::size_type;
-            using extent2_base<T>::operator->;
+export namespace stormkit::math {
+    template<cmeta::arithmetic T>
+    struct extent<T, 2>: extent2_base<T> {
+        using value_type    = extent2_base<T>::value_type;
+        using ordering_type = cmeta::arithmetic_ordering_type<T>;
+        using size_type     = extent2_base<T>::size_type;
+        using extent2_base<T>::operator->;
 
-            static constexpr auto RANK = size_type { 2 };
-        };
+        static constexpr auto RANK = size_type { 2 };
+    };
 
-        template<cmeta::arithmetic T>
-        using extent2 = extent<T, 2>;
+    template<cmeta::arithmetic T>
+    using extent2 = extent<T, 2>;
 
-        using fextent2 = extent2<f32>;
-        using uextent2 = extent2<u32>;
-        using iextent2 = extent2<i32>;
+    using fextent2 = extent2<f32>;
+    using uextent2 = extent2<u32>;
+    using iextent2 = extent2<i32>;
 
-        template<cmeta::arithmetic T>
-        struct extent<T, 3>: extent3_base<T> {
-            using value_type    = extent3_base<T>::value_type;
-            using ordering_type = cmeta::arithmetic_ordering_type<T>;
-            using size_type     = extent3_base<T>::size_type;
-            using extent3_base<T>::operator->;
+    template<cmeta::arithmetic T>
+    struct extent<T, 3>: extent3_base<T> {
+        using value_type    = extent3_base<T>::value_type;
+        using ordering_type = cmeta::arithmetic_ordering_type<T>;
+        using size_type     = extent3_base<T>::size_type;
+        using extent3_base<T>::operator->;
 
-            static constexpr auto RANK = size_type { 3 };
-        };
+        static constexpr auto RANK = size_type { 3 };
+    };
 
-        template<cmeta::arithmetic T>
-        using extent3 = extent<T, 3>;
+    template<cmeta::arithmetic T>
+    using extent3 = extent<T, 3>;
 
-        using fextent3 = extent3<f32>;
-        using uextent3 = extent3<u32>;
-        using iextent3 = extent3<i32>;
+    using fextent3 = extent3<f32>;
+    using uextent3 = extent3<u32>;
+    using iextent3 = extent3<i32>;
 
-        template<cmeta::arithmetic T>
-        extent(T, T) -> extent<T, 2>;
+    template<cmeta::arithmetic T>
+    extent(T, T) -> extent<T, 2>;
 
-        template<cmeta::arithmetic T>
-        extent(T, T, T) -> extent<T, 3>;
+    template<cmeta::arithmetic T>
+    extent(T, T, T) -> extent<T, 3>;
 
-        namespace meta {
-            template<typename T>
-            concept is_extent = cmeta::specialization_of_nttp_tv<T, extent>;
+    namespace meta {
+        template<typename T>
+        concept is_extent = cmeta::specialization_of_nttp_tv<T, extent>;
 
-            template<typename T>
-            concept is_extent2 = is_extent<T> and requires(T) { requires T::RANK == cmeta::size_type<T> { 2 }; };
+        template<typename T>
+        concept is_extent2 = is_extent<T> and requires(T) { requires T::RANK == cmeta::size_type<T> { 2 }; };
 
-            template<typename T>
-            concept is_extent3 = is_extent<T> and requires(T) { requires T::RANK == cmeta::size_type<T> { 3 }; };
-        } // namespace meta
+        template<typename T>
+        concept is_extent3 = is_extent<T> and requires(T) { requires T::RANK == cmeta::size_type<T> { 3 }; };
+    } // namespace meta
 
-        template<meta::is_extent Extent>
-        [[nodiscard]]
-        constexpr auto operator<=>(const Extent& first, const Extent& second) noexcept -> typename Extent::ordering_type;
+    template<meta::is_extent Extent>
+    [[nodiscard]]
+    constexpr auto operator<=>(const Extent& first, const Extent& second) noexcept -> typename Extent::ordering_type;
 
-        template<meta::is_extent Extent>
-        [[nodiscard]]
-        constexpr auto operator==(const Extent& first, const Extent& second) noexcept -> bool;
+    template<meta::is_extent Extent>
+    [[nodiscard]]
+    constexpr auto operator==(const Extent& first, const Extent& second) noexcept -> bool;
 
-        template<meta::is_extent Extent>
-        [[nodiscard]]
-        constexpr auto operator*(const Extent& extent, typename Extent::value_type factor) noexcept -> Extent;
+    template<meta::is_extent Extent>
+    [[nodiscard]]
+    constexpr auto operator*(const Extent& extent, typename Extent::value_type factor) noexcept -> Extent;
 
-        template<meta::is_extent Extent>
-        [[nodiscard]]
-        constexpr auto operator/(const Extent& extent, typename Extent::value_type factor) noexcept -> Extent;
+    template<meta::is_extent Extent>
+    [[nodiscard]]
+    constexpr auto operator/(const Extent& extent, typename Extent::value_type factor) noexcept -> Extent;
 
-        template<meta::is_extent Extent>
-        [[nodiscard]]
-        constexpr auto operator*=(Extent& extent, typename Extent::value_type factor) noexcept -> Extent&;
+    template<meta::is_extent Extent>
+    [[nodiscard]]
+    constexpr auto operator*=(Extent& extent, typename Extent::value_type factor) noexcept -> Extent&;
 
-        template<meta::is_extent Extent>
-        [[nodiscard]]
-        constexpr auto operator/=(Extent& extent, typename Extent::value_type factor) noexcept -> Extent&;
+    template<meta::is_extent Extent>
+    [[nodiscard]]
+    constexpr auto operator/=(Extent& extent, typename Extent::value_type factor) noexcept -> Extent&;
 
-        template<typename CharT, cmeta::arithmetic T>
-        constexpr auto tag_invoke(format_as_fn<CharT>, const extent2<T>& matrix, cmeta::format_context auto& ctx) noexcept
-          -> decltype(ctx.out());
+    template<typename CharT, cmeta::arithmetic T>
+    constexpr auto tag_invoke(format_as_fn<CharT>, const extent2<T>& matrix, cmeta::format_context auto& ctx) noexcept
+      -> decltype(ctx.out());
 
-        template<typename CharT, cmeta::arithmetic T>
-        constexpr auto tag_invoke(format_as_fn<CharT>, const extent3<T>& matrix, cmeta::format_context auto& ctx) noexcept
-          -> decltype(ctx.out());
+    template<typename CharT, cmeta::arithmetic T>
+    constexpr auto tag_invoke(format_as_fn<CharT>, const extent3<T>& matrix, cmeta::format_context auto& ctx) noexcept
+      -> decltype(ctx.out());
 
-        template<meta::is_extent To, meta::is_extent From>
-        constexpr auto tag_invoke(as_fn<To>, const From& extent, source_location_arg = std::source_location::current()) noexcept
-          -> To;
-    } // namespace stormkit::math
-}
+    template<meta::is_extent To, meta::is_extent From>
+    constexpr auto tag_invoke(as_fn<To>, const From& extent, source_location_arg = std::source_location::current()) noexcept
+      -> To;
+} // namespace stormkit::math
 
 export template<stormkit::math::meta::is_extent Extent>
 inline constexpr auto std::format_kind<Extent> = std::range_format::disabled;

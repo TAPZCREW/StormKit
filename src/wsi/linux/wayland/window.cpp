@@ -156,7 +156,7 @@ namespace stormkit::wsi::linux::wayland {
         if (globals.viewporter) {
             viewport_         = wl::viewport::create(globals.viewporter, surface_);
             const auto extent = as<math::iextent2>(state_.extent);
-            wp_viewport_set_destination(viewport_, extent->width.value(), extent->height.value());
+            wp_viewport_set_destination(viewport_, extent->width, extent->height);
         }
 
         if (not has_flag_bit(flags_, window_flag::external_context)) reallocate_pixel_buffer();
@@ -464,7 +464,7 @@ namespace stormkit::wsi::linux::wayland {
 
             if (viewport_) {
                 const auto extent = as<math::iextent2>(state_.extent);
-                wp_viewport_set_destination(viewport_, extent->width.value(), extent->height.value());
+                wp_viewport_set_destination(viewport_, extent->width, extent->height);
             }
 
             resized_event(state_.extent);
@@ -589,8 +589,8 @@ namespace stormkit::wsi::linux::wayland {
         auto& globals = wl::get_globals();
 
         const auto& extent = state_.extent;
-        const auto  stride = as<usize>(extent->width.value() * sizeof(u32));
-        const auto  size   = as<usize>(stride * extent->height.value());
+        const auto  stride = as<usize>(extent->width * sizeof(u32));
+        const auto  size   = as<usize>(stride * extent->height);
 
         auto old_shm_buffer   = defer_init<shm_buffer> {};
         auto old_shm_pool     = defer_init<wl::shm_pool> {};

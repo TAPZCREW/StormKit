@@ -178,8 +178,8 @@ namespace stormkit::wsi::linux::x11 {
             const auto cookie = xcb_get_geometry(connection, window_);
             const auto reply  = xcb_reply::create(connection, cookie, nullptr);
             ensures(reply != nullptr, "Failed to query window geometry");
-            state_.extent->width.value()  = reply.handle()->width;
-            state_.extent->height.value() = reply.handle()->height;
+            state_.extent->width  = reply.handle()->width;
+            state_.extent->height = reply.handle()->height;
         }
 
         {
@@ -188,8 +188,8 @@ namespace stormkit::wsi::linux::x11 {
             const auto cookie = xcb_get_geometry(connection, window_);
             const auto reply  = xcb_reply::create(connection, cookie, nullptr);
             ensures(reply != nullptr, "Failed to query window geometry");
-            state_.extent->width.value()  = reply.handle()->width;
-            state_.extent->height.value() = reply.handle()->height;
+            state_.extent->width  = reply.handle()->width;
+            state_.extent->height = reply.handle()->height;
         }
 
         // init key_symbol map, this is needed to extract the keysymbol from event
@@ -462,8 +462,8 @@ namespace stormkit::wsi::linux::x11 {
         auto& globals = xcb::get_globals();
 
         const auto mask   = XCB_CONFIG_WINDOW_WIDTH | XCB_CONFIG_WINDOW_HEIGHT;
-        const auto width  = as<f32>(extent->width.value());
-        const auto height = as<f32>(extent->height.value());
+        const auto width  = as<f32>(extent->width);
+        const auto height = as<f32>(extent->height);
         const auto values = array<i32, 2> { as<i32>(width), as<i32>(height) };
 
         xcb_configure_window(globals.connection, window_, mask, stdr::data(values));
@@ -705,8 +705,7 @@ namespace stormkit::wsi::linux::x11 {
             case XCB_CONFIGURE_NOTIFY: {
                 auto configure_event = std::bit_cast<xcb_configure_notify_event_t*>(xevent);
 
-                if ((configure_event->width != state_.extent->width.value())
-                    || (configure_event->height != state_.extent->height.value())) {
+                if ((configure_event->width != state_.extent->width) || (configure_event->height != state_.extent->height)) {
                     state_.extent = math::uextent2 { as<u32>(configure_event->width), as<u32>(configure_event->height) };
 
                     if (graphics_ctx_) update_framebuffer();

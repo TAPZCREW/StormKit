@@ -90,7 +90,7 @@ namespace stormkit::image::details {
         // const auto chunks      = array_view { std::start_lifetime_as_array<u8>(stdr::data(data) + size_of_header, CHUNKS_SIZE),
         //                                       CHUNKS_SIZE };
         const auto chunks      = array_view { std::bit_cast<const u8*>(stdr::data(data) + size_of_header), chunks_sizes };
-        const auto output_size = extent->width.value() * extent->height.value() * channels;
+        const auto output_size = as<u32>(extent->width) * extent->height * channels;
 
         auto output = dynarray<byte> {};
         output.reserve(output_size);
