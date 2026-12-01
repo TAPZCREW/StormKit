@@ -55,7 +55,7 @@ Local configure flags are persisted in `.xmake_configure_flags`.
 ## C++ / Modules Conventions
 
 - Never `#include` standard library headers in module code; use `import std;` plus `import stormkit.<lib>;`. Real `#include`s only appear in the global module fragment (`module;` block) for platform/export macros.
-- Typical `.cppm` shape:
+- Typical `.cppm` shape in core library:
 
   ```cpp
   // Copyright header (see below)
@@ -83,8 +83,40 @@ Local configure flags are persisted in `.xmake_configure_flags`.
   }} // namespace stormkit::core
   ```
 
+- Typical `.cppm` shape in other libraries:
+
+  ```cpp
+  // Copyright header (see below)
+
+  module;
+
+  #include <stormkit/bar/api.hpp>
+  #include <stormkit/core/platform_macro.hpp>
+
+  export module stormkit.bar.foo;
+
+  import std;
+
+  export namespace stormkit::bar {
+      // declarations
+  } // namespace stormkit::bar
+
+  ////////////////////////////////////////////////////////////////////
+  ///                      IMPLEMENTATION                          ///
+  ////////////////////////////////////////////////////////////////////
+
+  namespace stormkit::bar {
+      // definitions
+  } // namespace stormkit::bar
+  ```
+
 - Each library uses its own export macro (`STORMKIT_CORE_API`, `STORMKIT_GPU_API`, ...) from `include/stormkit/<lib>/api.hpp`; hot functions use `STORMKIT_FORCE_INLINE`, `STORMKIT_CONST`, `STORMKIT_PURE` (each one on its own line, before the declaration).
 - Library code lives in `namespace stormkit { inline namespace <lib> { ... } }`; nested namespaces are used inside (e.g. `stormkit::gpu::core`, `stormkit::image::details`).
+- Use C++26 features as supported by LLVM.
+- If a type alias exists in `modules/stormkit/core/types.cppm`, import the module and use it; avoid all usage of `std::initializer_list` in constructors and do not use `std::regex`.
+- Use `STORMKIT_CONST` / `STORMKIT_PURE` macros if it doesn't introduce undefined behavior, use `STORMKIT_FORCE_INLINE` when it is a guaranteed optimization.
+- Always prefer `as` and `narrow` casts when a cast is needed.
+- Never use dynamic polymorphism (`virtual`) unless explicitly asked.
 
 ## Naming & Style (enforced by `.clang-format` — run clang-format on every touched file)
 
@@ -120,7 +152,7 @@ namespace {
 } // namespace
 ```
 
-- `tests.xmake.lua` parses the suite name and test names out of the source to register runconfigs, so keep that exact `test_suite { "name", { { "test-name", ...` shape.
+- `xmake/targets/tests.xmake.lua` parses the suite name and test names out of the source to register runconfigs, so keep that exact `test_suite { "name", { { "test-name", ...` shape.
 - Do not use `<` or `>` in test/suite names (breaks test registration on Windows); use `_` instead.
 - Run all tests with `xmake test`; individual tests are registered as per-module targets (`core-locked`, ...) with `--test_name=` runargs.
 
@@ -128,6 +160,7 @@ namespace {
 
 - CI: GitHub Actions (`linux.yml`, `windows.yml`, `macos.yml`, `ios.yml`, `android.yml`) on push/PR to **`develop`**; matrix over llvm + libc++/libstdc++ (and msvc variants), static/shared, debug/releasedbg. Put `ci skip` in the commit message to skip CI runs.
 - Commit messages: `type(scope) description`, where type is `feat`, `fix` or `nfc` (non-functional change / refactor / style); e.g. `fix(wsi) update wsi module against new convention (#89)`. Merged PRs append the PR number.
+  Follows the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification.
 - Work happens in feature branches (e.g. `update-gpu`) targeting `develop`.
 
 ## Gotchas
