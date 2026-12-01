@@ -152,6 +152,9 @@ export {
     } // namespace stormkit::math
 }
 
+export template<stormkit::math::meta::is_extent Extent>
+inline constexpr auto std::format_kind<Extent> = std::range_format::disabled;
+
 ////////////////////////////////////////////////////////////////////
 ///                      IMPLEMENTATION                          ///
 ////////////////////////////////////////////////////////////////////
@@ -225,7 +228,7 @@ namespace stormkit::math {
     STORMKIT_FORCE_INLINE
     constexpr auto tag_invoke(format_as_fn<CharT>, const extent2<T>& extent, cmeta::format_context auto& ctx) noexcept
       -> decltype(ctx.out()) {
-        return std::format_to(ctx.out(), "[extent2 .width = {}, .height = {}]", extent->width.value(), extent->height.value());
+        return std::format_to(ctx.out(), "[extent2 .width = {}, .height = {}]", extent->width, extent->height);
     }
 
     /////////////////////////////////////
@@ -236,9 +239,9 @@ namespace stormkit::math {
       -> decltype(ctx.out()) {
         return std::format_to(ctx.out(),
                               "[extent3 .width = {}, .height = {}, .depth = {}]",
-                              extent->width.value(),
-                              extent->height.value(),
-                              extent->depth.value());
+                              extent->width,
+                              extent->height,
+                              extent->depth);
     }
 
     /////////////////////////////////////
@@ -289,6 +292,6 @@ static_assert(as<math::iextent3>(math::fextent2 { 1.f, 2.f })[0] == 1);
 constexpr auto ext2_check = math::uextent2 { 1u, 2u };
 constexpr auto ext3_check = math::uextent3 { 1u, 2u, 3u };
 
-static_assert(ext2_check->width.value() == 1u);
-static_assert(ext2_check->height.value() == 2u);
-static_assert(ext3_check->depth.value() == 3u);
+static_assert(ext2_check->width == 1u);
+static_assert(ext2_check->height == 2u);
+static_assert(ext3_check->depth == 3u);

@@ -14,6 +14,7 @@ import stormkit.core.types;
 import stormkit.core.typesafe.safecasts;
 import stormkit.core.meta.type_manipulation;
 import stormkit.core.meta.concepts;
+import stormkit.core.string.format;
 
 export namespace stormkit { inline namespace core {
     template<typename Storage_type, typename T, usize Index>
@@ -91,6 +92,10 @@ export namespace stormkit { inline namespace core {
     [[nodiscard]]
     constexpr auto tag_invoke(as_fn<To>, const Element& element, source_location_arg = std::source_location::current()) noexcept
       -> To;
+
+    template<typename CharT, meta::plain::is_element_accessor Element>
+        requires(std::formattable<typename Element::value_type, CharT>)
+    constexpr auto tag_invoke(format_as_fn<CharT>, const Element& element, meta::format_context auto& ctx) -> decltype(ctx.out());
 
     template<typename Storage_type, template<class> typename... Bound_accessors>
         requires(meta::reference<Storage_type>)
@@ -212,6 +217,16 @@ namespace stormkit { inline namespace core {
     STORMKIT_FORCE_INLINE
     constexpr auto tag_invoke(as_fn<To>, const Element& element, source_location_arg) noexcept -> To {
         return as<To>(element.value());
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<typename CharT, meta::plain::is_element_accessor Element>
+        requires(std::formattable<typename Element::value_type, CharT>)
+    STORMKIT_FORCE_INLINE
+    constexpr auto tag_invoke(format_as_fn<CharT>, const Element& element, meta::format_context auto& ctx)
+      -> decltype(ctx.out()) {
+        return std::format_to(ctx.out(), "{}", element.value());
     }
 
     ////////////////////////////////////////
