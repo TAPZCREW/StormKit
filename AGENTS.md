@@ -117,14 +117,25 @@ Local configure flags are persisted in `.xmake_configure_flags`.
 - Use `STORMKIT_CONST` / `STORMKIT_PURE` / `STORMKIT_TRIVIALLY_RELOCATABLE` / `STORMKIT_INTRINSIC` macros when they don't introduce undefined behavior; use `STORMKIT_FORCE_INLINE` when it is a guaranteed optimization.
 - Use `STORMKIT_OWNER` / `STORMKIT_VIEW` / `STORMKIT_LIFETIMEBOUND` when applicable.
 - Always prefer `as` and `narrow` casts when a cast is needed.
+- For non-aggregate types, always use named constructors; the generic defaults are `create` and `allocate`.
 - Never use dynamic polymorphism (`virtual`) unless explicitly asked.
 
 ## Naming & Style (enforced by `.clang-format` — run clang-format on every touched file)
 
 - 4-space indent, no tabs, 130-column limit, `namespace a::b {` compact style, namespaces fully indented, trailing commas on wrapped lists/enums, `}` attached (K&R).
 - Functions always use trailing return types: `auto foo(...) noexcept -> T;`.
+- Use the "Always Auto" style.
 - Pointer/qualifier alignment left: `int* ptr`. Qualifier order: `static inline volatile restrict constexpr const type`.
 - **Naming (the "new convention", being applied module by module):** types, variables, functions, enum class values and constants are all `lower_snake_case` (e.g. `image_format::srgb8`, `pixel_cache_size`). Only macros are `SCREAMING_SNAKE_CASE`, always `STORMKIT_`-prefixed. Do not introduce new `SCREAMING_CASE` constants or PascalCase enum values.
+- When adding implementation code in a named module, always add it at the end of the file; never place it inside the function / class / struct declaration.
+- Definitions in a `.cppm` are always preceded by this banner:
+
+  ```cpp
+  ////////////////////////////////////////////////////////////////////
+  ///                      IMPLEMENTATION                          ///
+  ////////////////////////////////////////////////////////////////////
+  ```
+
 - Every file starts with the exact license header:
 
   ```cpp
