@@ -14,7 +14,7 @@ using namespace stormkit::core;
 namespace {
 
     auto _ = test::test_suite {
-        "core.utils",
+        "core.utils.numeric_range",
         { { "numeric.range.simple",
             [] {
                 auto rng     = range(10);

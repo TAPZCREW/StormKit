@@ -6,6 +6,8 @@ module;
 
 #include <stormkit/core/platform_macro.hpp>
 
+#include <csignal>
+
 export module stormkit.test;
 
 import stormkit.core;
@@ -55,9 +57,16 @@ namespace test {
     struct test_state {
         dynarray<std::unique_ptr<test_suite_holder>> test_suites;
         bool                                         verbose        = false;
-        bool                                         failed         = false;
         bool                                         plain          = false;
+        bool                                         test_failed    = false;
+        bool                                         skipping       = false;
         std::optional<string>                        requested_test = std::nullopt;
+        dynarray<string>                             requested_suites {};
+        std::optional<string>                        resume_after = std::nullopt;
+        string                                       current_test = {};
+        std::size_t                                  total_tests  = 0;
+        std::size_t                                  passed_tests = 0;
+        std::size_t                                  failed_tests = 0;
     };
 
     namespace {
@@ -80,16 +89,81 @@ namespace test {
         constexpr auto CROSS_MARK = STYLE_MAP.at(status::CROSS_MARK) | "❌"sv;
     } // namespace
 
-    // Test state is a lazily constructed singleton on purpose: test suites register
-    // themselves from the static initialization of their own translation unit, which
-    // happens in an unspecified order relative to the initialization of this module's
-    // own static storage. A namespace scope object would be re-initialized on top of
-    // the suites that registered first (observed on Windows, where the test object
-    // files are initialized before the library ones), silently yielding an empty
-    // suite list and a vacuous "all passed" run.
     auto state() noexcept -> test_state& {
         static test_state instance;
         return instance;
+    }
+
+    auto print_summary(std::size_t passed_tests, std::size_t failed_tests) noexcept -> void {
+        if (not state().plain) std::print("{}", CHECK_MARK);
+        std::print("{} test PASSED", passed_tests);
+        if (failed_tests > 0) {
+            std::print(", ");
+            if (not state().plain) std::print("{}", CROSS_MARK);
+            std::print("{} test FAILED", failed_tests);
+        }
+        std::println("");
+        std::cout.flush();
+    }
+
+    auto report_crash() noexcept -> void {
+        std::cout.flush();
+
+        std::println("");
+        std::println("{}", STYLE_MAP.at(status::CROSS_MARK) | "Crashed"sv);
+
+        if (not state().current_test.empty()) {
+            std::println("     while running test {}", state().current_test);
+            std::println("     resume the run with --resume-after={}", state().current_test);
+        }
+
+        const auto executed = state().passed_tests + state().failed_tests;
+        if (state().total_tests > executed) { std::println("     {} test did not run", state().total_tests - executed); }
+
+        std::cout.flush();
+
+        print_stacktrace(3);
+    }
+
+    auto install_crash_handler() noexcept -> void {
+        std::set_terminate([]() noexcept {
+            report_crash();
+            std::abort();
+        });
+
+        std::signal(SIGSEGV, [](i32 signum) noexcept {
+            std::signal(signum, SIG_DFL);
+            report_crash();
+            std::raise(signum);
+        });
+    }
+
+    auto run_current_test(const test_func& test) noexcept -> bool {
+        state().current_test = test.name;
+        state().test_failed  = false;
+
+        try {
+            test.func();
+        } catch (const std::exception& exc) {
+            state().test_failed = true;
+            std::println("     {} on uncaught exception \"{}\"", STYLE_MAP.at(status::NOT_PASSED) | "FAILURE"sv, exc.what());
+        } catch (...) {
+            state().test_failed = true;
+            std::println("     {} on uncaught exception of unknown type", STYLE_MAP.at(status::NOT_PASSED) | "FAILURE"sv);
+        }
+
+        return not state().test_failed;
+    }
+
+    // --suite may be repeated: a library target selects every suite of its test directory.
+    auto suite_selected(string_view name) noexcept -> bool {
+        if (state().requested_suites.empty()) return true;
+
+        for (const auto& suite : state().requested_suites) {
+            if (suite == name) return true;
+        }
+
+        return false;
     }
 
     auto test_suite_holder::has_test(string_view _name) noexcept {
@@ -101,13 +175,19 @@ namespace test {
     }
 
     auto test_suite_holder::run_test(string_view _name) noexcept {
-        state().failed = false;
         for (const auto& test : tests) {
             if (test.name == _name) {
                 if (state().verbose) std::println("     running test {}", test.name);
-                test.func();
-                std::println("     {}", (state().failed) ? NOT_PASSED : PASSED);
-                return not state().failed;
+
+                const auto passed = run_current_test(test);
+
+                std::println("     {}", (state().test_failed) ? NOT_PASSED : PASSED);
+                std::cout.flush();
+                if (not state().test_failed) ++state().passed_tests;
+                else
+                    ++state().failed_tests;
+
+                return passed;
             }
         }
         return true;
@@ -116,39 +196,52 @@ namespace test {
     auto test_suite_holder::run_tests() noexcept {
         if (state().verbose) { std::println("   > file: {}", location.file_name()); }
 
-        auto passed_tests = 0;
-        auto failed_tests = 0;
+        auto passed_tests = std::size_t { 0u };
+        auto failed_tests = std::size_t { 0u };
 
         for (const auto& test : tests) {
-            state().failed = false;
+            if (state().skipping) {
+                if (test.name == *state().resume_after) { state().skipping = false; }
+                continue;
+            }
+
             if (state().verbose) std::println("     running test {}", test.name);
-            test.func();
 
-            if (state().verbose) std::println("     {}", (state().failed) ? NOT_PASSED : PASSED);
-            if (not state().failed) ++passed_tests;
-            else
+            if (run_current_test(test)) {
+                ++passed_tests;
+                ++state().passed_tests;
+            } else {
                 ++failed_tests;
+                ++state().failed_tests;
+            }
+
+            if (state().verbose) std::println("     {}", (state().test_failed) ? NOT_PASSED : PASSED);
+
+            std::cout.flush();
         }
 
-        if (not state().plain) std::print("{}", CHECK_MARK);
-        std::print("{} test PASSED", passed_tests);
-        if (failed_tests > 0) {
-            std::print(", ");
-            if (not state().plain) std::print("{}", CROSS_MARK);
-            std::print("{} test FAILED", failed_tests);
-        }
-        std::println("");
+        print_summary(passed_tests, failed_tests);
 
         return failed_tests == 0;
     }
 
     test_suite::test_suite(string&& _name, dynarray<test_func>&& tests, source_location_arg location) noexcept {
-        state().test_suites.emplace_back(std::make_unique<test_suite_holder>(std::move(_name), std::move(tests), location));
+        for (auto& holder : state().test_suites) {
+            if (holder->name == _name) {
+                for (auto& test : tests) { holder->tests.emplace_back(std::move(test)); }
+                return;
+            }
+        }
+
+        auto position = state().test_suites.begin();
+        while (position != state().test_suites.end() and (*position)->name < _name) { ++position; }
+
+        state().test_suites.insert(position, std::make_unique<test_suite_holder>(std::move(_name), std::move(tests), location));
     }
 
     auto expects(bool cond, string_view message, source_location_arg location) noexcept {
         if (not cond) [[unlikely]] {
-            state().failed = true;
+            state().test_failed = true;
             if (state().verbose) {
                 std::println("{} on expression \"{}\" \n"
                              "          > line: {}",
@@ -181,16 +274,33 @@ namespace test {
             if (arg == "--verbose" or arg == "-v") state().verbose = true;
             else if (arg == "--plain" or arg == "-p")
                 state().plain = true;
-            else if (arg.starts_with("--test_name=")) { state().requested_test = split(arg, '=')[1]; }
+            else if (arg.starts_with("--test_name=")) {
+                state().requested_test = split(arg, '=')[1];
+            } else if (arg.starts_with("--suite=")) {
+                state().requested_suites.emplace_back(split(arg, '=')[1]);
+            } else if (arg.starts_with("--resume-after=")) {
+                state().resume_after = split(arg, '=')[1];
+                state().skipping     = true;
+            }
         }
     }
 
     auto run_tests() noexcept -> int {
-        // A run that did not execute a single test is a failure, never a pass.
         if (state().test_suites.empty()) {
             std::println("{}", NOT_PASSED);
             std::println("no test suite was registered");
             return -1;
+        }
+
+        install_crash_handler();
+
+        if (state().requested_test) {
+            state().total_tests = 1;
+        } else {
+            for (const auto& suite : state().test_suites) {
+                if (not suite_selected(suite->name)) continue;
+                state().total_tests += std::size(suite->tests);
+            }
         }
 
         auto return_code = 0;
@@ -211,11 +321,35 @@ namespace test {
                 return_code = -1;
             }
         } else {
+            auto found = false;
             for (const auto& suite : state().test_suites) {
+                if (not suite_selected(suite->name)) continue;
+
+                found = true;
                 std::println("Running test suite {} ({} tests)", suite->name, std::size(suite->tests));
                 if (not suite->run_tests()) return_code = -1;
             }
+
+            if (not found) {
+                std::println("{}", NOT_PASSED);
+                if (state().requested_suites.size() == 1) {
+                    std::println("no test suite named '{}' was registered", state().requested_suites[0]);
+                } else {
+                    std::println("none of the {} requested test suites was registered", state().requested_suites.size());
+                }
+                return_code = -1;
+            }
+
+            if (state().resume_after and state().skipping) {
+                std::println("{}", NOT_PASSED);
+                std::println("no test named '{}' was registered", *state().resume_after);
+                return_code = -1;
+            }
         }
+
+        print_summary(state().passed_tests, state().failed_tests);
+
+        if (state().failed_tests > 0) return_code = -1;
 
         return return_code;
     }

@@ -13,7 +13,7 @@ using namespace stormkit::core;
 
 namespace {
     auto _ = test::test_suite {
-        "core.utils",
+        "core.utils.allocation",
         { { "Allocation.safe",
             [] static noexcept {
                 auto allocation = allocate<int>(5);

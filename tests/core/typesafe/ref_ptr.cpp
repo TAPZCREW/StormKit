@@ -23,7 +23,7 @@ namespace {
 
     constexpr auto VAL = 2;
     auto           _   = test::test_suite {
-        "core.typesafe",
+        "core.typesafe.ref_ptr",
         {
           { "ref.from_reference",
             [] static noexcept {

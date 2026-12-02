@@ -166,7 +166,12 @@ namespace {
 
 - `xmake/targets/tests.xmake.lua` parses the suite name and test names out of the source to register runconfigs, so keep that exact `test_suite { "name", { { "test-name", ...` shape.
 - Do not use `<` or `>` in test/suite names (breaks test registration on Windows); use `_` instead.
-- Run all tests with `xmake test`; individual tests are registered as per-module targets (`core-locked`, ...) with `--test_name=` runargs.
+- All test sources are linked into a **single** executable, target `stormkit::tests` (`stormkit-tests[-<mode>].exe` under `build/<plat>/<arch>/<mode>/stormkit/`): suites self-register from static initialization, so every `tests/<lib>/**.cpp` file contributes to it. Run all of them with `xmake test`; individual tests are registered as runconfigs of that one target with `--test_name=` runargs. The binary also accepts `--suite=<name>` (repeatable, run those suites), `--resume-after=<test>` (skip everything up to and including that test), `--verbose` and `--plain`.
+- `xmake/targets/tests.xmake.lua` also declares one phony runner target **per library**, in the `stormkit::test` namespace (`stormkit::test::core`, `stormkit::test::math`, ...; only for libraries that actually have files under `tests/<lib>/`). They compile nothing: their `on_run` parses the suite of each source file of that library and calls the `stormkit::tests` executable with one `--suite=` per suite, so `xmake run stormkit::test::math` runs that library's tests. Extra args pass through (`xmake run stormkit::test::core --verbose`).
+- Keep one **unique** suite name per test file (it is what `--suite` selects); translation units that register no suite (empty/placeholder files) get no runconfig and contribute no `--suite` to their library target.
+- A test never aborts the run: `EXPECTS` failures only flag the test, and an escaping exception is caught per test and reported as `FAILURE on uncaught exception "..."`. A hard crash (contract check, `SIGSEGV`) still ends the process — the framework's own terminate/signal handler prints the crashing test, how many tests did not run, and the exact `--resume-after=<test>` flag to continue the run. Progress is flushed after each test so that output survives the crash even when stdout is a pipe.
+- `xmake test` runs one process per registered test, so a crash fails only that test and CI keeps going (`98% tests passed, 1 test(s) failed out of 87`); use `xmake run stormkit::tests --resume-after=<test>` to finish a run that crashed.
+- CI (`.github/actions/build/action.yml`) runs `xmake test -v`, which drives the runconfigs of `stormkit::tests`; the macos step exports `DYLD_LIBRARY_PATH` to `build/macosx/<arch>/<mode>/stormkit/` where the shared libraries land.
 
 ## CI & Git Conventions
 

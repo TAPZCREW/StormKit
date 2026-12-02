@@ -18,7 +18,7 @@ namespace stdv = std::views;
 
 namespace {
     auto _ = test::test_suite {
-        "core.parallelism",
+        "core.parallelism.thread_pool",
         {
           { "thread_pool.post_task_future_void",
             [] static noexcept {

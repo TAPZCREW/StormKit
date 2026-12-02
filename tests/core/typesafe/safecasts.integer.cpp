@@ -84,7 +84,7 @@ namespace {
     const auto u128_2 = u128 { 2 };
 
     auto _ = test::test_suite {
-        "core.typesafe.safecasts",
+        "core.typesafe.safecasts.integer",
         {
           { "arithmetic.integrals",
             [] static noexcept {
