@@ -74,7 +74,7 @@ namespace("stormkit", function()
         if get_config(name) then includes("xmake/targets/" .. name .. ".xmake.lua") end
     end
 
-    includes("xmake/targets/examples.xmake.lua")
+    if get_config("examples") then includes("xmake/targets/examples.xmake.lua") end
 
     if get_config("tests") then
         includes("xmake/targets/test.xmake.lua")
