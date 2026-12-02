@@ -12,7 +12,7 @@ module;
     #define STD_STACKTRACE_SUPPORTED
 #endif
 
-#if not defined(STD_STACKTRACE_SUPPORTED) and defined(STORMKIT_OS_IS_LINUX)
+#if not defined(STD_STACKTRACE_SUPPORTED) and STORMKIT_OS_IS_LINUX
     #include <execinfo.h>
 
     #if STORMKIT_COMPILER_IS_CLANG
@@ -138,7 +138,7 @@ namespace stormkit { inline namespace core {
         }
 
         if ((count - ignore_count) == 0) std::println("No stacktrace available!");
-#elifdef STORMKIT_OS_IS_LINUX
+#elif STORMKIT_OS_IS_LINUX
         auto frames = array<void*, 100> {};
         // const auto count  = backtrace(stdr::data(frames), stdr::size(frames));
         // void*      frames[100];

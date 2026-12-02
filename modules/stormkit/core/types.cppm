@@ -83,7 +83,7 @@ export {
 
 #ifdef __STDCPP_FLOAT16_T__
         using f16 = std::float16_t;
-#elif not defined(STORMKIT_OS_IS_WINDOWS)
+#elif not STORMKIT_OS_IS_WINDOWS
         using f16 = _Float16;
 #endif
 

@@ -205,7 +205,7 @@ namespace stormkit::math {
     template<typename T>
     STORMKIT_FORCE_INLINE STORMKIT_PURE
     constexpr auto to_bounding_rect(const rect<T>& _rect) noexcept -> bounding_rect<T> {
-        return { _rect.x, _rect.y, _rect.x + _rect.width, _rect.y + _rect.height };
+        return { _rect->x, _rect->y, _rect->x + _rect->width, _rect->y + _rect->height };
     }
 
     ////////////////////////////////////////
@@ -213,7 +213,7 @@ namespace stormkit::math {
     template<typename T>
     STORMKIT_FORCE_INLINE STORMKIT_PURE
     constexpr auto to_rect(const bounding_rect<T>& _rect) noexcept -> rect<T> {
-        return { _rect.left, _rect.top, _rect.right - _rect.left, _rect.bottom - _rect.top };
+        return { _rect->left, _rect->top, _rect->right - _rect->left, _rect->bottom - _rect->top };
     }
 
     ////////////////////////////////////////
@@ -221,7 +221,10 @@ namespace stormkit::math {
     template<typename T>
     STORMKIT_FORCE_INLINE STORMKIT_PURE
     constexpr auto AABB(const bounding_rect<T>& rect1, const bounding_rect<T>& rect2) noexcept -> bool {
-        return rect1.left < rect2.right and rect1.right > rect2.left and rect1.top < rect2.bottom and rect1.bottom > rect2.top;
+        return rect1->left < rect2->right
+               and rect1->right > rect2->left
+               and rect1->top < rect2->bottom
+               and rect1->bottom > rect2->top;
     }
 
     ////////////////////////////////////////
@@ -237,7 +240,7 @@ namespace stormkit::math {
     template<typename T>
     STORMKIT_FORCE_INLINE STORMKIT_PURE
     constexpr auto AABB(const vec2<T>& pos, const bounding_rect<T>& rect) noexcept -> bool {
-        return pos.x() >= rect.left and pos.x() <= rect.right and pos.y() >= rect.top and pos.y() <= rect.bottom;
+        return pos->x >= rect->left and pos->x <= rect->right and pos->y >= rect->top and pos->y <= rect->bottom;
     }
 
     ////////////////////////////////////////

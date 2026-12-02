@@ -327,7 +327,7 @@ extern "C" {
     #define STORMKIT_TRIVIALLY_RELOCATABLE [[clang::trivial_abi]]
 #endif
 
-#if not defined(STORMKIT_COMPILER_IS_CL)
+#if not STORMKIT_COMPILER_IS_CL
     #if __has_cpp_attribute(gnu::const)
         #define STORMKIT_CONST [[gnu::const]]
     #endif

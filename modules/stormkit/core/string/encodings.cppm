@@ -14,7 +14,7 @@ export module stormkit.core.string.encodings;
 
 import std;
 
-#ifdef STORMKIT_OS_IS_WINDOWS
+#if STORMKIT_OS_IS_WINDOWS
 import stormkit.platform.win32;
 #endif
 
@@ -50,7 +50,7 @@ namespace stormkit { inline namespace core {
     ////////////////////////////////////////
     inline auto ascii_to_utf16(string_view input) -> u16string {
         auto output = u16string {};
-#if not defined(STORMKIT_COMPILER_IS_CLANG)
+#if not STORMKIT_COMPILER_IS_CLANG
         auto state = std::mbstate_t {};
         output.resize(stdr::size(input));
 
@@ -71,7 +71,7 @@ namespace stormkit { inline namespace core {
     ////////////////////////////////////////
     inline auto utf16_to_ascii(u16string_view input) -> string {
         auto output = string {};
-#if not defined(STORMKIT_COMPILER_IS_CLANG)
+#if not STORMKIT_COMPILER_IS_CLANG
         auto state = std::mbstate_t {};
         output.resize(stdr::size(input));
 
@@ -90,7 +90,7 @@ namespace stormkit { inline namespace core {
     inline auto ascii_to_wide(string_view input) -> wstring {
         [[maybe_unused]]
         auto output = wstring {};
-#if defined(STORMKIT_OS_IS_WINDOWS)
+#if STORMKIT_OS_IS_WINDOWS
         auto count = ::win32::MultiByteToWideChar(::win32::CP_ACP, 0, stdr::data(input), stdr::size(input), nullptr, 0);
         output.resize(count);
 
@@ -100,7 +100,7 @@ namespace stormkit { inline namespace core {
                                      stdr::size(input),
                                      stdr::data(output),
                                      stdr::size(output));
-#elif defined(STORMKIT_OS_IS_MACOS)
+#elif STORMKIT_OS_IS_MACOS
         output.resize(stdr::size(input));
         auto i = 0;
         for (const auto& c : input) output[i] = unchecked_narrow<wchar_t>(c);
@@ -123,7 +123,7 @@ namespace stormkit { inline namespace core {
     inline auto wide_to_ascii(wstring_view input) -> string {
         [[maybe_unused]]
         auto output = string {};
-#if defined(STORMKIT_OS_IS_WINDOWS)
+#if STORMKIT_OS_IS_WINDOWS
         auto count = ::win32::
           WideCharToMultiByte(::win32::CP_ACP, 0, stdr::data(input), stdr::size(input), nullptr, 0, nullptr, nullptr);
         output.resize(count);
@@ -136,7 +136,7 @@ namespace stormkit { inline namespace core {
                                      stdr::size(output),
                                      nullptr,
                                      nullptr);
-#elif defined(STORMKIT_OS_IS_MACOS)
+#elif STORMKIT_OS_IS_MACOS
         output.resize(stdr::size(input));
         auto i = 0;
         for (const auto& c : input) output[i] = unchecked_narrow<char>(c);

@@ -62,7 +62,7 @@ namespace stormkit { inline namespace core {
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
     inline auto get_stderr_fd() noexcept -> int {
-#ifdef STORMKIT_OS_IS_WINDOWS
+#if STORMKIT_OS_IS_WINDOWS
         return ::_fileno(get_stderr());
 #else
         return STDERR_FILENO;
@@ -73,7 +73,7 @@ namespace stormkit { inline namespace core {
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
     inline auto get_stdout_fd() noexcept -> int {
-#ifdef STORMKIT_OS_IS_WINDOWS
+#if STORMKIT_OS_IS_WINDOWS
         return ::_fileno(get_stdout());
 #else
         return STDOUT_FILENO;
@@ -84,7 +84,7 @@ namespace stormkit { inline namespace core {
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
     inline auto get_stdin_fd() noexcept -> int {
-#ifdef STORMKIT_OS_IS_WINDOWS
+#if STORMKIT_OS_IS_WINDOWS
         return ::_fileno(get_stdin());
 #else
         return STDIN_FILENO;

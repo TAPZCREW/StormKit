@@ -269,7 +269,7 @@ namespace stormkit { inline namespace core { namespace meta {
     ////////////////////////////////////////
     template<typename T>
     consteval auto name_of() noexcept -> std::string_view {
-#if defined(STORMKIT_COMPILER_IS_GCC)
+#if STORMKIT_COMPILER_IS_GCC
         constexpr auto prefix   = std::string_view { " [with T = " };
         constexpr auto suffix   = std::string_view { "]" };
         constexpr auto function = std::string_view { __PRETTY_FUNCTION__ };

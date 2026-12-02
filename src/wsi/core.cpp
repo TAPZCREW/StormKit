@@ -34,17 +34,17 @@ namespace stormkit::wsi {
     /////////////////////////////////////
     /////////////////////////////////////
     window_manager wm() noexcept {
-#if defined(STORMKIT_OS_IS_WINDOWS)
+#if STORMKIT_OS_IS_WINDOWS
         return window_manager::win32;
-#elif defined(STORMKIT_OS_IS_MACOS)
+#elif STORMKIT_OS_IS_MACOS
         return window_manager::macos;
-#elif defined(STORMKIT_OS_IS_IOS)
+#elif STORMKIT_OS_IS_IOS
         return window_manager::IOS;
-#elif defined(STORMKIT_OS_IS_ANDROID)
+#elif STORMKIT_OS_IS_ANDROID
         return window_manager::android;
-#elif defined(STORMKIT_OS_SWITCH)
+#elif STORMKIT_OS_IS_SWITCH
         return window_manager::SWITCH;
-#elif defined(STORMKIT_OS_IS_LINUX)
+#elif STORMKIT_OS_IS_LINUX
         auto is_wayland = std::getenv("WAYLAND_DISPLAY") != nullptr;
 
         if (wm_hint) return wm_hint.value();
