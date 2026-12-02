@@ -8,7 +8,7 @@ module;
 
 #include <stormkit/core/platform_macro.hpp>
 
-#ifndef STORMKIT_OS_IS_WINDOWS
+#if not STORMKIT_OS_IS_WINDOWS
     #include <unistd.h>
 #endif
 
