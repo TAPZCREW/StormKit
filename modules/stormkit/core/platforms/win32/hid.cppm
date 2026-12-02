@@ -2,20 +2,23 @@ module;
 
 #include <stormkit/core/platform_macro.hpp>
 
-#include <SDKDDKVer.h>
-#include <winapifamily.h>
+#if STORMKIT_OS_IS_WINDOWS
+    #include <SDKDDKVer.h>
+    #include <winapifamily.h>
 
-#define WIN32_LEAN_AND_MEAN
+    #define WIN32_LEAN_AND_MEAN
 
-#include <Windows.h>
+    #include <Windows.h>
 
-#include <hidsdi.h>
+    #include <hidsdi.h>
 
-#include <hidpi.h>
+    #include <hidpi.h>
+#endif
 
 export module stormkit.platform.win32.hid;
 
 export namespace win32 {
+#if STORMKIT_OS_IS_WINDOWS
     using ::HIDD_ATTRIBUTES;
     using ::HIDP_BUTTON_ARRAY_DATA;
     using ::HIDP_BUTTON_CAPS;
@@ -69,8 +72,8 @@ export namespace win32 {
     using ::HidP_UsageAndPageListDifference;
     using ::HidP_UsageListDifference;
 
-#pragma push_macro("HidP_GetButtons")
-#undef HidP_GetButtons
+    #pragma push_macro("HidP_GetButtons")
+    #undef HidP_GetButtons
     auto HidP_GetButtons(HIDP_REPORT_TYPE     report_type,
                          USAGE                usage,
                          USHORT               link_collection,
@@ -79,8 +82,8 @@ export namespace win32 {
                          PHIDP_PREPARSED_DATA preparsed_data,
                          PCHAR                report,
                          ULONG                report_length) noexcept -> NTSTATUS;
-#pragma push_macro("HidP_GetButtonsEx")
-#undef HidP_GetButtonsEx
+    #pragma push_macro("HidP_GetButtonsEx")
+    #undef HidP_GetButtonsEx
     auto HidP_GetButtonsEx(HIDP_REPORT_TYPE     report_type,
                            USHORT               link_collection,
                            PUSAGE_AND_PAGE      button_list,
@@ -88,8 +91,8 @@ export namespace win32 {
                            PHIDP_PREPARSED_DATA preparsed_data,
                            PCHAR                report,
                            ULONG                report_length) noexcept -> NTSTATUS;
-#pragma push_macro("HidP_SetButtons")
-#undef HidP_SetButtons
+    #pragma push_macro("HidP_SetButtons")
+    #undef HidP_SetButtons
     auto HidP_SetButtons(HIDP_REPORT_TYPE     report_type,
                          USAGE                usage,
                          USHORT               link_collection,
@@ -98,8 +101,8 @@ export namespace win32 {
                          PHIDP_PREPARSED_DATA preparsed_data,
                          PCHAR                report,
                          ULONG                report_length) noexcept -> NTSTATUS;
-#pragma push_macro("HidP_UnsetButtons")
-#undef HidP_UnsetButtons
+    #pragma push_macro("HidP_UnsetButtons")
+    #undef HidP_UnsetButtons
     auto HidP_UnsetButtons(HIDP_REPORT_TYPE     report_type,
                            USAGE                usage,
                            USHORT               link_collection,
@@ -108,6 +111,7 @@ export namespace win32 {
                            PHIDP_PREPARSED_DATA preparsed_data,
                            PCHAR                report,
                            ULONG                report_length) noexcept -> NTSTATUS;
+#endif
 } // namespace win32
 
 ////////////////////////////////////////////////////////////////////
@@ -115,6 +119,7 @@ export namespace win32 {
 ////////////////////////////////////////////////////////////////////
 
 namespace win32 {
+#if STORMKIT_OS_IS_WINDOWS
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
@@ -126,7 +131,7 @@ namespace win32 {
                                 PHIDP_PREPARSED_DATA preparsed_data,
                                 PCHAR                report,
                                 ULONG                report_length) noexcept -> NTSTATUS {
-#pragma pop_macro("HidP_GetButtons")
+    #pragma pop_macro("HidP_GetButtons")
         return HidP_GetButtons(report_type,
                                usage,
                                link_collection,
@@ -147,7 +152,7 @@ namespace win32 {
                                   PHIDP_PREPARSED_DATA preparsed_data,
                                   PCHAR                report,
                                   ULONG                report_length) noexcept -> NTSTATUS {
-#pragma pop_macro("HidP_GetButtonsEx")
+    #pragma pop_macro("HidP_GetButtonsEx")
         return HidP_GetButtonsEx(report_type, link_collection, button_list, usage_length, preparsed_data, report, report_length);
     }
 
@@ -162,7 +167,7 @@ namespace win32 {
                                 PHIDP_PREPARSED_DATA preparsed_data,
                                 PCHAR                report,
                                 ULONG                report_length) noexcept -> NTSTATUS {
-#pragma pop_macro("HidP_SetButtons")
+    #pragma pop_macro("HidP_SetButtons")
         return HidP_SetButtons(report_type,
                                usage,
                                link_collection,
@@ -184,7 +189,7 @@ namespace win32 {
                                   PHIDP_PREPARSED_DATA preparsed_data,
                                   PCHAR                report,
                                   ULONG                report_length) noexcept -> NTSTATUS {
-#pragma pop_macro("HidP_UnsetButtons")
+    #pragma pop_macro("HidP_UnsetButtons")
         return HidP_UnsetButtons(report_type,
                                  usage,
                                  link_collection,
@@ -194,4 +199,5 @@ namespace win32 {
                                  report,
                                  report_length);
     }
+#endif
 } // namespace win32

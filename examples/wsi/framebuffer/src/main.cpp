@@ -1,6 +1,6 @@
-// Copywidth (C) 2026 Arthur LAURENT <arthur.laurent4@gmail.com>
+// Copyright (C) 2026 Arthur LAURENT <arthur.laurent4@gmail.com>
 // This file is subject to the license terms in the LICENSE file
-// found in the y-level of this distribution
+// found in the top-level of this distribution
 
 import std;
 
@@ -22,26 +22,26 @@ inline auto ilog(std::format_string<Ts...> format, Ts&&... args) noexcept -> voi
 }
 
 auto update_pixels(stormkit::thread_pool& pool, dynarray<ucolor_rgb>& pixels, const auto& extent) noexcept {
-    const auto rect_width  = extent.width / 5;
-    const auto rect_height = extent.height / 5;
+    const auto rect_width  = extent->width / 5;
+    const auto rect_height = extent->height / 5;
 
-    const auto rect = math::rect {
-        .x      = (extent.width / 2) - (rect_width / 2),
-        .y      = (extent.height / 2) - (rect_height / 2),
-        .width  = rect_width,
-        .height = rect_height,
+    const auto rect = math::urect {
+        (extent->width / 2) - (rect_width / 2),
+        (extent->height / 2) - (rect_height / 2),
+        rect_width,
+        rect_height,
     };
 
-    pixels.resize(extent.height * extent.width, colors::red<u8>);
+    pixels.resize(extent->height * extent->width, colors::red<u8>);
 
-    auto data = mdarray_view { stdr::data(pixels), extent.height, extent.width };
-    parallel_for(pool, range(extent.width * extent.height), [&rect, data, &extent](auto x_y) mutable noexcept {
-        const auto x = as<u32>(x_y % extent.width);
-        const auto y = as<u32>(x_y / extent.width);
+    auto data = mdarray_view { stdr::data(pixels), as<usize>(extent->height), as<usize>(extent->width) };
+    parallel_for(pool, range(extent->width * extent->height), [&rect, data, &extent](auto x_y) mutable noexcept {
+        const auto x = as<u32>(x_y % extent->width);
+        const auto y = as<u32>(x_y / extent->width);
 
         if (math::AABB(math::uvec2 { as<u32>(x), as<u32>(y) }, rect)) data[y, x] = colors::black<u8>;
         else {
-            const auto color_id = as<f32>(x) / as<f32>(extent.width);
+            const auto color_id = as<f32>(x) / as<f32>(extent->width);
             if (color_id >= 0.8) data[y, x] = colors::blue<u8>;
             else if (color_id >= 0.6)
                 data[y, x] = colors::green<u8>;
@@ -65,7 +65,7 @@ auto main(array_view<const string_view> args) -> int {
     ilog("--- Monitors ---");
     ilog("{}", monitors);
 
-    auto window = wsi::window::open("Hello world", { .width = 800_u32, .height = 600_u32 }, wsi::window_flag::resizeable);
+    auto window = wsi::window::open("Hello world", { 800_u32, 600_u32 }, wsi::window_flag::resizeable);
     ilog("wm: {}", window.wm());
 
     auto pool   = core::thread_pool {};

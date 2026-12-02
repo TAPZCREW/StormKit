@@ -32,9 +32,7 @@ auto main(array_view<const string_view> args) -> int {
     ilog("--- Monitors ---");
     ilog("{}", monitors);
 
-    auto window = wsi::window::open("StormKit WSI events Example",
-                                    { .width = 800u, .height = 600u },
-                                    wsi::window_flag::resizeable);
+    auto window = wsi::window::open("StormKit WSI events Example", { 800u, 600u }, wsi::window_flag::resizeable);
     ilog("wm: {}", window.wm());
 
     window.on<wsi::event_type::closed>([] static noexcept {
@@ -71,7 +69,7 @@ auto main(array_view<const string_view> args) -> int {
                           break;
                       case wsi::key::w: {
                           auto extent = window.extent();
-                          extent.width += 10;
+                          extent->width += 10;
                           window.set_extent(extent);
                       } break;
                       case wsi::key::t: {
@@ -79,7 +77,7 @@ auto main(array_view<const string_view> args) -> int {
                       } break;
                       case wsi::key::h: {
                           auto extent = window.extent();
-                          extent.height += 10;
+                          extent->height += 10;
                           window.set_extent(extent);
                       } break;
                       case wsi::key::f11:
