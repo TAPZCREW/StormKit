@@ -87,7 +87,7 @@ export namespace stormkit::math {
 
     template<cmeta::arithmetic T>
     [[nodiscard]]
-    constexpr auto rotate(const mat<T, 4, 4>& matrix, T angle, const vec<T, 3>& axis) noexcept -> mat<T, 4, 4>
+    constexpr auto rotate(const mat<T, 4, 4>& matrix, radian<T> angle, const vec<T, 3>& axis) noexcept -> mat<T, 4, 4>
         requires(std::is_signed_v<T>);
 
     template<cmeta::arithmetic T>
@@ -427,11 +427,11 @@ namespace stormkit::math {
         requires(std::is_signed_v<T>)
     {
         auto       out = mat<T, 4, 4> {};
-        const auto cos = unchecked_narrow<T>(std::cos(angle.get()));
-        const auto sin = unchecked_narrow<T>(std::sin(angle.get()));
+        const auto cos = unchecked_narrow<T>(std::cos(angle.value()));
+        const auto sin = unchecked_narrow<T>(std::sin(angle.value()));
 
         const auto axis_norm = normalize(axis);
-        const auto temp      = nomarlize(mul(axis_norm, T { 1 } - cos));
+        const auto temp      = normalize(mul(axis_norm, T { 1 } - cos));
 
         const auto rotation_matrix = init_by<mat<T, 4, 4>>([&](auto& rotation_matrix) noexcept {
             rotation_matrix[0, 0] = cos + temp[0] * axis_norm[0];
@@ -493,7 +493,7 @@ namespace stormkit::math {
         EXPECTS(not is(aspect, T { 0 }));
         EXPECTS(not is(near, far));
 
-        const auto half_fov_y = unchecked_narrow<T>(std::tan(fov_y.get() / T { 2 }));
+        const auto half_fov_y = unchecked_narrow<T>(std::tan(fov_y.value() / T { 2 }));
 
         stdr::fill(mutable_view_of(out), T { 0 });
         out[0, 0] = T { 1 } / (aspect * half_fov_y);

@@ -156,11 +156,10 @@ extern "C" {
     #endif
     #define STORMKIT_COMPILER STORMKIT_COMPILER_CLANG
 
+    #define STORMKIT_INTRINSIC
     #ifdef _MSC_VER
-        #define STORMKIT_INTRINSIC    [[msvc::intrinsic]]
         #define STORMKIT_FORCE_INLINE [[msvc::forceinline]]
     #else
-        #define STORMKIT_INTRINSIC
         #define STORMKIT_FORCE_INLINE [[gnu::always_inline]]
     #endif
 
