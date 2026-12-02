@@ -25,7 +25,7 @@ namespace {
             [] static {
                 auto a = math::imat4 { 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 3, 4, 0, 0, 0 };
                 EXPECTS((a[0, 0] == 0));
-                EXPECTS((a[1, 1] == 1));
+                EXPECTS((a[0, 1] == 1));
                 EXPECTS((a[1, 2] == 2));
 
                 const auto span  = view_of(a);
@@ -234,7 +234,7 @@ namespace {
                 EXPECTS((result[2, 2] == 3));
                 EXPECTS((result[3, 3] == 1));
             },
-          }, { "linear.matrix.as<string>",
+          }, { "linear.matrix.as_string",
             [] static {
                 constexpr auto OUTPUT =
                   R"([mat4x3: |  1,   2,   3|
