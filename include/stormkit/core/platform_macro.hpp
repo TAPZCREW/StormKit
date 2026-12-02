@@ -144,15 +144,18 @@ extern "C" {
         #define STORMKIT_COMPILER_VERSION string { "CLang " } + __clang_version__
     #endif
 
-    #if defined(_LIBCPP_VERSION)
+    #ifdef _LIBCPP_VERSION
         #undef STORMKIT_CPPLIB_IS_LIBCPP
         #define STORMKIT_CPPLIB_IS_LIBCPP true
         #define STORMKIT_CPPLIB           STORMKIT_CPPLIB_LIBCPP
-    #elif defined(_MSC_VER)
+    #elifdef _MSC_VER
         #undef STORMKIT_CPPLIB_IS_MSSTL
         #define STORMKIT_CPPLIB_IS_MSSTL true
         #define STORMKIT_CPPLIB          STORMKIT_CPPLIB_MSSTL
     #else
+        #undef STORMKIT_CPPLIB_IS_LIBSTDCPP
+        #define STORMKIT_CPPLIB_IS_LIBSTDCPP true
+        #define STORMKIT_CPPLIB              STORMKIT_CPPLIB_IS_LIBSTDCPP
     #endif
     #define STORMKIT_COMPILER STORMKIT_COMPILER_CLANG
 
