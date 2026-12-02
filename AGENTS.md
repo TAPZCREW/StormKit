@@ -12,7 +12,7 @@ Modules (libraries): `core`, `math`, `log`, `entities`, `image`, `wsi`, `gpu`, `
 
 ## Build & Test
 
-Requires xmake >= 3.0.0 and a recent Clang with a modular std library. xmake pulls two package repositories automatically (`nazara-repo`, `tapzcrew-repo`).
+Requires xmake >= 3.0.0 and a recent Clang with a modular std library. xmake pulls one package repository automatically (`tapzcrew-repo`).
 
 ```sh
 # configure (see xmake/options.xmake.lua for all options)
@@ -31,7 +31,7 @@ Local configure flags are persisted in `.xmake_configure_flags`.
 - core: glm, frozen, unordered_dense
 - image: gli, libpng >= 1.6, libjpeg-turbo
 - gpu: Vulkan, VulkanMemoryAllocator
-- GPU examples: nzsl (Nazara Shading Language compiler, used via the `compile.shaders` rule)
+- GPU examples: volk, vulkan-headers, imgui (shaders are Slang sources under `examples/gpu/*/shaders/*.slang`, compiled offline with `slangc` into `build/shaders/*.spv`)
 
 ## Repository Layout
 

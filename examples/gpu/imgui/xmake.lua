@@ -1,5 +1,13 @@
 add_requires("imgui", {
-    configs = { vulkan = true, debug = true, cxxflags = { "-DIMGUI_IMPL_VULKAN_NO_PROTOTYPES" } },
+    configs = {
+        vulkan = true,
+        debug = true,
+        cxxflags = {
+            "-DIMGUI_IMPL_VULKAN_NO_PROTOTYPES",
+            -- must match the stormkit::flags define, otherwise lld-link fails on _CRT_STDIO_ISO_WIDE_SPECIFIERS
+            "-D_CRT_STDIO_ISO_WIDE_SPECIFIERS=1",
+        },
+    },
     system = false,
     debug = true,
 })

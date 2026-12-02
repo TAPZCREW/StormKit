@@ -6,7 +6,6 @@ local allowed_modes = {
     "profile",
 }
 
-add_repositories("nazara-repo https://github.com/NazaraEngine/xmake-repo")
 add_repositories("tapzcrew-repo https://github.com/Tapzcrew/xmake-repo main")
 
 set_xmakever("3.0.0")

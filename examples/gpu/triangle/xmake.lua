@@ -1,18 +1,7 @@
-local runtimes
-local toolchain
-if is_plat("windows") then
-    runtimes = "MD"
-    toolchain = "msvc"
-elseif is_plat("linux") then
-    runtimes = "stdc++_shared"
-    toolchain = "gcc"
-end
-add_requires("nzsl", { configs = { fs_watcher = false, kind = "binary", toolchains = toolchain, runtimes = runtimes } })
-
 target("triangle", function()
-    add_rules("stormkit::example", "compile.shaders")
+    add_rules("stormkit::example")
 
-    add_files("src/*.cpp", "src/*.cppm", "../common/app.cppm", "shaders/*.nzsl")
+    add_files("src/*.cpp", "src/*.cppm", "../common/app.cppm")
 
     if get_config("devmode") then
         add_defines(format('RESOURCE_DIR="%s"', path.unix(path.join(os.projectdir(), "gpu/triangle"))))
@@ -21,8 +10,6 @@ target("triangle", function()
     add_embeddirs("$(builddir)/shaders")
 
     if get_config("devmode") then set_rundir("$(projectdir)") end
-
-    add_packages("nzsl")
 
     set_group("examples/stormkit-gpu")
 end)
