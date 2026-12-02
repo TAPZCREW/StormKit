@@ -51,7 +51,7 @@ namespace {
                 auto ref = ref_ptr { a };
                 EXPECTS(*ref == *a);
             } },
-          { "ref.operator->",
+          { "ref.operator_arrow",
             [] static noexcept {
                 auto a = allocate_unsafe<foo>(2);
 

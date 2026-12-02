@@ -321,8 +321,22 @@ export namespace stormkit { inline namespace core { namespace meta {
     concept has_div_operator = requires(T value, U&& other) { value / std::forward<U>(other); };
 
     template<typename T, typename U>
+    concept has_mod_operator = requires(T value, U&& other) { value % std::forward<U>(other); };
+
+    template<typename T>
+    concept has_unary_plus_operator = requires(T value) { +value; };
+
+    template<typename T>
+    concept has_unary_minus_operator = requires(T value) { -value; };
+
+    template<typename T, typename U>
     concept has_div_assign_operator = requires(T value, U&& other) {
         { value /= std::forward<U>(other) } -> same_as<T&>;
+    };
+
+    template<typename T, typename U>
+    concept has_mod_assign_operator = requires(T value, U&& other) {
+        { value %= std::forward<U>(other) } -> same_as<T&>;
     };
 
     template<typename T, typename U>

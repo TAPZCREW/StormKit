@@ -19,6 +19,38 @@ import stormkit.core.string.format;
 export namespace stormkit { inline namespace core {
     template<typename Storage_type, typename T, usize Index>
         requires(meta::reference<Storage_type>)
+    struct STORMKIT_VIEW element_accessor;
+
+    template<typename Storage_type, typename T, usize... Indices>
+        requires(meta::reference<Storage_type>)
+    struct STORMKIT_VIEW compound_accessor;
+
+    namespace meta {
+        template<typename T>
+        concept is_element_accessor = specialization_of_nttp_ttv<T, element_accessor>;
+
+        template<typename T>
+        concept is_compound_accessor = specialization_of_nttp_ttv<T, compound_accessor>;
+
+        namespace plain {
+            template<typename T>
+            concept is_element_accessor = meta::is_element_accessor<meta::to_plain_type<T>>;
+
+            template<typename T>
+            concept is_compound_accessor = meta::is_compound_accessor<meta::to_plain_type<T>>;
+        } // namespace plain
+
+        namespace decayed {
+            template<typename T>
+            concept is_element_accessor = meta::is_element_accessor<meta::to_decayed_type<T>>;
+
+            template<typename T>
+            concept is_compound_accessor = meta::is_compound_accessor<meta::to_decayed_type<T>>;
+        } // namespace decayed
+    } // namespace meta
+
+    template<typename Storage_type, typename T, usize Index>
+        requires(meta::reference<Storage_type>)
     struct STORMKIT_VIEW element_accessor {
         using value_type   = T;
         using element_type = meta::forward_ref_to<Storage_type, meta::forward_const_to<Storage_type, value_type>>;
@@ -44,12 +76,66 @@ export namespace stormkit { inline namespace core {
             requires(meta::has_deref_call_operator<element_type>);
 
         template<typename U>
+        constexpr auto operator+(const U& other) const noexcept -> decltype(value() + other)
+            requires(meta::has_add_operator<T, const U&>);
+
+        template<typename U>
+        constexpr auto operator-(const U& other) const noexcept -> decltype(value() - other)
+            requires(meta::has_sub_operator<T, const U&>);
+
+        template<typename U>
+        constexpr auto operator*(const U& other) const noexcept -> decltype(value() * other)
+            requires(meta::has_mul_operator<T, const U&>);
+
+        template<typename U>
+        constexpr auto operator/(const U& other) const noexcept -> decltype(value() / other)
+            requires(meta::has_div_operator<T, const U&>);
+
+        template<typename U>
+        constexpr auto operator%(const U& other) const noexcept -> decltype(value() % other)
+            requires(meta::has_mod_operator<T, const U&>);
+
+        constexpr auto operator+() const noexcept -> decltype(+value())
+            requires(meta::has_unary_plus_operator<element_type>);
+
+        constexpr auto operator-() const noexcept -> decltype(-value())
+            requires(meta::has_unary_minus_operator<element_type>);
+
+        template<typename U>
+        constexpr auto operator+=(const U& other) noexcept -> element_accessor&
+            requires(meta::has_add_assign_operator<element_type, const U&>);
+
+        template<typename U>
+        constexpr auto operator-=(const U& other) noexcept -> element_accessor&
+            requires(meta::has_sub_assign_operator<element_type, const U&>);
+
+        template<typename U>
+        constexpr auto operator*=(const U& other) noexcept -> element_accessor&
+            requires(meta::has_mul_assign_operator<element_type, const U&>);
+
+        template<typename U>
+        constexpr auto operator/=(const U& other) noexcept -> element_accessor&
+            requires(meta::has_div_assign_operator<element_type, const U&>);
+
+        template<typename U>
+        constexpr auto operator%=(const U& other) noexcept -> element_accessor&
+            requires(meta::has_mod_assign_operator<element_type, const U&>);
+
+        template<typename U>
         constexpr auto operator==(const U& other) const noexcept -> bool
-            requires(meta::has_equality_operator<T, U>);
+            requires(not meta::plain::is_element_accessor<U> and meta::has_equality_operator<T, U>);
+
+        template<meta::plain::is_element_accessor U>
+        constexpr auto operator==(const U& other) const noexcept -> bool
+            requires(meta::has_equality_operator<T, typename U::value_type>);
 
         template<typename U>
         constexpr auto operator<=>(const U& other) const noexcept -> decltype(value() <=> other)
-            requires(meta::has_three_way_comparaison_operator<T, U>);
+            requires(not meta::plain::is_element_accessor<U> and meta::has_three_way_comparaison_operator<T, U>);
+
+        template<meta::plain::is_element_accessor U>
+        constexpr auto operator<=>(const U& other) const noexcept -> decltype(value() <=> other.value())
+            requires(meta::has_three_way_comparaison_operator<T, typename U::value_type>);
     };
 
     template<typename Storage_type, typename T, usize... Indices>
@@ -57,30 +143,6 @@ export namespace stormkit { inline namespace core {
     struct STORMKIT_VIEW compound_accessor {
         using value_type = T;
     };
-
-    namespace meta {
-        template<typename T>
-        concept is_element_accessor = specialization_of_nttp_ttv<T, element_accessor>;
-
-        template<typename T>
-        concept is_compound_accessor = specialization_of_nttp_ttv<T, compound_accessor>;
-
-        namespace plain {
-            template<typename T>
-            concept is_element_accessor = meta::is_element_accessor<meta::to_plain_type<T>>;
-
-            template<typename T>
-            concept is_compound_accessor = meta::is_compound_accessor<meta::to_plain_type<T>>;
-        } // namespace plain
-
-        namespace decayed {
-            template<typename T>
-            concept is_element_accessor = meta::is_element_accessor<meta::to_decayed_type<T>>;
-
-            template<typename T>
-            concept is_compound_accessor = meta::is_compound_accessor<meta::to_decayed_type<T>>;
-        } // namespace decayed
-    } // namespace meta
 
     template<meta::is_element_accessor First, typename Second>
         requires(stormkit::core::is_fn<stormkit::core::equal>::template tag_invokable<typename First::value_type, Second>)
@@ -185,9 +247,21 @@ namespace stormkit { inline namespace core {
     template<typename U>
     STORMKIT_FORCE_INLINE
     constexpr auto element_accessor<Storage_type, T, Index>::operator==(const U& other) const noexcept -> bool
-        requires(meta::has_equality_operator<T, U>)
+        requires(not meta::plain::is_element_accessor<U> and meta::has_equality_operator<T, U>)
     {
         return value() == other;
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<typename Storage_type, typename T, usize Index>
+        requires(meta::reference<Storage_type>)
+    template<meta::plain::is_element_accessor U>
+    STORMKIT_FORCE_INLINE
+    constexpr auto element_accessor<Storage_type, T, Index>::operator==(const U& other) const noexcept -> bool
+        requires(meta::has_equality_operator<T, typename U::value_type>)
+    {
+        return value() == other.value();
     }
 
     ////////////////////////////////////////
@@ -198,11 +272,173 @@ namespace stormkit { inline namespace core {
     STORMKIT_FORCE_INLINE
     constexpr auto element_accessor<Storage_type, T, Index>::operator<=>(const U& other) const noexcept
       -> decltype(value() <=> other)
-        requires(meta::has_three_way_comparaison_operator<T, U>)
+        requires(not meta::plain::is_element_accessor<U> and meta::has_three_way_comparaison_operator<T, U>)
     {
         return value() <=> other;
     }
 
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<typename Storage_type, typename T, usize Index>
+        requires(meta::reference<Storage_type>)
+    template<meta::plain::is_element_accessor U>
+    STORMKIT_FORCE_INLINE
+    constexpr auto element_accessor<Storage_type, T, Index>::operator<=>(const U& other) const noexcept
+      -> decltype(value() <=> other.value())
+        requires(meta::has_three_way_comparaison_operator<T, typename U::value_type>)
+    {
+        return value() <=> other.value();
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<typename Storage_type, typename T, usize Index>
+        requires(meta::reference<Storage_type>)
+    template<typename U>
+    STORMKIT_FORCE_INLINE
+    constexpr auto element_accessor<Storage_type, T, Index>::operator+(const U& other) const noexcept -> decltype(value() + other)
+        requires(meta::has_add_operator<T, const U&>)
+    {
+        return value() + other;
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<typename Storage_type, typename T, usize Index>
+        requires(meta::reference<Storage_type>)
+    template<typename U>
+    STORMKIT_FORCE_INLINE
+    constexpr auto element_accessor<Storage_type, T, Index>::operator-(const U& other) const noexcept -> decltype(value() - other)
+        requires(meta::has_sub_operator<T, const U&>)
+    {
+        return value() - other;
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<typename Storage_type, typename T, usize Index>
+        requires(meta::reference<Storage_type>)
+    template<typename U>
+    STORMKIT_FORCE_INLINE
+    constexpr auto element_accessor<Storage_type, T, Index>::operator*(const U& other) const noexcept -> decltype(value() * other)
+        requires(meta::has_mul_operator<T, const U&>)
+    {
+        return value() * other;
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<typename Storage_type, typename T, usize Index>
+        requires(meta::reference<Storage_type>)
+    template<typename U>
+    STORMKIT_FORCE_INLINE
+    constexpr auto element_accessor<Storage_type, T, Index>::operator/(const U& other) const noexcept -> decltype(value() / other)
+        requires(meta::has_div_operator<T, const U&>)
+    {
+        return value() / other;
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<typename Storage_type, typename T, usize Index>
+        requires(meta::reference<Storage_type>)
+    template<typename U>
+    STORMKIT_FORCE_INLINE
+    constexpr auto element_accessor<Storage_type, T, Index>::operator%(const U& other) const noexcept -> decltype(value() % other)
+        requires(meta::has_mod_operator<T, const U&>)
+    {
+        return value() % other;
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<typename Storage_type, typename T, usize Index>
+        requires(meta::reference<Storage_type>)
+    STORMKIT_FORCE_INLINE
+    constexpr auto element_accessor<Storage_type, T, Index>::operator+() const noexcept -> decltype(+value())
+        requires(meta::has_unary_plus_operator<element_type>)
+    {
+        return +value();
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<typename Storage_type, typename T, usize Index>
+        requires(meta::reference<Storage_type>)
+    STORMKIT_FORCE_INLINE
+    constexpr auto element_accessor<Storage_type, T, Index>::operator-() const noexcept -> decltype(-value())
+        requires(meta::has_unary_minus_operator<element_type>)
+    {
+        return -value();
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<typename Storage_type, typename T, usize Index>
+        requires(meta::reference<Storage_type>)
+    template<typename U>
+    STORMKIT_FORCE_INLINE
+    constexpr auto element_accessor<Storage_type, T, Index>::operator+=(const U& other) noexcept -> element_accessor&
+        requires(meta::has_add_assign_operator<element_type, const U&>)
+    {
+        value() += other;
+        return *this;
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<typename Storage_type, typename T, usize Index>
+        requires(meta::reference<Storage_type>)
+    template<typename U>
+    STORMKIT_FORCE_INLINE
+    constexpr auto element_accessor<Storage_type, T, Index>::operator-=(const U& other) noexcept -> element_accessor&
+        requires(meta::has_sub_assign_operator<element_type, const U&>)
+    {
+        value() -= other;
+        return *this;
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<typename Storage_type, typename T, usize Index>
+        requires(meta::reference<Storage_type>)
+    template<typename U>
+    STORMKIT_FORCE_INLINE
+    constexpr auto element_accessor<Storage_type, T, Index>::operator*=(const U& other) noexcept -> element_accessor&
+        requires(meta::has_mul_assign_operator<element_type, const U&>)
+    {
+        value() *= other;
+        return *this;
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<typename Storage_type, typename T, usize Index>
+        requires(meta::reference<Storage_type>)
+    template<typename U>
+    STORMKIT_FORCE_INLINE
+    constexpr auto element_accessor<Storage_type, T, Index>::operator/=(const U& other) noexcept -> element_accessor&
+        requires(meta::has_div_assign_operator<element_type, const U&>)
+    {
+        value() /= other;
+        return *this;
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<typename Storage_type, typename T, usize Index>
+        requires(meta::reference<Storage_type>)
+    template<typename U>
+    STORMKIT_FORCE_INLINE
+    constexpr auto element_accessor<Storage_type, T, Index>::operator%=(const U& other) noexcept -> element_accessor&
+        requires(meta::has_mod_assign_operator<element_type, const U&>)
+    {
+        value() %= other;
+        return *this;
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
     template<meta::is_element_accessor First, typename Second>
         requires(stormkit::core::is_fn<stormkit::core::equal>::template tag_invokable<typename First::value_type, Second>)
     STORMKIT_FORCE_INLINE
