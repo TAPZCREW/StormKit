@@ -5,12 +5,12 @@
 export module stormkit.gpu.core;
 
 export import :meta;
+export import :vulkan;
 export import :base;
 export import :loader;
-export import :instance;
-export import :debug_callback;
-// export import :surface;
-// export import :device;
 export import :structs;
-// export import :sync;
-export import :vulkan;
+export import :instance;
+export import :device;
+export import :surface;
+export import :debug_callback;
+export import :sync;
