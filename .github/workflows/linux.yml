@@ -163,9 +163,9 @@ jobs:
             ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libc++', '--runtimes="c++_static"', '') }} \
             ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libc++', '--ldflags="-fuse-ld=lld -L/usr/lib/llvm-24/lib/ -lc++abi" --shflags="-fuse-ld=lld -L/usr/lib/llvm-24/lib/ -lc++abi"', '') }} \
             ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libstdc++', '--runtimes="stdc++_static"', '') }} \
-            ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libstdc++', '--cxflags="--gcc-install-dir=/usr/lib/gcc-snapshot/ -isystem/usr/lib/gcc-snapshot/include/c++/16"', '') }} \
-            ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libstdc++', '--ldflags="-fuse-ld=lld -L/usr/lib/gcc-snapshot/lib/gcc/x86_64-linux-gnu/16 -lstdc++exp"', '') }} \
-            ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libstdc++', '--shflags="-fuse-ld=lld -L/usr/lib/gcc-snapshot/lib/gcc/x86_64-linux-gnu/16 -lstdc++exp"', '') }}
+            ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libstdc++', '--cxflags="--gcc-install-dir=/usr/lib/gcc-snapshot/lib/gcc/x86_64-linux-gnu/16 -isystem/usr/lib/gcc-snapshot/include/c++/16"', '') }} \
+            ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libstdc++', '--ldflags="-fuse-ld=lld --gcc-install-dir=/usr/lib/gcc-snapshot/lib/gcc/x86_64-linux-gnu/16 -L/usr/lib/gcc-snapshot/lib/gcc/x86_64-linux-gnu/16 -lstdc++exp"', '') }} \
+            ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libstdc++', '--shflags="-fuse-ld=lld --gcc-install-dir=/usr/lib/gcc-snapshot/lib/gcc/x86_64-linux-gnu/16 -L/usr/lib/gcc-snapshot/lib/gcc/x86_64-linux-gnu/16 -lstdc++exp"', '') }}
 
       - name: Upload artifacts
         id: upload
