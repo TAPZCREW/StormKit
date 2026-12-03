@@ -113,7 +113,11 @@ jobs:
           llvm_version: 24
 
       - name: patch std module
-        run: sudo rm /usr/include/c++/15/bits/std.cc; sudo cp /usr/lib/gcc-snapshot/include/c++/16/bits/std.cc /usr/include/c++/15/bits/std.cc
+        run: |
+          sudo rm /usr/include/c++/15/bits/std.cc |
+          sudo cp /usr/lib/gcc-snapshot/include/c++/16/bits/std.cc /usr/include/c++/15/bits/std.cc |
+          sudo rm /usr/include/c++/15/bits/std.compat.cc |
+          sudo cp /usr/lib/gcc-snapshot/include/c++/16/bits/std.compat.cc /usr/include/c++/15/bits/std.compat.cc
 
       - name: Build & Tests
         id: build_and_tests
