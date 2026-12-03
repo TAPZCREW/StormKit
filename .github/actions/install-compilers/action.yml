@@ -50,7 +50,6 @@ runs:
           nasm
           ninja-build
           gcc-snapshot
-          g++-snapshot
 
     - name: Setup GCC
       if: ${{ inputs.os == 'linux' }}
