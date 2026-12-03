@@ -63,8 +63,6 @@ export namespace stormkit::math {
         template<bool Const>
         using col_type = mdarray_view<meta::conditional<Const, const T, T>, std26::extents<usize, M>>;
 
-        using storage_type = array<T, M * N>;
-
         using reference       = value_type&;
         using const_reference = const value_type&;
         template<bool Const>
