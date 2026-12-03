@@ -201,7 +201,7 @@ jobs:
           {"modules": [{"name": "std", "source-path": "$GCC_SNAP/include/c++/$GCC_SNAP_VER/bits/std.cc"},
                        {"name": "std.compat", "source-path": "$GCC_SNAP/include/c++/$GCC_SNAP_VER/bits/std.compat.cc"}]}
           EOF
-            ls "$GCC_SNAP/include/c++/$GCC_SNAP_VER/bits/" | rg 'std(\.compat)?\.cc'
+            ls "$GCC_SNAP/include/c++/$GCC_SNAP_VER/bits/" | grep -E 'std(\.compat)?\.cc'
           fi
 
       - name: Build & Tests
