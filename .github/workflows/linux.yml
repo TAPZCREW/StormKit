@@ -111,7 +111,6 @@ jobs:
           llvm_version: 24
 
       - name: test
-        if: ${{ inputs.os == 'linux' }}
         run: ls /usr/lib/gcc-snapshot/*; ls /usr/lib/gcc-snapshot/lib/*
 
       - name: Build & Tests
