@@ -2,7 +2,6 @@ name: windows
 
 on:
   pull_request:
-    branches: [develop]
     paths-ignore:
       - '.src/*/linux/**.cppm'
       - '.src/*/linux/**.c'

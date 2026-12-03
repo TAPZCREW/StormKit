@@ -3,7 +3,6 @@ name: linux
 
 on:
   pull_request:
-    branches: [develop]
     paths-ignore:
       - '.src/*/win32/**.cppm'
       - '.src/*/win32/**.c'
