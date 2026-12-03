@@ -290,8 +290,9 @@ namespace stormkit::math {
 
             const auto transposed    = transpose(matrix);
             const auto result        = mul(matrix, transposed);
+            const auto identity      = mat<T, M, N>::identity();
             const auto result_view   = view_of(result);
-            const auto identity_view = view_of(mat<T, M, N>::identity());
+            const auto identity_view = view_of(identity);
 
             if consteval {
                 for (auto i : range(stdr::size(result_view)))
