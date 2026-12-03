@@ -8,7 +8,7 @@ module;
 
 #include <stormkit/core/contract_macro.hpp>
 
-#ifndef STORMKIT_OS_IS_WINDOWS
+#if not STORMKIT_OS_IS_WINDOWS
     #include <dlfcn.h>
     #include <errno.h>
 #endif
