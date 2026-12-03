@@ -133,6 +133,20 @@ jobs:
             sudo apt-get remove -y $pkgs
           fi
 
+      - name: Use gcc-snapshot as default gcc/libstdc++
+        run: |
+          GCC_SNAP=/usr/lib/gcc-snapshot
+          GCC_SNAP_VER=$(ls "$GCC_SNAP/include/c++" | sort -V | tail -n1)
+          # /usr/local/bin precedes /usr/bin in PATH: shadow the system gcc/g++
+          sudo ln -sf "$GCC_SNAP/bin/gcc" /usr/local/bin/gcc
+          sudo ln -sf "$GCC_SNAP/bin/g++" /usr/local/bin/g++
+          # register the snapshot libstdc++ in the default include/link search
+          # paths so clang picks it up without --gcc-toolchain overrides
+          sudo mkdir -p /usr/include/c++ /usr/lib/gcc/x86_64-linux-gnu
+          sudo ln -sf "$GCC_SNAP/include/c++/$GCC_SNAP_VER" /usr/include/c++/$GCC_SNAP_VER
+          sudo ln -sf "$GCC_SNAP/lib/gcc/x86_64-linux-gnu/$GCC_SNAP_VER" /usr/lib/gcc/x86_64-linux-gnu/$GCC_SNAP_VER
+          gcc --version | head -n1
+
       - name: Bootstrap
         id: bootstrap
         uses: ./.github/actions/setup
@@ -163,9 +177,8 @@ jobs:
             ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libc++', '--runtimes="c++_static"', '') }} \
             ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libc++', '--ldflags="-fuse-ld=lld -L/usr/lib/llvm-24/lib/ -lc++abi" --shflags="-fuse-ld=lld -L/usr/lib/llvm-24/lib/ -lc++abi"', '') }} \
             ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libstdc++', '--runtimes="stdc++_static"', '') }} \
-            ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libstdc++', '--cxflags="--gcc-install-dir=/usr/lib/gcc-snapshot/lib/gcc/x86_64-linux-gnu/16 -isystem/usr/lib/gcc-snapshot/include/c++/16"', '') }} \
-            ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libstdc++', '--ldflags="-fuse-ld=lld --gcc-install-dir=/usr/lib/gcc-snapshot/lib/gcc/x86_64-linux-gnu/16 -L/usr/lib/gcc-snapshot/lib/gcc/x86_64-linux-gnu/16 -lstdc++exp"', '') }} \
-            ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libstdc++', '--shflags="-fuse-ld=lld --gcc-install-dir=/usr/lib/gcc-snapshot/lib/gcc/x86_64-linux-gnu/16 -L/usr/lib/gcc-snapshot/lib/gcc/x86_64-linux-gnu/16 -lstdc++exp"', '') }}
+            ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libstdc++', '--ldflags="-lstdc++exp"', '') }} \
+            ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libstdc++', '--shflags="-lstdc++exp"', '') }}
 
       - name: Upload artifacts
         id: upload
