@@ -32,11 +32,6 @@ runs:
       run: sudo apt update
       shell: bash
 
-    - name: Update apt repositories
-      if: ${{ inputs.os == 'linux' }}
-      run: sudo apt remove libstdc++-dev
-      shell: bash
-
     - name: Install system dependencies
       if: ${{ inputs.os == 'linux' }}
       uses: awalsh128/cache-apt-pkgs-action@master
@@ -87,6 +82,10 @@ runs:
           libunwind-${{ inputs.llvm_version }}-dev
           libllvmlibc-${{ inputs.llvm_version }}-dev
 
+    - if: ${{ inputs.os == 'linux' }}
+      run: sudo apt remove libstdc++-dev
+      shell: bash
+
     - name: Restore cached LLVM
       id: restore-llvmcache
       if: ${{ inputs.os == 'windows' && inputs.compiler == 'llvm' }}
@@ -121,3 +120,4 @@ runs:
         tools: llvm ninja meson cmake mold nasm pkgconf
         key: ${{ matrix.os }}-homebrew-${{ matrix.arch }}
         verbose: false
+
