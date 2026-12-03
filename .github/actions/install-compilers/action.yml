@@ -32,6 +32,11 @@ runs:
       run: sudo apt update
       shell: bash
 
+    - name: Update apt repositories
+      if: ${{ inputs.os == 'linux' }}
+      run: sudo apt remove libstdc++-dev
+      shell: bash
+
     - name: Install system dependencies
       if: ${{ inputs.os == 'linux' }}
       uses: awalsh128/cache-apt-pkgs-action@master
