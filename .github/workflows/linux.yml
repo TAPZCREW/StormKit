@@ -111,7 +111,7 @@ jobs:
           llvm_version: 24
 
       - name: test
-        run: ls /usr/lib/gcc-snapshot/lib/gcc/x86_64-linux-gnu
+        run: ls /usr/lib/gcc-snapshot/lib/gcc/x86_64-linux-gnu/16
 
       - name: Build & Tests
         id: build_and_tests
@@ -131,7 +131,7 @@ jobs:
             ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libc++', '--ldflags="-fuse-ld=lld -L/usr/lib/llvm-24/lib/ -lc++abi" --shflags="-fuse-ld=lld -L/usr/lib/llvm-24/lib/ -lc++abi"', '') }} \
             ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libstdc++', '--runtimes="stdc++_static"', '') }} \
             ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libstdc++', '--cxflags="--gcc-toolchain=/usr/lib/gcc-snapshot"', '') }} \
-            ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libstdc++', '--ldflags="-fuse-ld=lld -L/usr/lib/gcc-snapshot/lib/gcc/x86_64-linux-gnu/16 -lstdc++exp"', '') }}
+            ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libstdc++', '--ldflags="-fuse-ld=lld -L/usr/lib/gcc-snapshot/lib/gcc/x86_64-linux-gnu/16 -lstdc++exp"', '') }} \
             ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libstdc++', '--shflags="-fuse-ld=lld -L/usr/lib/gcc-snapshot/lib/gcc/x86_64-linux-gnu/16 -lstdc++exp"', '') }}
 
       - name: Upload artifacts
