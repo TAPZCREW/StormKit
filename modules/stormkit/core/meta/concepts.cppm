@@ -94,7 +94,7 @@ export namespace stormkit { inline namespace core { namespace meta {
     concept std_span = specialization_of_nttp_tv<T, std::span>;
 
     template<typename T>
-    concept std_mdspan = specialization_of<T, std::mdspan>;
+    concept std_mdspan = specialization_of<T, std::mdspan> or specialization_of<T, std26::mdspan>;
 
     template<typename T>
     concept std_array = specialization_of_nttp_tv<T, std::array>;
