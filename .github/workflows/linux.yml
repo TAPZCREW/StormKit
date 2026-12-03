@@ -113,8 +113,11 @@ jobs:
           compiler: ${{ matrix.compiler }}
           llvm_version: 24
 
-      - name: test
-        run: ls /usr/lib/gcc-snapshot/include/c++/16
+      - name: A
+        run: g++ -print-file-name=libstdc++.modules.json 
+
+      - name: B
+        run: /usr/lib/gcc-snapshot/bin/g++ -print-file-name=libstdc++.modules.json 
 
       - name: Build & Tests
         id: build_and_tests
