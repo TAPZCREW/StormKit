@@ -49,15 +49,9 @@ runs:
           mold
           nasm
           ninja-build
-          gcc-17
-          g++-17
 
-    - name: Update GCC alternatives
-      if: ${{ inputs.os == 'linux' }}
-      run: |
-        sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-17 60 \
-                                 --slave /usr/bin/g++ g++ /usr/bin/g++-17
-      shell: bash
+    - name: Setup GCC Nightly
+      uses: JohelEGP/gcc-snapshot@v1
 
     - name: Install LLVM
       if: ${{ inputs.os == 'linux' && inputs.compiler == 'llvm' }}
