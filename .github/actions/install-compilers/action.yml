@@ -82,10 +82,6 @@ runs:
           libunwind-${{ inputs.llvm_version }}-dev
           libllvmlibc-${{ inputs.llvm_version }}-dev
 
-    - if: ${{ inputs.os == 'linux' }}
-      run: sudo apt remove g++; sudo apt autoremove
-      shell: bash
-
     - name: Restore cached LLVM
       id: restore-llvmcache
       if: ${{ inputs.os == 'windows' && inputs.compiler == 'llvm' }}
