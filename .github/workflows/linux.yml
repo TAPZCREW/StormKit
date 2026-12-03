@@ -110,6 +110,9 @@ jobs:
           compiler: ${{ matrix.compiler }}
           llvm_version: 24
 
+      - name: test
+        run: ls /usr/lib/gcc-snapshot/include/
+
       - name: Build & Tests
         id: build_and_tests
         uses: ./.github/actions/build
