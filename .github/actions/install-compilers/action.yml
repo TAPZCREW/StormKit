@@ -49,12 +49,15 @@ runs:
           mold
           nasm
           ninja-build
+          gcc-snapshot
+          g++-snapshot
 
     - name: Setup GCC
-      uses: egor-tensin/setup-gcc@v2
-      with:
-        version: latest
-        platform: x64
+      if: ${{ inputs.os == 'linux' }}
+      run: |
+        sudo update-alternatives --install /usr/bin/gcc gcc /usr/lib/gcc-snapshot/bin/gcc 60 \
+                                 --slave /usr/bin/g++ g++ /usr/lib/gcc-snapshot/bin/g++
+      shell: bash
 
     - name: Install LLVM
       if: ${{ inputs.os == 'linux' && inputs.compiler == 'llvm' }}
