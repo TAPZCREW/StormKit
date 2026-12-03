@@ -126,6 +126,13 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Remove system libstdc++
+        run: |
+          pkgs=$(dpkg-query -W -f='${Package} ' 'libstdc++*-dev' 2>/dev/null || true)
+          if [ -n "$pkgs" ]; then
+            sudo apt-get remove -y $pkgs
+          fi
+
       - name: Bootstrap
         id: bootstrap
         uses: ./.github/actions/setup
