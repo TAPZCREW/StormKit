@@ -130,9 +130,9 @@ jobs:
           cache_key: ${{ steps.bootstrap.outputs.cache_key }}
           additional_flags: |
             ${{ case(matrix.compiler == 'gcc', '--sdk="/usr/lib/gcc-snapshot"', '') }} \
-            ${{ case(matrix.compiler == 'gcc', '--cxflags="--sysroot=/usr/lib/gcc-snapshot"', '') }} \
-            ${{ case(matrix.compiler == 'gcc', '--ldflags="--sysroot=/usr/lib/gcc-snapshot"', '') }} \
-            ${{ case(matrix.compiler == 'gcc', '--shflags="--sysroot=/usr/lib/gcc-snapshot"', '') }} \
+            ${{ case(matrix.compiler == 'gcc', '--cxflags="-isystem/usr/include/gcc-snapshot/c++/16"', '') }} \
+            ${{ case(matrix.compiler == 'gcc', '--ldflags="-L/usr/lib/gcc-snapshot/lib/gcc/x86_64-linux-gnu/16"', '') }} \
+            ${{ case(matrix.compiler == 'gcc', '--shflags="-L/usr/lib/gcc-snapshot/lib/gcc/x86_64-linux-gnu/16"', '') }} \
             ${{ case(matrix.compiler == 'llvm', '--sdk="/usr/lib/llvm-24"', '') }} \
             ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libc++', '--runtimes="c++_static"', '') }} \
             ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libc++', '--ldflags="-fuse-ld=lld -L/usr/lib/llvm-24/lib/ -lc++abi" --shflags="-fuse-ld=lld -L/usr/lib/llvm-24/lib/ -lc++abi"', '') }} \
