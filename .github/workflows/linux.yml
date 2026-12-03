@@ -113,10 +113,7 @@ jobs:
           llvm_version: 24
 
       - name: A
-        run: g++ -print-file-name=libstdc++.modules.json 
-
-      - name: B
-        run: /usr/lib/gcc-snapshot/bin/g++ -print-file-name=libstdc++.modules.json 
+        run: cat $(g++ -print-file-name=libstdc++.modules.json)
 
       - name: Build & Tests
         id: build_and_tests
