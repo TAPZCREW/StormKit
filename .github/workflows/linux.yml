@@ -2,43 +2,9 @@
 name: linux
 
 on:
+  # no paths-ignore here: pull_request path filters are evaluated against the
+  # whole PR diff; the 'changes' job filters each push instead
   pull_request:
-    paths-ignore:
-      - 'src/*/win32/**.cppm'
-      - 'src/*/win32/**.c'
-      - 'src/*/win32/**.cpp'
-      - 'src/*/win32/**.h'
-      - 'src/*/win32/**.hpp'
-      - 'src/*/darwin/**.cppm'
-      - 'src/*/darwin/**.c'
-      - 'src/*/darwin/**.cpp'
-      - 'src/*/darwin/**.h'
-      - 'src/*/darwin/**.hpp'
-      - 'src/*/macos/**.cppm'
-      - 'src/*/macos/**.c'
-      - 'src/*/macos/**.cpp'
-      - 'src/*/macos/**.h'
-      - 'src/*/macos/**.hpp'
-      - 'src/*/ios/**.cppm'
-      - 'src/*/ios/**.c'
-      - 'src/*/ios/**.cpp'
-      - 'src/*/ios/**.h'
-      - 'src/*/ios/**.hpp'
-      - 'src/*/android/**.cppm'
-      - 'src/*/android/**.c'
-      - 'src/*/android/**.cpp'
-      - 'src/*/android/**.h'
-      - 'src/*/android/**.hpp'
-      - '**.m'
-      - '**.swift'
-      # other workflows ('!' negation is not supported in paths-ignore)
-      - '.github/workflows/windows.yml'
-      - '.github/workflows/macos.yml'
-      - '.github/workflows/ios.yml'
-      - '.github/workflows/android.yml'
-      - .gitignore
-      - LICENSE
-      - README.md
 
   push:
     branches: [develop]
@@ -80,9 +46,57 @@ on:
       - README.md
 
 jobs:
+  changes:
+    name: changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      relevant: ${{ steps.filter.outputs.relevant }}
+    steps:
+      - name: Filter changed files
+        id: filter
+        uses: ./.github/actions/changes-filter
+        with:
+          ignores: |
+            src/*/win32/**.cppm
+            src/*/win32/**.c
+            src/*/win32/**.cpp
+            src/*/win32/**.h
+            src/*/win32/**.hpp
+            src/*/darwin/**.cppm
+            src/*/darwin/**.c
+            src/*/darwin/**.cpp
+            src/*/darwin/**.h
+            src/*/darwin/**.hpp
+            src/*/macos/**.cppm
+            src/*/macos/**.c
+            src/*/macos/**.cpp
+            src/*/macos/**.h
+            src/*/macos/**.hpp
+            src/*/ios/**.cppm
+            src/*/ios/**.c
+            src/*/ios/**.cpp
+            src/*/ios/**.h
+            src/*/ios/**.hpp
+            src/*/android/**.cppm
+            src/*/android/**.c
+            src/*/android/**.cpp
+            src/*/android/**.h
+            src/*/android/**.hpp
+            **.m
+            **.swift
+            .github/workflows/windows.yml
+            .github/workflows/macos.yml
+            .github/workflows/ios.yml
+            .github/workflows/android.yml
+            .gitignore
+            LICENSE
+            README.md
+
   build:
     name: ${{ matrix.compiler }}-${{ matrix.cpplib }} ${{ matrix.arch }}  (${{ matrix.kind }}/${{ matrix.mode }})
 
+    needs: changes
     strategy:
       fail-fast: false
       matrix:
@@ -97,7 +111,7 @@ jobs:
             cpplib: libc++
 
     runs-on: ${{ matrix.os }}
-    if: ${{ !contains(github.event.head_commit.message, 'ci skip') }}
+    if: ${{ !cancelled() && needs.changes.outputs.relevant != 'false' && !contains(github.event.head_commit.message, 'ci skip') }}
 
     concurrency:
       group: ${{ github.workflow }}-${{ github.ref }}-${{ matrix.compiler }}-${{ matrix.cpplib }}-${{ matrix.arch }}${{ matrix.kind }}-${{ matrix.mode }}
