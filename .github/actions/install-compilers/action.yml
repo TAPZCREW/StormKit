@@ -83,7 +83,7 @@ runs:
           libllvmlibc-${{ inputs.llvm_version }}-dev
 
     - if: ${{ inputs.os == 'linux' }}
-      run: sudo apt remove libstdc++-dev
+      run: sudo apt remove libstdc++-11-dev
       shell: bash
 
     - name: Restore cached LLVM
