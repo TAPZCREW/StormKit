@@ -517,7 +517,7 @@ namespace stormkit::math {
     STORMKIT_FORCE_INLINE
     constexpr auto mat<T, M, N>::row(this Self& self, usize id) noexcept -> row_type<cmeta::const_qualified<Self>> {
         EXPECTS(id < M);
-        return std26::submdspan(static_cast<view_type<cmeta::const_qualified<Self>>>(self), id, std26::full_extent);
+        return submdarray_view(static_cast<view_type<cmeta::const_qualified<Self>>>(self), id, std26::full_extent);
     }
 
     ////////////////////////////////////////
@@ -527,7 +527,7 @@ namespace stormkit::math {
     STORMKIT_FORCE_INLINE
     constexpr auto mat<T, M, N>::col(this Self& self, usize id) noexcept -> col_type<cmeta::const_qualified<Self>> {
         EXPECTS(id < N);
-        return std26::submdspan(static_cast<view_type<cmeta::const_qualified<Self>>>(self), std26::full_extent, id);
+        return submdarray_view(static_cast<view_type<cmeta::const_qualified<Self>>>(self), std26::full_extent, id);
     }
 
     ////////////////////////////////////////

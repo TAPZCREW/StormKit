@@ -16,6 +16,12 @@ module;
     #include <__msvc_int128.hpp>
 #endif
 
+#if defined(__cpp_lib_submdspan) and __cpp_lib_submdspan >= 202306L
+    #define POLYFILL_SUBMDSPAN false
+#else
+    #define POLYFILL_SUBMDSPAN true
+#endif
+
 export module stormkit.core.types;
 
 import std;
@@ -121,13 +127,22 @@ export {
         template<typename T, std::size_t Extent = std::dynamic_extent>
         using array_view = std::span<T, Extent>;
 
-        // template<typename T, class Extents, class LayoutPolicy = std::layout_right, class AccessorPolicy =
-        // std::default_accessor<T>> using mdarray_view = std::mdspan<T, Extents, LayoutPolicy, AccessorPolicy>;
+#if not POLYFILL_SUBMDSPAN
+        template<typename T,
+                 class Extents,
+                 class LayoutPolicy   = std::layout_right,
+                 class AccessorPolicy = std::default_accessor<T>>
+        using mdarray_view = std::mdspan<T, Extents, LayoutPolicy, AccessorPolicy>;
+#else
         template<typename T,
                  class Extents,
                  class LayoutPolicy   = std26::layout_right,
                  class AccessorPolicy = std26::default_accessor<T>>
         using mdarray_view = std26::mdspan<T, Extents, LayoutPolicy, AccessorPolicy>;
+#endif
+        template<class Element_type, class Extents, class Layout_policy, class Accessor_policy, class... Slice_specifiers>
+        constexpr auto submdarray_view(const mdarray_view<Element_type, Extents, Layout_policy, Accessor_policy>& src,
+                                       Slice_specifiers... slices) noexcept -> decltype(auto);
 
         using std::basic_string;
         using std::basic_string_view;
@@ -222,158 +237,177 @@ export {
 ///                      IMPLEMENTATION                          ///
 ////////////////////////////////////////////////////////////////////
 
-namespace stormkit { inline namespace core { namespace literals {
+namespace stormkit { inline namespace core {
     /////////////////////////////////////
     /////////////////////////////////////
-    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
-    constexpr auto operator""_i8(unsigned long long value) noexcept -> i8 {
-        return static_cast<i8>(value);
+    template<class Element_type, class Extents, class Layout_policy, class Accessor_policy, class... Slice_specifiers>
+    STORMKIT_FORCE_INLINE
+    constexpr auto submdarray_view(const mdarray_view<Element_type, Extents, Layout_policy, Accessor_policy>& src,
+                                   Slice_specifiers... slices) noexcept -> decltype(auto) {
+#if not POLYFILL_SUBMDSPAN
+        return std::submdspan<Element_type, Extents, Layout_policy, Accessor_policy, Slice_specifiers...>(
+          src,
+          std::forward<Slice_specifiers>(slices)...);
+#else
+        return std26::submdspan<Element_type, Extents, Layout_policy, Accessor_policy, Slice_specifiers...>(
+          src,
+          std::forward<Slice_specifiers>(slices)...);
+#endif
     }
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
-    constexpr auto operator""_i16(unsigned long long value) noexcept -> i16 {
-        return static_cast<i16>(value);
-    }
+    namespace literals {
+        /////////////////////////////////////
+        /////////////////////////////////////
+        STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+        constexpr auto operator""_i8(unsigned long long value) noexcept -> i8 {
+            return static_cast<i8>(value);
+        }
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
-    constexpr auto operator""_i32(unsigned long long value) noexcept -> i32 {
-        return static_cast<i32>(value);
-    }
+        /////////////////////////////////////
+        /////////////////////////////////////
+        STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+        constexpr auto operator""_i16(unsigned long long value) noexcept -> i16 {
+            return static_cast<i16>(value);
+        }
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
-    constexpr auto operator""_i64(unsigned long long value) noexcept -> i64 {
-        return static_cast<i64>(value);
-    }
+        /////////////////////////////////////
+        /////////////////////////////////////
+        STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+        constexpr auto operator""_i32(unsigned long long value) noexcept -> i32 {
+            return static_cast<i32>(value);
+        }
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
-    constexpr auto operator""_i128(unsigned long long value) noexcept -> i128 {
-        return static_cast<i128>(value);
-    }
+        /////////////////////////////////////
+        /////////////////////////////////////
+        STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+        constexpr auto operator""_i64(unsigned long long value) noexcept -> i64 {
+            return static_cast<i64>(value);
+        }
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
-    constexpr auto operator""_u8(unsigned long long value) noexcept -> u8 {
-        return static_cast<u8>(value);
-    }
+        /////////////////////////////////////
+        /////////////////////////////////////
+        STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+        constexpr auto operator""_i128(unsigned long long value) noexcept -> i128 {
+            return static_cast<i128>(value);
+        }
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
-    constexpr auto operator""_u16(unsigned long long value) noexcept -> u16 {
-        return static_cast<u16>(value);
-    }
+        /////////////////////////////////////
+        /////////////////////////////////////
+        STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+        constexpr auto operator""_u8(unsigned long long value) noexcept -> u8 {
+            return static_cast<u8>(value);
+        }
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
-    constexpr auto operator""_u32(unsigned long long value) noexcept -> u32 {
-        return static_cast<u32>(value);
-    }
+        /////////////////////////////////////
+        /////////////////////////////////////
+        STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+        constexpr auto operator""_u16(unsigned long long value) noexcept -> u16 {
+            return static_cast<u16>(value);
+        }
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
-    constexpr auto operator""_u64(unsigned long long value) noexcept -> u64 {
-        return static_cast<u64>(value);
-    }
+        /////////////////////////////////////
+        /////////////////////////////////////
+        STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+        constexpr auto operator""_u32(unsigned long long value) noexcept -> u32 {
+            return static_cast<u32>(value);
+        }
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
-    constexpr auto operator""_u128(unsigned long long value) noexcept -> u128 {
-        return static_cast<u128>(value);
-    }
+        /////////////////////////////////////
+        /////////////////////////////////////
+        STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+        constexpr auto operator""_u64(unsigned long long value) noexcept -> u64 {
+            return static_cast<u64>(value);
+        }
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
-    constexpr auto operator""_usize(unsigned long long value) noexcept -> usize {
-        return static_cast<usize>(value);
-    }
+        /////////////////////////////////////
+        /////////////////////////////////////
+        STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+        constexpr auto operator""_u128(unsigned long long value) noexcept -> u128 {
+            return static_cast<u128>(value);
+        }
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
-    constexpr auto operator""_isize(unsigned long long value) noexcept -> isize {
-        return static_cast<isize>(value);
-    }
+        /////////////////////////////////////
+        /////////////////////////////////////
+        STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+        constexpr auto operator""_usize(unsigned long long value) noexcept -> usize {
+            return static_cast<usize>(value);
+        }
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
-    constexpr auto operator""_ioffset(unsigned long long value) noexcept -> ioffset {
-        return static_cast<ioffset>(value);
-    }
+        /////////////////////////////////////
+        /////////////////////////////////////
+        STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+        constexpr auto operator""_isize(unsigned long long value) noexcept -> isize {
+            return static_cast<isize>(value);
+        }
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
-    constexpr auto operator""_iptr(unsigned long long value) noexcept -> iptr {
-        return static_cast<iptr>(value);
-    }
+        /////////////////////////////////////
+        /////////////////////////////////////
+        STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+        constexpr auto operator""_ioffset(unsigned long long value) noexcept -> ioffset {
+            return static_cast<ioffset>(value);
+        }
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
-    constexpr auto operator""_uptr(unsigned long long value) noexcept -> uptr {
-        return static_cast<uptr>(value);
-    }
+        /////////////////////////////////////
+        /////////////////////////////////////
+        STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+        constexpr auto operator""_iptr(unsigned long long value) noexcept -> iptr {
+            return static_cast<iptr>(value);
+        }
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
-    constexpr auto operator""_b(unsigned long long value) noexcept -> byte {
-        return static_cast<byte>(value);
-    }
+        /////////////////////////////////////
+        /////////////////////////////////////
+        STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+        constexpr auto operator""_uptr(unsigned long long value) noexcept -> uptr {
+            return static_cast<uptr>(value);
+        }
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE STORMKIT_CONST
-    constexpr auto operator""_kb(unsigned long long x) noexcept -> u64 {
-        return x * 1000ULL;
-    }
+        /////////////////////////////////////
+        /////////////////////////////////////
+        STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+        constexpr auto operator""_b(unsigned long long value) noexcept -> byte {
+            return static_cast<byte>(value);
+        }
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE STORMKIT_CONST
-    constexpr auto operator""_mb(unsigned long long x) noexcept -> u64 {
-        return x * 1000_kb;
-    }
+        /////////////////////////////////////
+        /////////////////////////////////////
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto operator""_kb(unsigned long long x) noexcept -> u64 {
+            return x * 1000ULL;
+        }
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE STORMKIT_CONST
-    constexpr auto operator""_gb(unsigned long long x) noexcept -> u64 {
-        return x * 1000_mb;
-    }
+        /////////////////////////////////////
+        /////////////////////////////////////
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto operator""_mb(unsigned long long x) noexcept -> u64 {
+            return x * 1000_kb;
+        }
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE STORMKIT_CONST
-    constexpr auto operator""_kib(unsigned long long x) noexcept -> u64 {
-        return x * 1024;
-    }
+        /////////////////////////////////////
+        /////////////////////////////////////
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto operator""_gb(unsigned long long x) noexcept -> u64 {
+            return x * 1000_mb;
+        }
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE STORMKIT_CONST
-    constexpr auto operator""_mib(unsigned long long x) noexcept -> u64 {
-        return x * 1024_kib;
-    }
+        /////////////////////////////////////
+        /////////////////////////////////////
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto operator""_kib(unsigned long long x) noexcept -> u64 {
+            return x * 1024;
+        }
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE STORMKIT_CONST
-    constexpr auto operator""_gib(unsigned long long x) noexcept -> u64 {
-        return x * 1024_mib;
-    }
-}}} // namespace stormkit::core::literals
+        /////////////////////////////////////
+        /////////////////////////////////////
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto operator""_mib(unsigned long long x) noexcept -> u64 {
+            return x * 1024_kib;
+        }
+
+        /////////////////////////////////////
+        /////////////////////////////////////
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto operator""_gib(unsigned long long x) noexcept -> u64 {
+            return x * 1024_mib;
+        }
+    } // namespace literals
+}} // namespace stormkit::core
