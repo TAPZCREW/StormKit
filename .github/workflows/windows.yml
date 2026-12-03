@@ -52,6 +52,9 @@ jobs:
     outputs:
       relevant: ${{ steps.filter.outputs.relevant }}
     steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
       - name: Filter changed files
         id: filter
         uses: ./.github/actions/changes-filter
