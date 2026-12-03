@@ -161,6 +161,49 @@ jobs:
           test -f "/usr/include/c++/$GCC_SNAP_VER/version" || { find "$GCC_SNAP" -maxdepth 4 -name version; exit 1; }
           gcc --version | head -n1
 
+          GCC_DIR=/usr/lib/gcc/x86_64-linux-gnu/$GCC_SNAP_VER
+          # ship the std module manifest + stdc++ libs inside the GCC install dir,
+          # this is where 'clang++ -print-file-name=<file>' (used by xmake to
+          # locate the libstdc++ std/std.compat modules) searches for them
+          for f in libstdc++.modules.json libstdc++.so libstdc++.a libstdc++exp.a; do
+            if [ -e "$GCC_SNAP/lib/$f" ]; then
+              sudo ln -sf "$GCC_SNAP/lib/$f" "$GCC_DIR/$f"
+            fi
+          done
+          # verify xmake std module detection (@see rules/c++/modules/gcc/support.lua)
+          CXX=/usr/lib/llvm-24/bin/clang++
+          JSON=$("$CXX" -print-file-name=libstdc++.modules.json | tr -d '\r\n')
+          if [ ! -f "$JSON" ]; then
+            SO=$("$CXX" -print-file-name=libstdc++.so | tr -d '\r\n')
+            JSON="$(dirname "$SO")/libstdc++.modules.json"
+          fi
+          if [ ! -f "$JSON" ]; then
+            echo "::error::clang++ cannot resolve libstdc++.modules.json"
+            ls -l /usr/lib/gcc/x86_64-linux-gnu "$GCC_DIR"
+            exit 1
+          fi
+          echo "std module manifest: $JSON"
+          cat "$JSON"
+          # make sure every module source referenced by the manifest resolves,
+          # rewrite it with absolute paths to the snapshot headers otherwise
+          ok=1
+          jq -e '.modules | length > 0' "$JSON" >/dev/null || ok=0
+          for src in $(jq -r '.modules[].["source-path"]' "$JSON"); do
+            case "$src" in
+              /*) ;;
+              *) src="$(dirname "$JSON")/$src" ;;
+            esac
+            [ -f "$src" ] || ok=0
+          done
+          if [ "$ok" = 0 ]; then
+            echo "rewriting $JSON with absolute module source paths"
+            sudo tee "$JSON" >/dev/null <<EOF
+          {"modules": [{"name": "std", "source-path": "$GCC_SNAP/include/c++/$GCC_SNAP_VER/bits/std.cc"},
+                       {"name": "std.compat", "source-path": "$GCC_SNAP/include/c++/$GCC_SNAP_VER/bits/std.compat.cc"}]}
+          EOF
+            ls "$GCC_SNAP/include/c++/$GCC_SNAP_VER/bits/" | rg 'std(\.compat)?\.cc'
+          fi
+
       - name: Build & Tests
         id: build_and_tests
         uses: ./.github/actions/build
