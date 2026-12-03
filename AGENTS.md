@@ -4,15 +4,15 @@ Guidance for AI coding agents working in this repository.
 
 ## Project Overview
 
-StormKit is a modular C++ toolkit (LGPL-3.0) built with **xmake** and **C++20/23 named modules**.
-Language level is `cxxlatest` / `clatest` (C++26 in practice); the standard library is imported via `import std;`.
+StormKit is a modular C++ toolkit (LGPL-3.0) built with **xmake** and **C++ named modules**.
+The language level is `cxxlatest` / `clatest` (C++26 in practice); the standard library is imported via `import std;`.
 
-Modules (libraries): `core`, `math`, `log`, `entities`, `image`, `wsi`, `gpu`, `main`, `test`.
-`core` is always built; the others are toggled by xmake options (defaults: `math`/`log`/`image`/`wsi` = on, `entities`/`gpu` = off).
+The modules (libraries) are: `core`, `math`, `log`, `entities`, `image`, `wsi`, `gpu`, `main`, `test`.
+`core` is always built; every other module is toggled by an xmake option (on by default: `math`, `log`, `image`, `wsi`; off by default: `entities`, `gpu`).
 
 ## Build & Test
 
-Requires xmake >= 3.0.0 and a recent Clang with a modular std library. xmake pulls one package repository automatically (`tapzcrew-repo`).
+Requires xmake >= 3.0.0 and a recent Clang with a modular standard library. xmake adds one package repository automatically (`tapzcrew-repo`).
 
 ```sh
 # configure (see xmake/options.xmake.lua for all options)
@@ -22,22 +22,22 @@ xmake b          # build (add -v for verbose, as CI does)
 xmake test       # run tests (CI runs `xmake test -v`)
 ```
 
-Key options: `--devmode=y` (enables tests, examples, mold, sanitizers), `--tests`, `--examples`, `--tools`, `--sanitizers`, `--mold`, `--lto`, `--shared_deps`, `--compile_commands=y` (regenerates `build/compile_commands.json` for clangd), `--vsxmake`.
+Key options: `--devmode=y` (enables tests, examples, mold and sanitizers), `--tests`, `--examples`, `--tools`, `--sanitizers`, `--mold`, `--lto`, `--shared_deps`, `--compile_commands=y` (regenerates `build/compile_commands.json` for clangd), `--vsxmake`.
 
-Local configure flags are persisted in `.xmake_configure_flags`.
+The flags passed to the last configure are persisted in `.xmake_configure_flags`.
 
 ### Dependencies by module
 
 - core: glm, frozen, unordered_dense
 - image: gli, libpng >= 1.6, libjpeg-turbo
 - gpu: Vulkan, VulkanMemoryAllocator
-- GPU examples: volk, vulkan-headers, imgui (shaders are Slang sources under `examples/gpu/*/shaders/*.slang`, compiled offline with `slangc` into `build/shaders/*.spv`)
+- GPU examples: volk, vulkan-headers, imgui. Their shaders are Slang sources under `examples/gpu/*/shaders/*.slang`, compiled offline with `slangc` into `build/shaders/*.spv`
 
 ## Repository Layout
 
 | Path | Contents |
 | --- | --- |
-| `xmake.lua` | Root build file; module/target lists live here |
+| `xmake.lua` | Root build file; the module/target lists live here |
 | `xmake/options.xmake.lua` | All build options |
 | `xmake/rules/*.xmake.lua` | Shared rules: `stormkit::flags`, `stormkit::library`, `stormkit::example`, resources, wayland, windows |
 | `xmake/targets/*.xmake.lua` | One target file per module; add new modules here and to the lists in root `xmake.lua` |
@@ -54,8 +54,8 @@ Local configure flags are persisted in `.xmake_configure_flags`.
 
 ## C++ / Modules Conventions
 
-- Never `#include` standard library headers in module code; use `import std;` plus `import stormkit.<lib>;`. Real `#include`s only appear in the global module fragment (`module;` block) for platform/export macros.
-- Typical `.cppm` shape in core library:
+- Never `#include` standard library headers in module code — use `import std;` plus `import stormkit.<lib>;`. Real `#include`s belong in the global module fragment (`module;` block) and are only for platform/export macros.
+- Typical `.cppm` layout in the `core` library:
 
   ```cpp
   // Copyright header (see below)
@@ -83,7 +83,7 @@ Local configure flags are persisted in `.xmake_configure_flags`.
   }} // namespace stormkit::core
   ```
 
-- Typical `.cppm` shape in other libraries:
+- Typical `.cppm` layout in the other libraries:
 
   ```cpp
   // Copyright header (see below)
@@ -110,24 +110,25 @@ Local configure flags are persisted in `.xmake_configure_flags`.
   } // namespace stormkit::bar
   ```
 
-- Each library uses its own export macro (`STORMKIT_CORE_API`, `STORMKIT_GPU_API`, ...) from `include/stormkit/<lib>/api.hpp`; hot functions use `STORMKIT_FORCE_INLINE`, `STORMKIT_CONST`, `STORMKIT_PURE` (each one on its own line, before the declaration).
-- Library code lives in `namespace stormkit::<lib> { ... }`; nested namespaces are used inside (e.g. `stormkit::gpu::core`, `stormkit::image::details`).
-- Use C++26 features as supported by LLVM.
-- If a type alias exists in `modules/stormkit/core/types.cppm`, import the module and use it; avoid all usage of `std::initializer_list` in constructors and do not use `std::regex`.
-- Use `STORMKIT_CONST` / `STORMKIT_PURE` / `STORMKIT_TRIVIALLY_RELOCATABLE` / `STORMKIT_INTRINSIC` macros when they don't introduce undefined behavior; use `STORMKIT_FORCE_INLINE` when it is a guaranteed optimization.
-- Use `STORMKIT_OWNER` / `STORMKIT_VIEW` / `STORMKIT_LIFETIMEBOUND` when applicable.
-- Always prefer `as` and `narrow` casts when a cast is needed.
-- For non-aggregate types, always use named constructors; the generic defaults are `create` and `allocate`.
+- Export public types with the library's own macro (`STORMKIT_CORE_API`, `STORMKIT_GPU_API`, ...) declared in `include/stormkit/<lib>/api.hpp`; mark hot functions with `STORMKIT_FORCE_INLINE`, `STORMKIT_CONST`, `STORMKIT_PURE` — one macro per line, before the declaration.
+- Library code lives in `namespace stormkit::<lib> { ... }`; nest inner namespaces as needed (e.g. `stormkit::gpu::core`, `stormkit::image::details`).
+- Use C++26 features whenever LLVM supports them.
+- Reuse the type aliases declared in `modules/stormkit/core/types.cppm` instead of redefining them. Do not use `std::initializer_list` in constructors, and do not use `std::regex`.
+- Apply `STORMKIT_CONST` / `STORMKIT_PURE` / `STORMKIT_TRIVIALLY_RELOCATABLE` / `STORMKIT_INTRINSIC` whenever they cannot introduce undefined behavior; apply `STORMKIT_FORCE_INLINE` only where inlining is a guaranteed win.
+- Apply `STORMKIT_OWNER` / `STORMKIT_VIEW` / `STORMKIT_LIFETIMEBOUND` where applicable.
+- When a cast is needed, prefer `as` and `narrow`.
+- Non-aggregate types use named constructors; the generic names are `create` and `allocate`.
 - Never use dynamic polymorphism (`virtual`) unless explicitly asked.
 
 ## Naming & Style (enforced by `.clang-format` — run clang-format on every touched file)
 
-- 4-space indent, no tabs, 130-column limit, `namespace a::b {` compact style, namespaces fully indented, trailing commas on wrapped lists/enums, `}` attached (K&R).
-- Functions always use trailing return types: `auto foo(...) noexcept -> T;`.
+- 4-space indent, no tabs, 130-column limit, `namespace a::b {` compact style, namespaces fully indented, trailing commas on wrapped lists/enums, attached `}` (K&R).
+- Functions always use a trailing return type: `auto foo(...) noexcept -> T;`.
 - Use the "Always Auto" style.
-- Pointer/qualifier alignment left: `int* ptr`. Qualifier order: `static inline volatile restrict constexpr const type`.
-- **Naming (the "new convention", being applied module by module):** types, variables, functions, enum class values and constants are all `lower_snake_case` (e.g. `image_format::srgb8`, `pixel_cache_size`). Only macros are `SCREAMING_SNAKE_CASE`, always `STORMKIT_`-prefixed. Do not introduce new `SCREAMING_CASE` constants or PascalCase enum values.
-- When adding implementation code in a named module, always add it at the end of the file; never place it inside the function / class / struct declaration.
+- Pointer symbols bind to the type: `int* ptr`. Write qualifiers in this order: `static inline volatile restrict constexpr const type`.
+- **Naming (the "new convention", applied module by module):** types, variables, functions, enum class values and constants are all `lower_snake_case` (e.g. `image_format::srgb8`, `pixel_cache_size`). Only macros are `SCREAMING_SNAKE_CASE`, and always `STORMKIT_`-prefixed. Never introduce new `SCREAMING_CASE` constants or PascalCase enum values.
+- In a named module, add implementation code at the end of the file — never inside a function, class or struct declaration.
+- Use `and` / `or` instead of `&&` / `||` in boolean expressions.
 - Definitions in a `.cppm` are always preceded by this banner:
 
   ```cpp
@@ -144,11 +145,11 @@ Local configure flags are persisted in `.xmake_configure_flags`.
   // found in the top-level of this distribution
   ```
 
-- YAML: `.yamlfix.toml`; Lua: `.stylua.toml`; Swift: `.swift-format`.
+- Other formatters: YAML → `.yamlfix.toml`; Lua → `.stylua.toml`; Swift → `.swift-format`.
 
 ## Tests
 
-Custom framework (`stormkit.test` module + `include/stormkit/test/test_macro.hpp`) — not gtest. One `.cpp` per suite:
+Custom framework (`stormkit.test` module + `include/stormkit/test/test_macro.hpp`) — not gtest. One `.cpp` per suite, in this exact shape:
 
 ```cpp
 namespace {
@@ -164,26 +165,25 @@ namespace {
 } // namespace
 ```
 
-- `xmake/targets/tests.xmake.lua` parses the suite name and test names out of the source to register runconfigs, so keep that exact `test_suite { "name", { { "test-name", ...` shape.
-- Do not use `<` or `>` in test/suite names (breaks test registration on Windows); use `_` instead.
-- All test sources are linked into a **single** executable, target `stormkit::tests` (`stormkit-tests[-<mode>].exe` under `build/<plat>/<arch>/<mode>/stormkit/`): suites self-register from static initialization, so every `tests/<lib>/**.cpp` file contributes to it. Run all of them with `xmake test`; individual tests are registered as runconfigs of that one target with `--test_name=` runargs. The binary also accepts `--suite=<name>` (repeatable, run those suites), `--resume-after=<test>` (skip everything up to and including that test), `--verbose` and `--plain`.
-- `xmake/targets/tests.xmake.lua` also declares one phony runner target **per library**, in the `stormkit::test` namespace (`stormkit::test::core`, `stormkit::test::math`, ...; only for libraries that actually have files under `tests/<lib>/`). They compile nothing: their `on_run` parses the suite of each source file of that library and calls the `stormkit::tests` executable with one `--suite=` per suite, so `xmake run stormkit::test::math` runs that library's tests. Extra args pass through (`xmake run stormkit::test::core --verbose`).
-- Keep one **unique** suite name per test file (it is what `--suite` selects); translation units that register no suite (empty/placeholder files) get no runconfig and contribute no `--suite` to their library target.
-- A test never aborts the run: `EXPECTS` failures only flag the test, and an escaping exception is caught per test and reported as `FAILURE on uncaught exception "..."`. A hard crash (contract check, `SIGSEGV`) still ends the process — the framework's own terminate/signal handler prints the crashing test, how many tests did not run, and the exact `--resume-after=<test>` flag to continue the run. Progress is flushed after each test so that output survives the crash even when stdout is a pipe.
-- `xmake test` runs one process per registered test, so a crash fails only that test and CI keeps going (`98% tests passed, 1 test(s) failed out of 87`); use `xmake run stormkit::tests --resume-after=<test>` to finish a run that crashed.
-- CI (`.github/actions/build/action.yml`) runs `xmake test -v`, which drives the runconfigs of `stormkit::tests`; the macos step exports `DYLD_LIBRARY_PATH` to `build/macosx/<arch>/<mode>/stormkit/` where the shared libraries land.
+- `xmake/targets/tests.xmake.lua` parses suite and test names out of the source to register runconfigs, so keep the `test_suite { "name", { { "test-name", ...` shape intact.
+- Do not use `<` or `>` in test/suite names (it breaks test registration on Windows); use `_` instead.
+- All test sources link into a **single** executable, target `stormkit::tests` (`stormkit-tests[-<mode>].exe` under `build/<plat>/<arch>/<mode>/stormkit/`). Suites self-register from static initialization, so every `tests/<lib>/**.cpp` file contributes to it. Run everything with `xmake test`; each individual test is also registered as a runconfig of that one target, passing `--test_name=` runargs. The binary itself accepts `--suite=<name>` (repeatable, runs just those suites), `--resume-after=<test>` (skips everything up to and including that test), `--verbose` and `--plain`.
+- `xmake/targets/tests.xmake.lua` also declares one phony runner target **per library** in the `stormkit::test` namespace (`stormkit::test::core`, `stormkit::test::math`, ...; only for libraries that have files under `tests/<lib>/`). They compile nothing: their `on_run` parses the suites of that library's source files and calls the `stormkit::tests` executable with one `--suite=` per suite, so `xmake run stormkit::test::math` runs that library's tests. Extra arguments pass through (`xmake run stormkit::test::core --verbose`).
+- Keep suite names **unique per test file** (`--suite` selects by name). Translation units that register no suite (empty/placeholder files) get no runconfig and contribute no `--suite` to their library target.
+- A failing test never aborts the run: `EXPECTS` failures only flag the test, and an escaping exception is caught per test and reported as `FAILURE on uncaught exception "..."`. A hard crash (contract check, `SIGSEGV`) does end the process — the framework's terminate/signal handler prints the crashing test, how many tests did not run, and the exact `--resume-after=<test>` flag needed to continue. Progress is flushed after each test, so output survives a crash even when stdout is a pipe.
+- `xmake test` runs one process per registered test, so a crash fails only that test and the rest of the run continues (`98% tests passed, 1 test(s) failed out of 87`). To finish a run that crashed, use `xmake run stormkit::tests --resume-after=<test>`.
+- CI (`.github/actions/build/action.yml`) runs `xmake test -v`, which drives the runconfigs of `stormkit::tests`; the macOS step exports `DYLD_LIBRARY_PATH` pointing at `build/macosx/<arch>/<mode>/stormkit/`, where the shared libraries land.
 
 ## CI & Git Conventions
 
-- CI: GitHub Actions (`linux.yml`, `windows.yml`, `macos.yml`, `ios.yml`, `android.yml`) on push/PR to **`develop`**; matrix over llvm + libc++/libstdc++ (and msvc variants), static/shared, debug/releasedbg. Put `ci skip` in the commit message to skip CI runs.
-- Commit messages: `type(scope) description`, where type is `feat`, `fix` or `nfc` (non-functional change / refactor / style); e.g. `fix(wsi) update wsi module against new convention (#89)`. Merged PRs append the PR number.
-  Follows the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification.
+- CI: GitHub Actions (`linux.yml`, `windows.yml`, `macos.yml`, `ios.yml`, `android.yml`), triggered on push/PR to **`develop`**; the matrix covers llvm with libc++/libstdc++ (plus msvc variants), static/shared, debug/releasedbg. Put `ci skip` in the commit message to skip CI.
+- Commit messages follow the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification: `type(scope) description`, where the type is `feat`, `fix` or `nfc` (non-functional change / refactor / style); e.g. `fix(wsi) update wsi module against new convention (#89)`. Merged PRs append the PR number.
 - Work happens in feature branches (e.g. `update-gpu`) targeting `develop`.
 
 ## Gotchas
 
-- `modules/stormkit/gpu/core/vulkan/enums.cppm` and `structs.cppm` are **generated** from the adjacent `.tpl` + `mapping.json` files. Never hand-edit the generated files; change the template/mapping instead.
-- Platform-specific code is separated under `src/<lib>/{win32,posix,linux,darwin,macos,ios}`; CI workflows skip changes that only touch another platform's directories, so keep platform code in the right folder.
+- `modules/stormkit/gpu/core/vulkan/enums.cppm` and `structs.cppm` are **generated** from the adjacent `.tpl` + `mapping.json` files. Never hand-edit the generated files — change the template/mapping instead.
+- Platform-specific code lives under `src/<lib>/{win32,posix,linux,darwin,macos,ios}`. CI workflows skip changes that only touch another platform's directories, so keep platform code in the right folder.
 - `foo.lua` and similar scripts contain hex-escaped generated strings — leave them alone unless explicitly asked.
-- clangd configuration (`.clangd`) expects `-std=c++26 -Iinclude` and `build/compile_commands.json`; configure with `--compile_commands=y` to keep LSP working.
-- Adding a new library module requires: option in `xmake/options.xmake.lua`, target in `xmake/targets/`, entry in the module lists in root `xmake.lua` (configvar + umbrella module deps), and a `STORMKIT_<LIB>_API` header in `include/stormkit/<lib>/api.hpp`.
+- The clangd configuration (`.clangd`) expects `-std=c++26 -Iinclude` and `build/compile_commands.json`; configure with `--compile_commands=y` to keep LSP working.
+- Adding a new library module requires: an option in `xmake/options.xmake.lua`, a target in `xmake/targets/`, entries in the module lists in root `xmake.lua` (configvar + umbrella module deps), and a `STORMKIT_<LIB>_API` header in `include/stormkit/<lib>/api.hpp`.
