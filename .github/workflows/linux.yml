@@ -82,7 +82,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-26.04]
-        compiler: [llvm]
+        compiler: [llvm, gcc]
         cpplib: [libc++, libstdc++]
         arch: [x64]
         kind: [static, shared]
@@ -110,9 +110,6 @@ jobs:
           compiler: ${{ matrix.compiler }}
           llvm_version: 24
 
-      - name: test
-        run: ls /usr/lib/gcc-snapshot/lib/gcc/x86_64-linux-gnu/16
-
       - name: Build & Tests
         id: build_and_tests
         uses: ./.github/actions/build
@@ -126,6 +123,7 @@ jobs:
           dep_hash: ${{ steps.bootstrap.outputs.dep_hash }}
           cache_key: ${{ steps.bootstrap.outputs.cache_key }}
           additional_flags: |
+            ${{ case(matrix.compiler == 'gcc', '--sdk="/usr/lib/gcc-snapshot"', '') }} \
             ${{ case(matrix.compiler == 'llvm', '--sdk="/usr/lib/llvm-24"', '') }} \
             ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libc++', '--runtimes="c++_static"', '') }} \
             ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libc++', '--ldflags="-fuse-ld=lld -L/usr/lib/llvm-24/lib/ -lc++abi" --shflags="-fuse-ld=lld -L/usr/lib/llvm-24/lib/ -lc++abi"', '') }} \
