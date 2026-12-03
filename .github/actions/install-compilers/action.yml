@@ -43,7 +43,6 @@ runs:
       with:
         version: system_dependencies
         packages: |
-          build-essential
           cmake
           apt-file
           ninja-build
