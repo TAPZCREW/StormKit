@@ -61,8 +61,8 @@ export namespace stormkit::wsi::macos {
             const auto borderless  = has_flag_bit(flags, window_flag::borderless);
             const auto metal_layer = has_flag_bit(flags, window_flag::external_context);
             window_                = macOS::Window::init(swift::String { title },
-                                                         as<f64>(size.width),
-                                                         as<f64>(size.height),
+                                                         as<f64>(size->width),
+                                                         as<f64>(size->height),
                                                          resizeable,
                                                          borderless,
                                                          metal_layer,
@@ -88,8 +88,8 @@ export namespace stormkit::wsi::macos {
         }
 
         auto fill_framebuffer(array_view<const ucolor_rgb> pixels) noexcept -> void {
-            const auto [width, height] = extent();
-            const auto count           = std::min(as<u32>(stdr::size(pixels)), height * width);
+            const auto& ext   = extent();
+            const auto  count = std::min(as<u32>(stdr::size(pixels)), ext->height * ext->width);
             if (stdr::size(pixels) > stdr::size(pixels_)) pixels_.resize(stdr::size(pixels));
             stdr::copy(pixels | stdv::reverse | stdv::take(count) | stdv::transform([](const auto& col) static noexcept {
                            return as<u32>(col.r) << 16 | as<u32>(col.g) << 8 | col.b;

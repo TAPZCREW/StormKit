@@ -36,7 +36,7 @@ export namespace stormkit::wsi::linux::wayland {
                 hidden   = 1,
                 locked   = 2,
                 confined = 4,
-                relative = 4,
+                relative = 8,
             } flags;
 
             std::optional<u32> serial = std::nullopt;
@@ -73,8 +73,8 @@ export namespace stormkit::wsi::linux::wayland {
                 i32        delay;
                 common::fd timer_fd = common::fd::empty();
 
-                char c;
-                wsi::key  key;
+                char     c;
+                wsi::key key;
 
                 bool enabled = false;
             } repeat;

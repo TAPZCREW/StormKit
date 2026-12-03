@@ -198,9 +198,9 @@ namespace stormkit::wsi::linux::wayland {
         auto view = array_view<i32> { std::bit_cast<i32*>(shm_buffer_.value().begin()), shm_buffer_->size() / sizeof(i32) };
         stdr::fill(view, value);
 
-        const auto [width, height] = as<math::iextent2>(extent());
+        const auto ext = as<math::iextent2>(extent());
 
-        wl_surface_damage(surface_, 0, 0, width, height);
+        wl_surface_damage(surface_, 0, 0, ext->width, ext->height);
     }
 
     /////////////////////////////////////
@@ -212,9 +212,9 @@ namespace stormkit::wsi::linux::wayland {
                    }),
                    stdr::begin(view));
 
-        const auto [width, height] = as<math::iextent2>(extent());
+        const auto ext = as<math::iextent2>(extent());
 
-        wl_surface_damage(surface_, 0, 0, width, height);
+        wl_surface_damage(surface_, 0, 0, ext->width, ext->height);
     }
 
     /////////////////////////////////////
@@ -433,14 +433,14 @@ namespace stormkit::wsi::linux::wayland {
 
         if (has_flag_bit(state.flags, wl::pointer_state::flag::locked))
             zwp_locked_pointer_v1_set_cursor_position_hint(state.locked_pointer,
-                                                           wl_fixed_to_int(position.x()),
-                                                           wl_fixed_to_int(position.y()));
+                                                           wl_fixed_to_int(position->x),
+                                                           wl_fixed_to_int(position->y));
         else if (globals.pointer_warp)
             wp_pointer_warp_v1_warp_pointer(globals.pointer_warp,
                                             surface_,
                                             pointer,
-                                            wl_fixed_from_int(position.x()),
-                                            wl_fixed_from_int(position.y()),
+                                            wl_fixed_from_int(position->x),
+                                            wl_fixed_from_int(position->y),
                                             state.serial.value());
         else
             elog("{} protocol is not supported by this DE, can't warp mouse.", wp_pointer_warp_v1_interface.name);
@@ -596,7 +596,7 @@ namespace stormkit::wsi::linux::wayland {
         auto old_shm_pool     = defer_init<wl::shm_pool> {};
         auto old_pixel_buffer = defer_init<wl::Buffer> {};
 
-        const auto [width, height] = as<math::iextent2>(extent);
+        const auto ext = as<math::iextent2>(extent);
         if (not shm_buffer_ or stdr::size(shm_buffer_.value()) < size) {
             old_shm_buffer   = std::move(shm_buffer_);
             old_shm_pool     = std::move(shm_pool_);
@@ -610,8 +610,12 @@ namespace stormkit::wsi::linux::wayland {
                                              unchecked_narrow<i32>(std::bit_cast<uptr>(shm_buffer_->native_handle())),
                                              unchecked_narrow<i32>(size));
 
-            pixel_buffer_ = wl::Buffer::
-              take(wl_shm_pool_create_buffer(shm_pool_, 0, width, height, unchecked_narrow<i32>(stride), WL_SHM_FORMAT_XRGB8888));
+            pixel_buffer_ = wl::Buffer::take(wl_shm_pool_create_buffer(shm_pool_,
+                                                                       0,
+                                                                       ext->width,
+                                                                       ext->height,
+                                                                       unchecked_narrow<i32>(stride),
+                                                                       WL_SHM_FORMAT_XRGB8888));
 
             wl_buffer_add_listener(pixel_buffer_, &wl::g_buffer_listener, &pixel_buffer_);
         }
@@ -620,8 +624,8 @@ namespace stormkit::wsi::linux::wayland {
             wp_viewport_set_source(viewport_,
                                    wl_fixed_from_int(0),
                                    wl_fixed_from_int(0),
-                                   wl_fixed_from_int(width),
-                                   wl_fixed_from_int(height));
+                                   wl_fixed_from_int(ext->width),
+                                   wl_fixed_from_int(ext->height));
         }
 
         wl_surface_commit(surface_);
