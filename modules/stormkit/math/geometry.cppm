@@ -212,11 +212,14 @@ namespace stormkit::math {
     STORMKIT_FORCE_INLINE
     constexpr auto tag_invoke(as_fn<string>, const rect<T>& value, source_location_arg) noexcept -> string {
 #if not CONSTEXPR_FORMAT
+        return std::format("{}", value);
+#else
         if consteval {
             return "";
-        } else
-#endif
+        } else {
             return std::format("{}", value);
+        }
+#endif
     }
 
     ////////////////////////////////////////
@@ -225,11 +228,14 @@ namespace stormkit::math {
     STORMKIT_FORCE_INLINE
     constexpr auto tag_invoke(as_fn<string>, const bounding_rect<T>& value, source_location_arg) noexcept -> string {
 #if not CONSTEXPR_FORMAT
+        return std::format("{}", value);
+#else
         if consteval {
             return "";
-        } else
-#endif
+        } else {
             return std::format("{}", value);
+        }
+#endif
     }
 
     ////////////////////////////////////////
