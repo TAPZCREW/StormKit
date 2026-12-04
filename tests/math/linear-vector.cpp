@@ -37,6 +37,18 @@ namespace {
                 EXPECTS(b->y == a->y);
                 EXPECTS(b->z == a->x);
             } },
+          { "linear.vector.as",
+            [] static {
+                const auto a = math::uvec2 { 2u, 3u };
+                const auto f = as<f32>(a);
+                EXPECTS(f->x == 2.f);
+                EXPECTS(f->y == 3.f);
+
+                const auto i = as<i32>(math::fvec3 { 1.5f, 3.f, 7.f });
+                EXPECTS(i->x == 1);
+                EXPECTS(i->y == 3);
+                EXPECTS(i->z == 7);
+            } },
           {
             "linear.vector.add",
             [] static {

@@ -333,8 +333,8 @@ export namespace stormkit::math {
       -> decltype(ctx.out());
 
     template<cmeta::arithmetic To, cmeta::arithmetic T, usize N>
-    constexpr auto tag_invoke(as_fn<To>, const vec<T, N>& vec, source_location_arg = std::source_location::current()) noexcept
-      -> To;
+    constexpr auto tag_invoke(as_fn<To>, const vec<T, N>& vector, source_location_arg = std::source_location::current()) noexcept
+      -> vec<To, N>;
 
     template<cmeta::arithmetic T, usize N>
     constexpr auto tag_invoke(cmeta::tag<mutable_view_of>, vec<T, N>& vec STORMKIT_LIFETIMEBOUND) noexcept -> array_view<T, N>;
@@ -593,10 +593,7 @@ namespace stormkit::math {
     template<cmeta::arithmetic To, cmeta::arithmetic T, usize N>
     constexpr auto tag_invoke(as_fn<To>, const vec<T, N>& vector, source_location_arg) noexcept -> vec<To, N> {
         auto out = vec<To, N> {};
-        if constexpr (To::extent() > N)
-            for (auto i : range(N)) out[i] = as<To>(vector[i]);
-        else
-            for (auto i : range(To::extent())) out[i] = as<To>(vector[i]);
+        for (auto i : range(N)) out[i] = as<To>(vector[i]);
 
         return out;
     }

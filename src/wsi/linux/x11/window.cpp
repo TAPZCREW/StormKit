@@ -397,7 +397,7 @@ namespace stormkit::wsi::linux::x11 {
             process_events(xevent);
 
         if (mouse_states_[global_mouse_id].locked) {
-            const auto locked_at = as<math::fvec2>(mouse_states_[global_mouse_id].locked_at);
+            const auto locked_at = as<f32>(mouse_states_[global_mouse_id].locked_at);
             xcb_warp_pointer(globals.connection, XCB_NONE, window_, 0, 0, 0, 0, as<i16>(locked_at->x), as<i16>(locked_at->y));
 
             if (mouse_states_[global_mouse_id].hidden) xcb_xfixes_hide_cursor(globals.connection, window_);
@@ -569,7 +569,7 @@ namespace stormkit::wsi::linux::x11 {
 
         if (locked) {
             mouse_states_[global_mouse_id].locked_at = mouse_states_[global_mouse_id].last_position;
-            const auto locked_at                     = as<math::fvec2>(mouse_states_[global_mouse_id].locked_at);
+            const auto locked_at                     = as<f32>(mouse_states_[global_mouse_id].locked_at);
             xcb_warp_pointer(globals.connection, XCB_NONE, window_, 0, 0, 0, 0, as<i16>(locked_at->x), as<i16>(locked_at->y));
         }
 
@@ -639,7 +639,7 @@ namespace stormkit::wsi::linux::x11 {
     auto window::set_mouse_position(const math::ivec2& position, u8) noexcept -> void {
         auto& globals = xcb::get_globals();
 
-        const auto _position = as<math::fvec2>(position);
+        const auto _position = as<f32>(position);
         xcb_warp_pointer(globals.connection, XCB_NONE, window_, 0, 0, 0, 0, as<i16>(_position->x), as<i16>(_position->y));
 
         xcb_flush(globals.connection);
