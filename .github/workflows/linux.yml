@@ -170,6 +170,18 @@ jobs:
               sudo ln -sf "$GCC_SNAP/lib/$f" "$GCC_DIR/$f"
             fi
           done
+          # the system gcc dev packages are gone, so clang (which now picks the
+          # snapshot GCC installation) has no 'libgcc_s.so' left to resolve
+          # '-lgcc_s' against: recreate the dev symlink onto the runtime object
+          if [ ! -e "$GCC_DIR/libgcc_s.so" ]; then
+            for so in /usr/lib/x86_64-linux-gnu/libgcc_s.so.1 /lib/x86_64-linux-gnu/libgcc_s.so.1; do
+              if [ -e "$so" ]; then
+                sudo ln -sf "$so" "$GCC_DIR/libgcc_s.so"
+                break
+              fi
+            done
+          fi
+          test -f "$GCC_DIR/libgcc_s.so" || { echo "::error::no libgcc_s.so to resolve -lgcc_s"; exit 1; }
           # verify xmake std module detection (@see rules/c++/modules/gcc/support.lua)
           CXX=/usr/lib/llvm-24/bin/clang++
           JSON=$("$CXX" -print-file-name=libstdc++.modules.json | tr -d '\r\n')
