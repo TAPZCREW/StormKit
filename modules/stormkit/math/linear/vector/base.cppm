@@ -66,6 +66,7 @@ export namespace stormkit::math {
     struct STORMKIT_TRIVIALLY_RELOCATABLE alignas(array<T, N>) vec_base {
         using value_type   = T;
         using storage_type = array<T, N>;
+        using base_type    = vec_base<T, N, Bound_accessors...>;
         template<bool Const>
         using view_type = mdarray_view<meta::conditional<Const, const T, T>, std26::extents<usize, N>>;
         using size_type = usize;
@@ -199,6 +200,9 @@ export namespace stormkit::math {
         concept is_vec = cmeta::specialization_of_nttp_tv<T, vec>;
 
         template<typename T>
+        concept is_vec_like = requires { typename T::base_type; };
+
+        template<typename T>
         concept is_vec_2 = is_vec<T> and T::extent() == 2;
 
         template<typename T>
@@ -210,6 +214,9 @@ export namespace stormkit::math {
         namespace plain {
             template<typename T>
             concept is_vec = meta::is_vec<cmeta::to_plain_type<T>>;
+
+            template<typename T>
+            concept is_vec_like = meta::is_vec_like<cmeta::to_plain_type<T>>;
 
             template<typename T>
             concept is_vec_2 = meta::is_vec_2<cmeta::to_plain_type<T>>;
@@ -224,6 +231,9 @@ export namespace stormkit::math {
         namespace decayed {
             template<typename T>
             concept is_vec = meta::is_vec<cmeta::to_decayed_type<T>>;
+
+            template<typename T>
+            concept is_vec_like = meta::is_vec_like<cmeta::to_decayed_type<T>>;
 
             template<typename T>
             concept is_vec_2 = meta::is_vec_2<cmeta::to_decayed_type<T>>;
@@ -242,8 +252,8 @@ export namespace stormkit::math {
     template<cmeta::arithmetic T, usize N>
     constexpr auto operator<=>(const vec<T, N>& lhs, const vec<T, N>& rhs) noexcept -> synth_three_way_result<T>;
 
-    template<usize Index, meta::plain::is_vec T>
-    constexpr auto get(T&& vec) noexcept -> cmeta::forward_like<T, typename T::value_type>;
+    template<usize Index, meta::plain::is_vec_like T>
+    constexpr auto get(T&& vector) noexcept -> cmeta::forward_like<T, typename cmeta::to_plain_type<T>::value_type>;
 
     template<cmeta::arithmetic T, usize N>
     constexpr auto swap(vec<T, N>& lhs, vec<T, N>& rhs) noexcept -> void;
@@ -515,10 +525,10 @@ namespace stormkit::math {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<usize Index, meta::plain::is_vec T>
+    template<usize Index, meta::plain::is_vec_like T>
     STORMKIT_FORCE_INLINE
-    constexpr auto get(T&& vec) noexcept -> cmeta::forward_like<T, typename T::value_type> {
-        return std::forward<T>(vec)[Index];
+    constexpr auto get(T&& vector) noexcept -> cmeta::forward_like<T, typename cmeta::to_plain_type<T>::value_type> {
+        return std::forward<T>(vector)[Index];
     }
 
     ////////////////////////////////////////

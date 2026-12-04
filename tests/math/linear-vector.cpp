@@ -104,6 +104,25 @@ namespace {
                 EXPECTS(is(result->x, 1.f / std::sqrt(1.f + 4.f)));
                 EXPECTS(result->y == 2.f / std::sqrt(1.f + 4.f));
             },
+          }, {
+            "linear.vector.structured_bindings",
+            [] static noexcept {
+                static_assert(std::tuple_size_v<math::fvec3> == 3);
+
+                auto v         = math::ivec3 { 1, 2, 3 };
+                auto [x, y, z] = v;
+                EXPECTS(x == 1);
+                EXPECTS(y == 2);
+                EXPECTS(z == 3);
+
+                auto& [rx, ry, rz] = v;
+                rz                 = 9;
+                EXPECTS(v[2] == 9);
+
+                const auto& [cx, cy, cz] = v;
+                EXPECTS(cx == 1);
+                EXPECTS(cz == 9);
+            },
           }, },
     };
 } // namespace

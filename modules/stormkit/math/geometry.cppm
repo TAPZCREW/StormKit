@@ -139,6 +139,22 @@ inline constexpr auto std::format_kind<stormkit::math::rect<T>> = std::range_for
 export template<cmeta::arithmetic T>
 inline constexpr auto std::format_kind<stormkit::math::bounding_rect<T>> = std::range_format::disabled;
 
+export template<cmeta::arithmetic T>
+struct std::tuple_size<stormkit::math::rect<T>>: std::integral_constant<stormkit::usize, 4> {};
+
+export template<stormkit::usize Index, cmeta::arithmetic T>
+struct std::tuple_element<Index, stormkit::math::rect<T>> {
+    using type = T;
+};
+
+export template<cmeta::arithmetic T>
+struct std::tuple_size<stormkit::math::bounding_rect<T>>: std::integral_constant<stormkit::usize, 4> {};
+
+export template<stormkit::usize Index, cmeta::arithmetic T>
+struct std::tuple_element<Index, stormkit::math::bounding_rect<T>> {
+    using type = T;
+};
+
 namespace stormkit::math {
     ////////////////////////////////////////
     ////////////////////////////////////////
@@ -251,3 +267,8 @@ namespace stormkit::math {
         return AABB(pos, to_bounding_rect(rect));
     }
 } // namespace stormkit::math
+
+static_assert(std::tuple_size_v<stormkit::math::irect> == 4);
+static_assert(std::tuple_size_v<stormkit::math::fbounding_rect> == 4);
+static_assert(std::same_as<std::tuple_element_t<2, stormkit::math::frect>, float>);
+static_assert(std::same_as<std::tuple_element_t<0, const stormkit::math::urect>, const unsigned int>);

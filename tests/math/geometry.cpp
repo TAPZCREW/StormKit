@@ -55,6 +55,28 @@ namespace {
                 const auto br = math::ibounding_rect { 1, 2, 6, 8 };
                 EXPECTS(hash_of<hash64>(br) == hash_of<hash64>(math::ibounding_rect { 1, 2, 6, 8 }));
             } },
+          { "geometry.rect.structured_bindings",
+            [] static noexcept {
+                static_assert(std::tuple_size_v<math::irect> == 4);
+
+                const auto r               = math::irect { 1, 2, 3, 4 };
+                auto [x, y, width, height] = r;
+                EXPECTS(x == 1);
+                EXPECTS(y == 2);
+                EXPECTS(width == 3);
+                EXPECTS(height == 4);
+            } },
+          { "geometry.bounding_rect.structured_bindings",
+            [] static noexcept {
+                static_assert(std::tuple_size_v<math::ibounding_rect> == 4);
+
+                const auto br                   = math::ibounding_rect { 1, 2, 6, 8 };
+                auto [left, top, right, bottom] = br;
+                EXPECTS(left == 1);
+                EXPECTS(top == 2);
+                EXPECTS(right == 6);
+                EXPECTS(bottom == 8);
+            } },
           }
     };
 } // namespace

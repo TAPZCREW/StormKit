@@ -157,6 +157,14 @@ export namespace stormkit::math {
 export template<stormkit::math::meta::is_extent Extent>
 inline constexpr auto std::format_kind<Extent> = std::range_format::disabled;
 
+export template<cmeta::arithmetic T, stormkit::usize N>
+struct std::tuple_size<stormkit::math::extent<T, N>>: std::integral_constant<stormkit::usize, N> {};
+
+export template<stormkit::usize Index, cmeta::arithmetic T, stormkit::usize N>
+struct std::tuple_element<Index, stormkit::math::extent<T, N>> {
+    using type = T;
+};
+
 ////////////////////////////////////////////////////////////////////
 ///                      IMPLEMENTATION                          ///
 ////////////////////////////////////////////////////////////////////
@@ -297,3 +305,8 @@ constexpr auto ext3_check = math::uextent3 { 1u, 2u, 3u };
 static_assert(ext2_check->width == 1u);
 static_assert(ext2_check->height == 2u);
 static_assert(ext3_check->depth == 3u);
+
+static_assert(std::tuple_size_v<math::uextent2> == 2);
+static_assert(std::tuple_size_v<math::uextent3> == 3);
+static_assert(std::same_as<std::tuple_element_t<0, math::fextent2>, float>);
+static_assert(std::same_as<std::tuple_element_t<2, const math::iextent3>, const int>);

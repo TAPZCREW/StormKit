@@ -5,6 +5,7 @@
 module;
 
 #include <stormkit/core/platform_macro.hpp>
+#include <stormkit/core/private_tag_macro.hpp>
 
 export module stormkit.core.containers.owned;
 
@@ -13,7 +14,6 @@ import std;
 import stormkit.core.contract;
 import stormkit.core.meta;
 import stormkit.core.functional;
-import stormkit.core.private_tag;
 import stormkit.core.heap;
 
 namespace stormkit { inline namespace core {
@@ -124,8 +124,7 @@ export namespace stormkit { inline namespace core {
     template<typename Trait>
     class STORMKIT_OWNER STORMKIT_TRIVIALLY_RELOCATABLE owned: public meta::details::interface_selector<Trait>::type {
         static_assert(meta::is_owned_trait<Trait>, "Trait should follow is_owned_trait concept for its interface!");
-        using owned_type  = owned<Trait>;
-        using private_tag = private_tag<owned_type>;
+        using owned_type = owned<Trait>;
 
       public:
         using trait_type       = Trait;
@@ -135,8 +134,11 @@ export namespace stormkit { inline namespace core {
 
         static constexpr auto null_handle = meta::details::null_handle_selector<trait_type>::value;
 
-        constexpr explicit owned(private_tag) noexcept;
-        constexpr owned(private_tag, element_type handle) noexcept;
+      protected:
+        constexpr owned() noexcept;
+        constexpr explicit owned(element_type handle) noexcept;
+
+      public:
         constexpr ~owned() noexcept;
 
         constexpr owned(owned&)                    = delete;
@@ -213,6 +215,8 @@ export namespace stormkit { inline namespace core {
 
       private:
         constexpr auto destroy() noexcept -> void;
+
+        STORMKIT_PRIVATE_ALLOCATABLE;
     };
 
     template<typename Trait>
@@ -297,14 +301,14 @@ namespace stormkit { inline namespace core {
     /////////////////////////////////////
     template<typename Trait>
     STORMKIT_FORCE_INLINE
-    constexpr owned<Trait>::owned(private_tag) noexcept {
+    constexpr owned<Trait>::owned() noexcept {
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     template<typename Trait>
     STORMKIT_FORCE_INLINE
-    constexpr owned<Trait>::owned(private_tag, element_type handle) noexcept
+    constexpr owned<Trait>::owned(element_type handle) noexcept
         : handle_ { handle } {
     }
 
@@ -355,7 +359,7 @@ namespace stormkit { inline namespace core {
                  and meta::details::plain_constructor<constructor_type, element_type>
                  and std::invocable<constructor_type, Ts...>)
     {
-        return owned { private_token<owned_type>, trait_type::constructor(std::forward<Ts>(args)...) };
+        return owned { trait_type::constructor(std::forward<Ts>(args)...) };
     }
 
     /////////////////////////////////////
@@ -374,7 +378,7 @@ namespace stormkit { inline namespace core {
         auto result = trait_type::constructor(std::forward<Ts>(args)...);
         if (not result) out = std::unexpected { constructor_type::move(result.error()) };
         else
-            out->reset({ private_token<owned_type>, std::move(result.value()) });
+            out->reset(std::move(result.value()));
 
         return out;
     }
@@ -389,7 +393,7 @@ namespace stormkit { inline namespace core {
                  and meta::details::plain_constructor<constructor_type, element_type>
                  and std::invocable<constructor_type, Ts...>)
     {
-        return core::allocate_unsafe<owned>(private_token<owned_type>, trait_type::constructor(std::forward<Ts>(args)...));
+        return core::allocate_unsafe<owned>(trait_type::constructor(std::forward<Ts>(args)...));
     }
 
     /////////////////////////////////////
@@ -408,7 +412,7 @@ namespace stormkit { inline namespace core {
         auto result = trait_type::constructor(std::forward<Ts>(args)...);
         if (not result) out = std::unexpected { constructor_type::move(result.error()) };
         else
-            out->reset(core::allocate_unsafe<owned_type>(private_token<owned_type>, std::move(result.value())));
+            out->reset(core::allocate_unsafe<owned_type>(std::move(result.value())));
 
         return out;
     }
@@ -418,7 +422,7 @@ namespace stormkit { inline namespace core {
     template<typename Trait>
     STORMKIT_FORCE_INLINE
     constexpr auto owned<Trait>::take(element_type&& value) noexcept -> owned_type {
-        return owned_type { private_token<owned_type>, value };
+        return owned_type { value };
     }
 
     /////////////////////////////////////
@@ -426,7 +430,7 @@ namespace stormkit { inline namespace core {
     template<typename Trait>
     STORMKIT_FORCE_INLINE
     constexpr auto owned<Trait>::empty() noexcept -> owned_type {
-        return owned_type { private_token<owned_type> };
+        return owned_type {};
     }
 
     /////////////////////////////////////
