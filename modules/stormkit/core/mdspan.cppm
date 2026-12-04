@@ -4,10 +4,40 @@
 
 module;
 
+#if __has_include(<mdspan>)
+    #include <mdspan>
+#endif
+
 #include <mdspan/mdspan.hpp>
 
 export module mdspan;
 
+#if defined(__cpp_lib_submdspan) and __cpp_lib_submdspan >= 202306L
+export namespace std26 {
+    using std::canonical_slices;
+    using std::default_accessor;
+    using std::dextents;
+    using std::extent_slice;
+    using std::extents;
+    using std::layout_left;
+    using std::layout_left_padded;
+    using std::layout_right;
+    using std::layout_right_padded;
+    using std::layout_stride;
+    using std::mdspan;
+    using std::range_slice;
+    using std::subextents;
+    using std::submdspan;
+    using std::submdspan_mapping_result;
+
+#if defined(__cpp_lib_dims)
+    using std::dims;
+#endif
+
+    inline constexpr auto full_extent    = std::full_extent;
+    inline constexpr auto dynamic_extent = std::dynamic_extent;
+} // namespace std26
+#else
 export namespace std26 {
     using ::MDSPAN_IMPL_STANDARD_NAMESPACE::canonical_slices;
     using ::MDSPAN_IMPL_STANDARD_NAMESPACE::default_accessor;
@@ -29,3 +59,4 @@ export namespace std26 {
     inline constexpr auto full_extent    = ::MDSPAN_IMPL_STANDARD_NAMESPACE::full_extent;
     inline constexpr auto dynamic_extent = ::MDSPAN_IMPL_STANDARD_NAMESPACE::dynamic_extent;
 } // namespace std26
+#endif
