@@ -238,7 +238,7 @@ namespace stormkit::math {
     STORMKIT_FORCE_INLINE
     constexpr auto tag_invoke(format_as_fn<CharT>, const extent2<T>& extent, cmeta::format_context auto& ctx) noexcept
       -> decltype(ctx.out()) {
-        return std::format_to(ctx.out(), "[extent2 .width = {}, .height = {}]", extent->width, extent->height);
+        return std::format_to(ctx.out(), "[extent2 .width = {}, .height = {}]", extent->width.value(), extent->height.value());
     }
 
     /////////////////////////////////////
@@ -249,9 +249,9 @@ namespace stormkit::math {
       -> decltype(ctx.out()) {
         return std::format_to(ctx.out(),
                               "[extent3 .width = {}, .height = {}, .depth = {}]",
-                              extent->width,
-                              extent->height,
-                              extent->depth);
+                              extent->width.value(),
+                              extent->height.value(),
+                              extent->depth.value());
     }
 
     /////////////////////////////////////

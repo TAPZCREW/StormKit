@@ -537,7 +537,7 @@ namespace stormkit::math {
     STORMKIT_FORCE_INLINE
     constexpr auto tag_invoke(format_as_fn<CharT>, const vec<T, 1>& vec, cmeta::format_context auto& ctx) noexcept
       -> decltype(ctx.out()) {
-        format_to(ctx, "[vec1: .x = {}]", vec->x);
+        format_to(ctx, "[vec1: .x = {}]", vec->x.value());
         return ctx.out();
     }
 
@@ -547,7 +547,7 @@ namespace stormkit::math {
        STORMKIT_FORCE_INLINE
     constexpr auto tag_invoke(format_as_fn<CharT>, const vec<T, 2>& vec, cmeta::format_context auto& ctx) noexcept
       -> decltype(ctx.out()) {
-        format_to(ctx, "[vec2: .x = {}, .y = {}]", vec->x, vec->y);
+        format_to(ctx, "[vec2: .x = {}, .y = {}]", vec->x.value(), vec->y.value());
         return ctx.out();
     }
 
@@ -557,7 +557,7 @@ namespace stormkit::math {
        STORMKIT_FORCE_INLINE
     constexpr auto tag_invoke(format_as_fn<CharT>, const vec<T, 3>& vec, cmeta::format_context auto& ctx) noexcept
       -> decltype(ctx.out()) {
-        format_to(ctx, "[vec3: .x = {}, .y = {}, .z = {}]", vec->x, vec->y, vec->z);
+        format_to(ctx, "[vec3: .x = {}, .y = {}, .z = {}]", vec->x.value(), vec->y.value(), vec->z.value());
         return ctx.out();
     }
 
@@ -567,7 +567,12 @@ namespace stormkit::math {
        STORMKIT_FORCE_INLINE
     constexpr auto tag_invoke(format_as_fn<CharT>, const vec<T, 4>& vec, cmeta::format_context auto& ctx) noexcept
       -> decltype(ctx.out()) {
-        format_to(ctx, "[vec4: .x = {}, .y = {}, .z = {}, .w = {}]", vec->x, vec->y, vec->z, vec->w);
+        format_to(ctx,
+                  "[vec4: .x = {}, .y = {}, .z = {}, .w = {}]",
+                  vec->x.value(),
+                  vec->y.value(),
+                  vec->z.value(),
+                  vec->w.value());
         return ctx.out();
     }
 

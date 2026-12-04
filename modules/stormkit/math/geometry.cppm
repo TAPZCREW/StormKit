@@ -186,10 +186,10 @@ namespace stormkit::math {
       -> decltype(ctx.out()) {
         return std::format_to(ctx.out(),
                               "[rect .x = {}, .y = {}, .width = {}, .height = {}]",
-                              value->x,
-                              value->y,
-                              value->width,
-                              value->height);
+                              value->x.value(),
+                              value->y.value(),
+                              value->width.value(),
+                              value->height.value());
     }
 
     ////////////////////////////////////////
@@ -200,10 +200,10 @@ namespace stormkit::math {
       -> decltype(ctx.out()) {
         return std::format_to(ctx.out(),
                               "[bounding_rect .left = {}, .top = {}, .right = {}, .bottom = {}]",
-                              value->left,
-                              value->top,
-                              value->right,
-                              value->bottom);
+                              value->left.value(),
+                              value->top.value(),
+                              value->right.value(),
+                              value->bottom.value());
     }
 
     ////////////////////////////////////////
