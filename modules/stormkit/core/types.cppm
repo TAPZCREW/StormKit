@@ -16,12 +16,6 @@ module;
     #include <__msvc_int128.hpp>
 #endif
 
-#if defined(__cpp_lib_submdspan) and __cpp_lib_submdspan >= 202306L
-    #define POLYFILL_SUBMDSPAN false
-#else
-    #define POLYFILL_SUBMDSPAN true
-#endif
-
 export module stormkit.core.types;
 
 import std;
@@ -127,19 +121,12 @@ export {
         template<typename T, std::size_t Extent = std::dynamic_extent>
         using array_view = std::span<T, Extent>;
 
-#if not POLYFILL_SUBMDSPAN
-        template<typename T,
-                 class Extents,
-                 class LayoutPolicy   = std::layout_right,
-                 class AccessorPolicy = std::default_accessor<T>>
-        using mdarray_view = std::mdspan<T, Extents, LayoutPolicy, AccessorPolicy>;
-#else
         template<typename T,
                  class Extents,
                  class LayoutPolicy   = std26::layout_right,
                  class AccessorPolicy = std26::default_accessor<T>>
         using mdarray_view = std26::mdspan<T, Extents, LayoutPolicy, AccessorPolicy>;
-#endif
+
         template<class Element_type, class Extents, class Layout_policy, class Accessor_policy, class... Slice_specifiers>
         constexpr auto submdarray_view(const mdarray_view<Element_type, Extents, Layout_policy, Accessor_policy>& src,
                                        Slice_specifiers... slices) noexcept -> decltype(auto);
@@ -244,15 +231,9 @@ namespace stormkit { inline namespace core {
     STORMKIT_FORCE_INLINE
     constexpr auto submdarray_view(const mdarray_view<Element_type, Extents, Layout_policy, Accessor_policy>& src,
                                    Slice_specifiers... slices) noexcept -> decltype(auto) {
-#if not POLYFILL_SUBMDSPAN
-        return std::submdspan<Element_type, Extents, Layout_policy, Accessor_policy, Slice_specifiers...>(
-          src,
-          std::forward<Slice_specifiers>(slices)...);
-#else
         return std26::submdspan<Element_type, Extents, Layout_policy, Accessor_policy, Slice_specifiers...>(
           src,
           std::forward<Slice_specifiers>(slices)...);
-#endif
     }
 
     namespace literals {

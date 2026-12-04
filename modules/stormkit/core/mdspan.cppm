@@ -4,15 +4,20 @@
 
 module;
 
-#if __has_include(<mdspan>)
-    #include <mdspan>
+#if defined(__cpp_lib_submdspan) and __cpp_lib_submdspan >= 202306L
+    #define POLYFILL_SUBMDSPAN false
+#else
+    #define POLYFILL_SUBMDSPAN true
+    #include <mdspan/mdspan.hpp>
 #endif
-
-#include <mdspan/mdspan.hpp>
 
 export module mdspan;
 
-#if defined(__cpp_lib_submdspan) and __cpp_lib_submdspan >= 202306L
+#if not POLYFILL_SUBMDSPAN
+import std;
+#endif
+
+#if not POLYFILL_SUBMDSPAN
 export namespace std26 {
     using std::canonical_slices;
     using std::default_accessor;
@@ -30,9 +35,9 @@ export namespace std26 {
     using std::submdspan;
     using std::submdspan_mapping_result;
 
-#if defined(__cpp_lib_dims)
+    #if defined(__cpp_lib_dims)
     using std::dims;
-#endif
+    #endif
 
     inline constexpr auto full_extent    = std::full_extent;
     inline constexpr auto dynamic_extent = std::dynamic_extent;
