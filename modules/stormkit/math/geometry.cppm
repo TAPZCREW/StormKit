@@ -6,6 +6,12 @@ module;
 
 #include <stormkit/core/platform_macro.hpp>
 
+#if defined(__cpp_lib_constexpr_format) and __cpp_lib_constexpr_format >= 202511L
+    #define CONSTEXPR_FORMAT true
+#else
+    #define CONSTEXPR_FORMAT false
+#endif
+
 export module stormkit.math.geometry;
 
 import std;
@@ -205,7 +211,12 @@ namespace stormkit::math {
     template<core::meta::arithmetic T>
     STORMKIT_FORCE_INLINE
     constexpr auto tag_invoke(as_fn<string>, const rect<T>& value, source_location_arg) noexcept -> string {
-        return std::format("{}", value);
+#if not CONSTEXPR_FORMAT
+        if consteval {
+            return "";
+        } else
+#endif
+            return std::format("{}", value);
     }
 
     ////////////////////////////////////////
@@ -213,7 +224,12 @@ namespace stormkit::math {
     template<core::meta::arithmetic T>
     STORMKIT_FORCE_INLINE
     constexpr auto tag_invoke(as_fn<string>, const bounding_rect<T>& value, source_location_arg) noexcept -> string {
-        return std::format("{}", value);
+#if not CONSTEXPR_FORMAT
+        if consteval {
+            return "";
+        } else
+#endif
+            return std::format("{}", value);
     }
 
     ////////////////////////////////////////
