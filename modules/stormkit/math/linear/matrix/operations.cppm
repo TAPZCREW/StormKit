@@ -427,26 +427,28 @@ namespace stormkit::math {
     constexpr auto rotate(const mat<T, 4, 4>& matrix, radian<T> angle, const vec<T, 3>& axis) noexcept -> mat<T, 4, 4>
         requires(std::is_signed_v<T>)
     {
-        auto       out = mat<T, 4, 4> {};
+        auto       out = matrix;
         const auto cos = unchecked_narrow<T>(std::cos(angle.value()));
         const auto sin = unchecked_narrow<T>(std::sin(angle.value()));
 
         const auto axis_norm = normalize(axis);
-        const auto temp      = normalize(mul(axis_norm, T { 1 } - cos));
+        const auto temp      = mul(axis_norm, T { 1 } - cos);
 
-        const auto rotation_matrix = init_by<mat<T, 4, 4>>([&](auto& rotation_matrix) noexcept {
-            rotation_matrix[0, 0] = cos + temp[0] * axis_norm[0];
-            rotation_matrix[1, 0] = temp[0] * axis_norm[1] + sin * axis_norm[2];
-            rotation_matrix[2, 0] = temp[0] * axis_norm[2] - sin * axis_norm[1];
+        auto rotation_matrix = mat<T, 4, 4> {};
 
-            rotation_matrix[0, 1] = temp[1] * axis_norm[0] - sin * axis_norm[2];
-            rotation_matrix[1, 1] = cos + temp[1] * axis_norm[1];
-            rotation_matrix[2, 1] = temp[1] * axis_norm[2] + sin * axis_norm[0];
+        rotation_matrix[0, 0] = cos + temp[0] * axis_norm[0];
+        rotation_matrix[1, 0] = temp[0] * axis_norm[1] + sin * axis_norm[2];
+        rotation_matrix[2, 0] = temp[0] * axis_norm[2] - sin * axis_norm[1];
 
-            rotation_matrix[0, 2] = temp[2] * axis_norm[0] + sin * axis_norm[1];
-            rotation_matrix[1, 2] = temp[2] * axis_norm[1] - sin * axis_norm[0];
-            rotation_matrix[2, 2] = cos + temp[2] * axis_norm[2];
-        });
+        rotation_matrix[0, 1] = temp[1] * axis_norm[0] - sin * axis_norm[2];
+        rotation_matrix[1, 1] = cos + temp[1] * axis_norm[1];
+        rotation_matrix[2, 1] = temp[1] * axis_norm[2] + sin * axis_norm[0];
+
+        rotation_matrix[0, 2] = temp[2] * axis_norm[0] + sin * axis_norm[1];
+        rotation_matrix[1, 2] = temp[2] * axis_norm[1] - sin * axis_norm[0];
+        rotation_matrix[2, 2] = cos + temp[2] * axis_norm[2];
+
+        for (auto [i, j] : multi_range(3_usize, 3_usize)) out[j, i] = T { 0 };
 
         for (auto [i, j, k] : multi_range(3_usize, 3_usize, 3_usize)) out[j, i] += matrix[k, i] * rotation_matrix[j, k];
 
@@ -513,8 +515,8 @@ namespace stormkit::math {
     {
         auto       out = mat<T, 4, 4> {};
         const auto z   = normalize(sub(center, eye));
-        const auto x   = normalize(cross(up, z));
-        const auto y   = normalize(cross(z, x));
+        const auto x   = normalize(cross(z, up));
+        const auto y   = normalize(cross(x, z));
 
         out[0, 0] = x[0];
         out[0, 1] = y[0];

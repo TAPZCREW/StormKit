@@ -418,9 +418,22 @@ namespace stormkit { inline namespace core { namespace io {
         }
 
 #if STORMKIT_OS_IS_WINDOWS
-        const auto path_ = [&] noexcept {
-            if (not path.string().starts_with("\\\\?\\")) return "\\\\?\\" / path;
-            return path;
+        const auto path_as_string = [&path]() noexcept -> std::string {
+            auto ec = std::error_code {};
+            auto p  = path;
+
+            if (not p.is_absolute()) p = stdfs::absolute(p, ec);
+            if (ec) p = path;
+
+            p = p.lexically_normal();
+
+            auto native = p.string();
+            std::ranges::replace(native, '/', '\\');
+
+            if (native.starts_with(R"(\\?\\)")) return native;
+            if (native.starts_with(R"(\\)")) return R"(\\?\UNC\)" + native.substr(2);
+
+            return R"(\\?\\)" + native;
         }();
 
         const auto win32_access = [&access]() noexcept -> win32::DWORD {
@@ -441,14 +454,13 @@ namespace stormkit { inline namespace core { namespace io {
             return out;
         }();
 
-        const auto path_as_string = path_.string();
-        const auto ret            = win32::CreateFileA(stdr::data(path_as_string),
-                                                       win32_access,
-                                                       win32_share_mode,
-                                                       nullptr,
-                                                       win32::OPEN_ALWAYS,
-                                                       win32::FILE_ATTRIBUTE_NORMAL,
-                                                       win32::INVALID_HANDLE_VALUE);
+        const auto ret = win32::CreateFileA(stdr::data(path_as_string),
+                                            win32_access,
+                                            win32_share_mode,
+                                            nullptr,
+                                            win32::OPEN_ALWAYS,
+                                            win32::FILE_ATTRIBUTE_NORMAL,
+                                            win32::INVALID_HANDLE_VALUE);
         if (ret == win32::INVALID_HANDLE_VALUE) return std::unexpected { error_code::from_win32() };
 #else
         const auto posix_access = [&access]() noexcept {
