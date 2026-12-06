@@ -597,5 +597,7 @@ migrate.nu
 imgui.ini
 .xmake_run_target
 
+slopo*
+
 reports/
 proposals/
