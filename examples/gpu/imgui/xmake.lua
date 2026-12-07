@@ -15,11 +15,11 @@ add_requires("imgui", {
 target("imgui", function()
     add_rules("stormkit::example")
 
-    add_files("src/*.cpp", "src/*.cppm", "../common/app.cppm")
+    add_files("src/*.cpp", "src/*.cppm", "../common/app.cppm", "../common/app_impl.cpp")
 
     if get_config("devmode") then
-        add_defines(format('RESOURCE_DIR="%s"', path.unix(path.join(os.projectdir(), "gpu/imgui"))))
-        add_defines(format('SHADER_DIR="%s"', path.unix("$(builddir)/shader")))
+        add_defines(format('RESOURCE_DIR="%s"', path.unix(path.join(os.projectdir(), "examples/gpu/imgui"))))
+        add_defines(format('SHADER_DIR="%s"', path.unix("$(builddir)/shaders")))
     end
     add_embeddirs("$(builddir)/shaders")
 

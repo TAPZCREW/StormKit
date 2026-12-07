@@ -42,7 +42,7 @@ export {
             input_attachment_read          = VK_ACCESS_INPUT_ATTACHMENT_READ_BIT,
             memory_read                    = VK_ACCESS_MEMORY_READ_BIT,
             memory_write                   = VK_ACCESS_MEMORY_WRITE_BIT,
-            NONE                           = 0,
+            none                           = 0,
             shader_read                    = VK_ACCESS_SHADER_READ_BIT,
             shader_write                   = VK_ACCESS_SHADER_WRITE_BIT,
             transfer_read                  = VK_ACCESS_TRANSFER_READ_BIT,
@@ -513,9 +513,9 @@ export {
 
         enum class pixel_format : u32 {
             a1_rgb5_unorm_pack16    = VK_FORMAT_A1R5G5B5_UNORM_PACK16,
-            a2_rgb10i_pack32        = VK_FORMAT_A2R10G10B10_SINT_PACK32,
             a2_rgb10_snorm_pack32   = VK_FORMAT_A2R10G10B10_SNORM_PACK32,
             a2_rgb10_unorm_pack32   = VK_FORMAT_A2R10G10B10_UNORM_PACK32,
+            a2_rgb10i_pack32        = VK_FORMAT_A2R10G10B10_SINT_PACK32,
             a2_rgb10u_pack32        = VK_FORMAT_A2R10G10B10_UINT_PACK32,
             b10_gr11uf_pack32       = VK_FORMAT_B10G11R11_UFLOAT_PACK32,
             bgr8_unorm              = VK_FORMAT_B8G8R8_UNORM,
@@ -526,56 +526,56 @@ export {
             depth24_unorm_stencil8u = VK_FORMAT_D24_UNORM_S8_UINT,
             depth32f                = VK_FORMAT_D32_SFLOAT,
             depth32f_stencil8u      = VK_FORMAT_D32_SFLOAT_S8_UINT,
+            r16_snorm               = VK_FORMAT_R16_SNORM,
+            r16_unorm               = VK_FORMAT_R16_UNORM,
             r16f                    = VK_FORMAT_R16_SFLOAT,
             r16i                    = VK_FORMAT_R16_SINT,
-            r16_snorm               = VK_FORMAT_R16_SNORM,
             r16u                    = VK_FORMAT_R16_UINT,
-            r16_unorm               = VK_FORMAT_R16_UNORM,
             r32f                    = VK_FORMAT_R32_SFLOAT,
             r32i                    = VK_FORMAT_R32_SINT,
             r32u                    = VK_FORMAT_R32_UINT,
             r5_g6_b5_unorm_pack16   = VK_FORMAT_R5G6B5_UNORM_PACK16,
-            r8i                     = VK_FORMAT_R8_SINT,
             r8_snorm                = VK_FORMAT_R8_SNORM,
-            r8u                     = VK_FORMAT_R8_UINT,
             r8_unorm                = VK_FORMAT_R8_UNORM,
+            r8i                     = VK_FORMAT_R8_SINT,
+            r8u                     = VK_FORMAT_R8_UINT,
+            rg16_snorm              = VK_FORMAT_R16G16_SNORM,
+            rg16_unorm              = VK_FORMAT_R16G16_UNORM,
             rg16f                   = VK_FORMAT_R16G16_SFLOAT,
             rg16i                   = VK_FORMAT_R16G16_SINT,
-            rg16_snorm              = VK_FORMAT_R16G16_SNORM,
             rg16u                   = VK_FORMAT_R16G16_UINT,
-            rg16_unorm              = VK_FORMAT_R16G16_UNORM,
             rg32f                   = VK_FORMAT_R32G32_SFLOAT,
             rg32i                   = VK_FORMAT_R32G32_SINT,
             rg32u                   = VK_FORMAT_R32G32_UINT,
-            rg8i                    = VK_FORMAT_R8G8_SINT,
             rg8_snorm               = VK_FORMAT_R8G8_SNORM,
-            rg8u                    = VK_FORMAT_R8G8_UINT,
             rg8_unorm               = VK_FORMAT_R8G8_UNORM,
+            rg8i                    = VK_FORMAT_R8G8_SINT,
+            rg8u                    = VK_FORMAT_R8G8_UINT,
+            rgb16_snorm             = VK_FORMAT_R16G16B16_SNORM,
+            rgb16_unorm             = VK_FORMAT_R16G16B16_UNORM,
             rgb16f                  = VK_FORMAT_R16G16B16_SFLOAT,
             rgb16i                  = VK_FORMAT_R16G16B16_SINT,
-            rgb16_snorm             = VK_FORMAT_R16G16B16_SNORM,
             rgb16u                  = VK_FORMAT_R16G16B16_UINT,
-            rgb16_unorm             = VK_FORMAT_R16G16B16_UNORM,
             rgb32f                  = VK_FORMAT_R32G32B32_SFLOAT,
             rgb32i                  = VK_FORMAT_R32G32B32_SINT,
             rgb32u                  = VK_FORMAT_R32G32B32_UINT,
-            rgb8i                   = VK_FORMAT_R8G8B8_SINT,
             rgb8_snorm              = VK_FORMAT_R8G8B8_SNORM,
-            rgb8u                   = VK_FORMAT_R8G8B8_UINT,
             rgb8_unorm              = VK_FORMAT_R8G8B8_UNORM,
+            rgb8i                   = VK_FORMAT_R8G8B8_SINT,
+            rgb8u                   = VK_FORMAT_R8G8B8_UINT,
+            rgba16_snorm            = VK_FORMAT_R16G16B16A16_SNORM,
+            rgba16_unorm            = VK_FORMAT_R16G16B16A16_UNORM,
             rgba16f                 = VK_FORMAT_R16G16B16A16_SFLOAT,
             rgba16i                 = VK_FORMAT_R16G16B16A16_SINT,
-            rgba16_snorm            = VK_FORMAT_R16G16B16A16_SNORM,
             rgba16u                 = VK_FORMAT_R16G16B16A16_UINT,
-            rgba16_unorm            = VK_FORMAT_R16G16B16A16_UNORM,
             rgba32f                 = VK_FORMAT_R32G32B32A32_SFLOAT,
             rgba32i                 = VK_FORMAT_R32G32B32A32_SINT,
             rgba32u                 = VK_FORMAT_R32G32B32A32_UINT,
             rgba4_unorm_pack16      = VK_FORMAT_R4G4B4A4_UNORM_PACK16,
-            rgba8i                  = VK_FORMAT_R8G8B8A8_SINT,
             rgba8_snorm             = VK_FORMAT_R8G8B8A8_SNORM,
-            rgba8u                  = VK_FORMAT_R8G8B8A8_UINT,
             rgba8_unorm             = VK_FORMAT_R8G8B8A8_UNORM,
+            rgba8i                  = VK_FORMAT_R8G8B8A8_SINT,
+            rgba8u                  = VK_FORMAT_R8G8B8A8_UINT,
             s8u                     = VK_FORMAT_S8_UINT,
             sbgr8                   = VK_FORMAT_B8G8R8_SRGB,
             sbgra8                  = VK_FORMAT_B8G8R8A8_SRGB,
@@ -767,3524 +767,1395 @@ export {
         [[nodiscard]]
         constexpr auto get_format_element_count(pixel_format format) noexcept -> u8;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<access_flag>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::access_flag::color_attachment_read,
-                stormkit::gpu::access_flag::color_attachment_write,
-                stormkit::gpu::access_flag::depth_stencil_attachment_read,
-                stormkit::gpu::access_flag::depth_stencil_attachment_write,
-                stormkit::gpu::access_flag::host_read,
-                stormkit::gpu::access_flag::host_write,
-                stormkit::gpu::access_flag::indirect_command_read,
-                stormkit::gpu::access_flag::input_attachment_read,
-                stormkit::gpu::access_flag::memory_read,
-                stormkit::gpu::access_flag::memory_write,
-                stormkit::gpu::access_flag::NONE,
-                stormkit::gpu::access_flag::shader_read,
-                stormkit::gpu::access_flag::shader_write,
-                stormkit::gpu::access_flag::transfer_read,
-                stormkit::gpu::access_flag::transfer_write,
-                stormkit::gpu::access_flag::uniform_read,
-                stormkit::gpu::access_flag::vertex_attribute_read,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<access_flag>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<access_flag>>, VkAccessFlagBits value, source_location_arg) noexcept
-          -> access_flag {
-            return static_cast<access_flag>(value);
-        }
+          -> access_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkAccessFlagBits>>, access_flag value, source_location_arg) noexcept
-          -> u32 {
-            return static_cast<VkAccessFlagBits>(value);
-        }
+          -> VkAccessFlagBits;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<access_flag>>, VkFlags value, source_location_arg) noexcept
-          -> access_flag {
-            return static_cast<access_flag>(value);
-        }
+          -> access_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
-        constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, access_flag value, source_location_arg) noexcept
-          -> VkFlags {
-            return static_cast<VkFlags>(value);
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, access_flag value, source_location_arg) noexcept -> VkFlags;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, access_flag value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::access_flag::color_attachment_read: return "access_flag::color_attachment_read";
-                case stormkit::gpu::access_flag::color_attachment_write: return "access_flag::color_attachment_write";
-                case stormkit::gpu::access_flag::depth_stencil_attachment_read:
-                    return "access_flag::depth_stencil_attachment_read";
-                case stormkit::gpu::access_flag::depth_stencil_attachment_write:
-                    return "access_flag::depth_stencil_attachment_write";
-                case stormkit::gpu::access_flag::host_read: return "access_flag::host_read";
-                case stormkit::gpu::access_flag::host_write: return "access_flag::host_write";
-                case stormkit::gpu::access_flag::indirect_command_read: return "access_flag::indirect_command_read";
-                case stormkit::gpu::access_flag::input_attachment_read: return "access_flag::input_attachment_read";
-                case stormkit::gpu::access_flag::memory_read: return "access_flag::memory_read";
-                case stormkit::gpu::access_flag::memory_write: return "access_flag::memory_write";
-                case stormkit::gpu::access_flag::NONE: return "access_flag::NONE";
-                case stormkit::gpu::access_flag::shader_read: return "access_flag::shader_read";
-                case stormkit::gpu::access_flag::shader_write: return "access_flag::shader_write";
-                case stormkit::gpu::access_flag::transfer_read: return "access_flag::transfer_read";
-                case stormkit::gpu::access_flag::transfer_write: return "access_flag::transfer_write";
-                case stormkit::gpu::access_flag::uniform_read: return "access_flag::uniform_read";
-                case stormkit::gpu::access_flag::vertex_attribute_read: return "access_flag::vertex_attribute_read";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, access_flag value, source_location_arg) noexcept -> string {
-            switch (value) {
-                case stormkit::gpu::access_flag::color_attachment_read: return "access_flag::color_attachment_read";
-                case stormkit::gpu::access_flag::color_attachment_write: return "access_flag::color_attachment_write";
-                case stormkit::gpu::access_flag::depth_stencil_attachment_read:
-                    return "access_flag::depth_stencil_attachment_read";
-                case stormkit::gpu::access_flag::depth_stencil_attachment_write:
-                    return "access_flag::depth_stencil_attachment_write";
-                case stormkit::gpu::access_flag::host_read: return "access_flag::host_read";
-                case stormkit::gpu::access_flag::host_write: return "access_flag::host_write";
-                case stormkit::gpu::access_flag::indirect_command_read: return "access_flag::indirect_command_read";
-                case stormkit::gpu::access_flag::input_attachment_read: return "access_flag::input_attachment_read";
-                case stormkit::gpu::access_flag::memory_read: return "access_flag::memory_read";
-                case stormkit::gpu::access_flag::memory_write: return "access_flag::memory_write";
-                case stormkit::gpu::access_flag::NONE: return "access_flag::NONE";
-                case stormkit::gpu::access_flag::shader_read: return "access_flag::shader_read";
-                case stormkit::gpu::access_flag::shader_write: return "access_flag::shader_write";
-                case stormkit::gpu::access_flag::transfer_read: return "access_flag::transfer_read";
-                case stormkit::gpu::access_flag::transfer_write: return "access_flag::transfer_write";
-                case stormkit::gpu::access_flag::uniform_read: return "access_flag::uniform_read";
-                case stormkit::gpu::access_flag::vertex_attribute_read: return "access_flag::vertex_attribute_read";
-            }
-            std::unreachable();
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, access_flag value, source_location_arg) noexcept -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<attachment_load_operation>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::attachment_load_operation::clear,
-                stormkit::gpu::attachment_load_operation::dont_care,
-                stormkit::gpu::attachment_load_operation::load,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<attachment_load_operation>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<attachment_load_operation>>,
                                   VkAttachmentLoadOp value,
-                                  source_location_arg) noexcept -> attachment_load_operation {
-            return static_cast<attachment_load_operation>(value);
-        }
+                                  source_location_arg) noexcept -> attachment_load_operation;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkAttachmentLoadOp>>,
                                   attachment_load_operation value,
-                                  source_location_arg) noexcept -> u8 {
-            return static_cast<VkAttachmentLoadOp>(value);
-        }
+                                  source_location_arg) noexcept -> VkAttachmentLoadOp;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>,
                                   attachment_load_operation value,
-                                  source_location_arg) noexcept -> string_view {
-            switch (value) {
-                case stormkit::gpu::attachment_load_operation::clear: return "attachment_load_operation::clear";
-                case stormkit::gpu::attachment_load_operation::dont_care: return "attachment_load_operation::dont_care";
-                case stormkit::gpu::attachment_load_operation::load: return "attachment_load_operation::load";
-            }
-            std::unreachable();
-        }
+                                  source_location_arg) noexcept -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>,
                                   attachment_load_operation value,
-                                  source_location_arg) noexcept -> string {
-            switch (value) {
-                case stormkit::gpu::attachment_load_operation::clear: return "attachment_load_operation::clear";
-                case stormkit::gpu::attachment_load_operation::dont_care: return "attachment_load_operation::dont_care";
-                case stormkit::gpu::attachment_load_operation::load: return "attachment_load_operation::load";
-            }
-            std::unreachable();
-        }
+                                  source_location_arg) noexcept -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<attachment_store_operation>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::attachment_store_operation::dont_care,
-                stormkit::gpu::attachment_store_operation::store,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<attachment_store_operation>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<attachment_store_operation>>,
                                   VkAttachmentStoreOp value,
-                                  source_location_arg) noexcept -> attachment_store_operation {
-            return static_cast<attachment_store_operation>(value);
-        }
+                                  source_location_arg) noexcept -> attachment_store_operation;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkAttachmentStoreOp>>,
                                   attachment_store_operation value,
-                                  source_location_arg) noexcept -> u8 {
-            return static_cast<VkAttachmentStoreOp>(value);
-        }
+                                  source_location_arg) noexcept -> VkAttachmentStoreOp;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>,
                                   attachment_store_operation value,
-                                  source_location_arg) noexcept -> string_view {
-            switch (value) {
-                case stormkit::gpu::attachment_store_operation::dont_care: return "attachment_store_operation::dont_care";
-                case stormkit::gpu::attachment_store_operation::store: return "attachment_store_operation::store";
-            }
-            std::unreachable();
-        }
+                                  source_location_arg) noexcept -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>,
                                   attachment_store_operation value,
-                                  source_location_arg) noexcept -> string {
-            switch (value) {
-                case stormkit::gpu::attachment_store_operation::dont_care: return "attachment_store_operation::dont_care";
-                case stormkit::gpu::attachment_store_operation::store: return "attachment_store_operation::store";
-            }
-            std::unreachable();
-        }
+                                  source_location_arg) noexcept -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<blend_factor>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::blend_factor::constant_alpha,
-                stormkit::gpu::blend_factor::constant_color,
-                stormkit::gpu::blend_factor::dst_alpha,
-                stormkit::gpu::blend_factor::dst_color,
-                stormkit::gpu::blend_factor::one,
-                stormkit::gpu::blend_factor::one_minus_constant_alpha,
-                stormkit::gpu::blend_factor::one_minus_constant_color,
-                stormkit::gpu::blend_factor::one_minus_dst_alpha,
-                stormkit::gpu::blend_factor::one_minus_dst_color,
-                stormkit::gpu::blend_factor::one_minus_src1_alpha,
-                stormkit::gpu::blend_factor::one_minus_src1_color,
-                stormkit::gpu::blend_factor::one_minus_src_alpha,
-                stormkit::gpu::blend_factor::one_minus_src_color,
-                stormkit::gpu::blend_factor::src1_alpha,
-                stormkit::gpu::blend_factor::src1_color,
-                stormkit::gpu::blend_factor::src_alpha,
-                stormkit::gpu::blend_factor::src_alpha_saturate,
-                stormkit::gpu::blend_factor::src_color,
-                stormkit::gpu::blend_factor::zero,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<blend_factor>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<blend_factor>>, VkBlendFactor value, source_location_arg) noexcept
-          -> blend_factor {
-            return static_cast<blend_factor>(value);
-        }
+          -> blend_factor;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkBlendFactor>>, blend_factor value, source_location_arg) noexcept
-          -> u8 {
-            return static_cast<VkBlendFactor>(value);
-        }
+          -> VkBlendFactor;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, blend_factor value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::blend_factor::constant_alpha: return "blend_factor::constant_alpha";
-                case stormkit::gpu::blend_factor::constant_color: return "blend_factor::constant_color";
-                case stormkit::gpu::blend_factor::dst_alpha: return "blend_factor::dst_alpha";
-                case stormkit::gpu::blend_factor::dst_color: return "blend_factor::dst_color";
-                case stormkit::gpu::blend_factor::one: return "blend_factor::one";
-                case stormkit::gpu::blend_factor::one_minus_constant_alpha: return "blend_factor::one_minus_constant_alpha";
-                case stormkit::gpu::blend_factor::one_minus_constant_color: return "blend_factor::one_minus_constant_color";
-                case stormkit::gpu::blend_factor::one_minus_dst_alpha: return "blend_factor::one_minus_dst_alpha";
-                case stormkit::gpu::blend_factor::one_minus_dst_color: return "blend_factor::one_minus_dst_color";
-                case stormkit::gpu::blend_factor::one_minus_src1_alpha: return "blend_factor::one_minus_src1_alpha";
-                case stormkit::gpu::blend_factor::one_minus_src1_color: return "blend_factor::one_minus_src1_color";
-                case stormkit::gpu::blend_factor::one_minus_src_alpha: return "blend_factor::one_minus_src_alpha";
-                case stormkit::gpu::blend_factor::one_minus_src_color: return "blend_factor::one_minus_src_color";
-                case stormkit::gpu::blend_factor::src1_alpha: return "blend_factor::src1_alpha";
-                case stormkit::gpu::blend_factor::src1_color: return "blend_factor::src1_color";
-                case stormkit::gpu::blend_factor::src_alpha: return "blend_factor::src_alpha";
-                case stormkit::gpu::blend_factor::src_alpha_saturate: return "blend_factor::src_alpha_saturate";
-                case stormkit::gpu::blend_factor::src_color: return "blend_factor::src_color";
-                case stormkit::gpu::blend_factor::zero: return "blend_factor::zero";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, blend_factor value, source_location_arg) noexcept -> string {
-            switch (value) {
-                case stormkit::gpu::blend_factor::constant_alpha: return "blend_factor::constant_alpha";
-                case stormkit::gpu::blend_factor::constant_color: return "blend_factor::constant_color";
-                case stormkit::gpu::blend_factor::dst_alpha: return "blend_factor::dst_alpha";
-                case stormkit::gpu::blend_factor::dst_color: return "blend_factor::dst_color";
-                case stormkit::gpu::blend_factor::one: return "blend_factor::one";
-                case stormkit::gpu::blend_factor::one_minus_constant_alpha: return "blend_factor::one_minus_constant_alpha";
-                case stormkit::gpu::blend_factor::one_minus_constant_color: return "blend_factor::one_minus_constant_color";
-                case stormkit::gpu::blend_factor::one_minus_dst_alpha: return "blend_factor::one_minus_dst_alpha";
-                case stormkit::gpu::blend_factor::one_minus_dst_color: return "blend_factor::one_minus_dst_color";
-                case stormkit::gpu::blend_factor::one_minus_src1_alpha: return "blend_factor::one_minus_src1_alpha";
-                case stormkit::gpu::blend_factor::one_minus_src1_color: return "blend_factor::one_minus_src1_color";
-                case stormkit::gpu::blend_factor::one_minus_src_alpha: return "blend_factor::one_minus_src_alpha";
-                case stormkit::gpu::blend_factor::one_minus_src_color: return "blend_factor::one_minus_src_color";
-                case stormkit::gpu::blend_factor::src1_alpha: return "blend_factor::src1_alpha";
-                case stormkit::gpu::blend_factor::src1_color: return "blend_factor::src1_color";
-                case stormkit::gpu::blend_factor::src_alpha: return "blend_factor::src_alpha";
-                case stormkit::gpu::blend_factor::src_alpha_saturate: return "blend_factor::src_alpha_saturate";
-                case stormkit::gpu::blend_factor::src_color: return "blend_factor::src_color";
-                case stormkit::gpu::blend_factor::zero: return "blend_factor::zero";
-            }
-            std::unreachable();
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, blend_factor value, source_location_arg) noexcept -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<blend_operation>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::blend_operation::add,      stormkit::gpu::blend_operation::max,
-                stormkit::gpu::blend_operation::min,      stormkit::gpu::blend_operation::reverse_subtract,
-                stormkit::gpu::blend_operation::subtract,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<blend_operation>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<blend_operation>>, VkBlendOp value, source_location_arg) noexcept
-          -> blend_operation {
-            return static_cast<blend_operation>(value);
-        }
+          -> blend_operation;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkBlendOp>>, blend_operation value, source_location_arg) noexcept
-          -> u8 {
-            return static_cast<VkBlendOp>(value);
-        }
+          -> VkBlendOp;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, blend_operation value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::blend_operation::add: return "blend_operation::add";
-                case stormkit::gpu::blend_operation::max: return "blend_operation::max";
-                case stormkit::gpu::blend_operation::min: return "blend_operation::min";
-                case stormkit::gpu::blend_operation::reverse_subtract: return "blend_operation::reverse_subtract";
-                case stormkit::gpu::blend_operation::subtract: return "blend_operation::subtract";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, blend_operation value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::blend_operation::add: return "blend_operation::add";
-                case stormkit::gpu::blend_operation::max: return "blend_operation::max";
-                case stormkit::gpu::blend_operation::min: return "blend_operation::min";
-                case stormkit::gpu::blend_operation::reverse_subtract: return "blend_operation::reverse_subtract";
-                case stormkit::gpu::blend_operation::subtract: return "blend_operation::subtract";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<border_color>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::border_color::float_opaque_black,      stormkit::gpu::border_color::float_opaque_white,
-                stormkit::gpu::border_color::float_transparent_black, stormkit::gpu::border_color::int_opaque_black,
-                stormkit::gpu::border_color::int_opaque_white,        stormkit::gpu::border_color::int_transparent_black,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<border_color>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<border_color>>, VkBorderColor value, source_location_arg) noexcept
-          -> border_color {
-            return static_cast<border_color>(value);
-        }
+          -> border_color;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkBorderColor>>, border_color value, source_location_arg) noexcept
-          -> u8 {
-            return static_cast<VkBorderColor>(value);
-        }
+          -> VkBorderColor;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, border_color value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::border_color::float_opaque_black: return "border_color::float_opaque_black";
-                case stormkit::gpu::border_color::float_opaque_white: return "border_color::float_opaque_white";
-                case stormkit::gpu::border_color::float_transparent_black: return "border_color::float_transparent_black";
-                case stormkit::gpu::border_color::int_opaque_black: return "border_color::int_opaque_black";
-                case stormkit::gpu::border_color::int_opaque_white: return "border_color::int_opaque_white";
-                case stormkit::gpu::border_color::int_transparent_black: return "border_color::int_transparent_black";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, border_color value, source_location_arg) noexcept -> string {
-            switch (value) {
-                case stormkit::gpu::border_color::float_opaque_black: return "border_color::float_opaque_black";
-                case stormkit::gpu::border_color::float_opaque_white: return "border_color::float_opaque_white";
-                case stormkit::gpu::border_color::float_transparent_black: return "border_color::float_transparent_black";
-                case stormkit::gpu::border_color::int_opaque_black: return "border_color::int_opaque_black";
-                case stormkit::gpu::border_color::int_opaque_white: return "border_color::int_opaque_white";
-                case stormkit::gpu::border_color::int_transparent_black: return "border_color::int_transparent_black";
-            }
-            std::unreachable();
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, border_color value, source_location_arg) noexcept -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<buffer_usage_flag>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::buffer_usage_flag::index,        stormkit::gpu::buffer_usage_flag::indirect,
-                stormkit::gpu::buffer_usage_flag::storage,      stormkit::gpu::buffer_usage_flag::storage_texel,
-                stormkit::gpu::buffer_usage_flag::transfer_dst, stormkit::gpu::buffer_usage_flag::transfer_src,
-                stormkit::gpu::buffer_usage_flag::uniform,      stormkit::gpu::buffer_usage_flag::uniform_texel,
-                stormkit::gpu::buffer_usage_flag::vertex,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<buffer_usage_flag>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<buffer_usage_flag>>,
                                   VkBufferUsageFlagBits value,
-                                  source_location_arg) noexcept -> buffer_usage_flag {
-            return static_cast<buffer_usage_flag>(value);
-        }
+                                  source_location_arg) noexcept -> buffer_usage_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkBufferUsageFlagBits>>,
                                   buffer_usage_flag value,
-                                  source_location_arg) noexcept -> u16 {
-            return static_cast<VkBufferUsageFlagBits>(value);
-        }
+                                  source_location_arg) noexcept -> VkBufferUsageFlagBits;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<buffer_usage_flag>>, VkFlags value, source_location_arg) noexcept
-          -> buffer_usage_flag {
-            return static_cast<buffer_usage_flag>(value);
-        }
+          -> buffer_usage_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, buffer_usage_flag value, source_location_arg) noexcept
-          -> VkFlags {
-            return static_cast<VkFlags>(value);
-        }
+          -> VkFlags;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, buffer_usage_flag value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::buffer_usage_flag::index: return "buffer_usage_flag::index";
-                case stormkit::gpu::buffer_usage_flag::indirect: return "buffer_usage_flag::indirect";
-                case stormkit::gpu::buffer_usage_flag::storage: return "buffer_usage_flag::storage";
-                case stormkit::gpu::buffer_usage_flag::storage_texel: return "buffer_usage_flag::storage_texel";
-                case stormkit::gpu::buffer_usage_flag::transfer_dst: return "buffer_usage_flag::transfer_dst";
-                case stormkit::gpu::buffer_usage_flag::transfer_src: return "buffer_usage_flag::transfer_src";
-                case stormkit::gpu::buffer_usage_flag::uniform: return "buffer_usage_flag::uniform";
-                case stormkit::gpu::buffer_usage_flag::uniform_texel: return "buffer_usage_flag::uniform_texel";
-                case stormkit::gpu::buffer_usage_flag::vertex: return "buffer_usage_flag::vertex";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, buffer_usage_flag value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::buffer_usage_flag::index: return "buffer_usage_flag::index";
-                case stormkit::gpu::buffer_usage_flag::indirect: return "buffer_usage_flag::indirect";
-                case stormkit::gpu::buffer_usage_flag::storage: return "buffer_usage_flag::storage";
-                case stormkit::gpu::buffer_usage_flag::storage_texel: return "buffer_usage_flag::storage_texel";
-                case stormkit::gpu::buffer_usage_flag::transfer_dst: return "buffer_usage_flag::transfer_dst";
-                case stormkit::gpu::buffer_usage_flag::transfer_src: return "buffer_usage_flag::transfer_src";
-                case stormkit::gpu::buffer_usage_flag::uniform: return "buffer_usage_flag::uniform";
-                case stormkit::gpu::buffer_usage_flag::uniform_texel: return "buffer_usage_flag::uniform_texel";
-                case stormkit::gpu::buffer_usage_flag::vertex: return "buffer_usage_flag::vertex";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<color_component_flag>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::color_component_flag::a,   stormkit::gpu::color_component_flag::b,
-                stormkit::gpu::color_component_flag::g,   stormkit::gpu::color_component_flag::none,
-                stormkit::gpu::color_component_flag::r,   stormkit::gpu::color_component_flag::rg,
-                stormkit::gpu::color_component_flag::rgb, stormkit::gpu::color_component_flag::rgba,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<color_component_flag>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<color_component_flag>>,
                                   VkColorComponentFlagBits value,
-                                  source_location_arg) noexcept -> color_component_flag {
-            return static_cast<color_component_flag>(value);
-        }
+                                  source_location_arg) noexcept -> color_component_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkColorComponentFlagBits>>,
                                   color_component_flag value,
-                                  source_location_arg) noexcept -> u8 {
-            return static_cast<VkColorComponentFlagBits>(value);
-        }
+                                  source_location_arg) noexcept -> VkColorComponentFlagBits;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<color_component_flag>>, VkFlags value, source_location_arg) noexcept
-          -> color_component_flag {
-            return static_cast<color_component_flag>(value);
-        }
+          -> color_component_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, color_component_flag value, source_location_arg) noexcept
-          -> VkFlags {
-            return static_cast<VkFlags>(value);
-        }
+          -> VkFlags;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>,
                                   color_component_flag value,
-                                  source_location_arg) noexcept -> string_view {
-            switch (value) {
-                case stormkit::gpu::color_component_flag::a: return "color_component_flag::a";
-                case stormkit::gpu::color_component_flag::b: return "color_component_flag::b";
-                case stormkit::gpu::color_component_flag::g: return "color_component_flag::g";
-                case stormkit::gpu::color_component_flag::none: return "color_component_flag::none";
-                case stormkit::gpu::color_component_flag::r: return "color_component_flag::r";
-                case stormkit::gpu::color_component_flag::rg: return "color_component_flag::rg";
-                case stormkit::gpu::color_component_flag::rgb: return "color_component_flag::rgb";
-                case stormkit::gpu::color_component_flag::rgba: return "color_component_flag::rgba";
-            }
-            std::unreachable();
-        }
+                                  source_location_arg) noexcept -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, color_component_flag value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::color_component_flag::a: return "color_component_flag::a";
-                case stormkit::gpu::color_component_flag::b: return "color_component_flag::b";
-                case stormkit::gpu::color_component_flag::g: return "color_component_flag::g";
-                case stormkit::gpu::color_component_flag::none: return "color_component_flag::none";
-                case stormkit::gpu::color_component_flag::r: return "color_component_flag::r";
-                case stormkit::gpu::color_component_flag::rg: return "color_component_flag::rg";
-                case stormkit::gpu::color_component_flag::rgb: return "color_component_flag::rgb";
-                case stormkit::gpu::color_component_flag::rgba: return "color_component_flag::rgba";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<color_space>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::color_space::adobergb_linear,
-                stormkit::gpu::color_space::adobergb_nonlinear,
-                stormkit::gpu::color_space::bt2020_linear,
-                stormkit::gpu::color_space::bt709_linear,
-                stormkit::gpu::color_space::bt709_nonlinear,
-                stormkit::gpu::color_space::dci_p3_nonlinear,
-                stormkit::gpu::color_space::display_native_amd,
-                stormkit::gpu::color_space::display_p3_linear,
-                stormkit::gpu::color_space::display_p3_nonlinear,
-                stormkit::gpu::color_space::dolbyvision,
-                stormkit::gpu::color_space::extended_srgb_linear,
-                stormkit::gpu::color_space::extended_srgb_nonlinear,
-                stormkit::gpu::color_space::hdr10_hlg,
-                stormkit::gpu::color_space::hdr10_st2084,
-                stormkit::gpu::color_space::pass_through,
-                stormkit::gpu::color_space::srgb_nonlinear,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<color_space>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<color_space>>, VkColorSpaceKHR value, source_location_arg) noexcept
-          -> color_space {
-            return static_cast<color_space>(value);
-        }
+          -> color_space;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkColorSpaceKHR>>, color_space value, source_location_arg) noexcept
-          -> u32 {
-            return static_cast<VkColorSpaceKHR>(value);
-        }
+          -> VkColorSpaceKHR;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, color_space value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::color_space::adobergb_linear: return "color_space::adobergb_linear";
-                case stormkit::gpu::color_space::adobergb_nonlinear: return "color_space::adobergb_nonlinear";
-                case stormkit::gpu::color_space::bt2020_linear: return "color_space::bt2020_linear";
-                case stormkit::gpu::color_space::bt709_linear: return "color_space::bt709_linear";
-                case stormkit::gpu::color_space::bt709_nonlinear: return "color_space::bt709_nonlinear";
-                case stormkit::gpu::color_space::dci_p3_nonlinear: return "color_space::dci_p3_nonlinear";
-                case stormkit::gpu::color_space::display_native_amd: return "color_space::display_native_amd";
-                case stormkit::gpu::color_space::display_p3_linear: return "color_space::display_p3_linear";
-                case stormkit::gpu::color_space::display_p3_nonlinear: return "color_space::display_p3_nonlinear";
-                case stormkit::gpu::color_space::dolbyvision: return "color_space::dolbyvision";
-                case stormkit::gpu::color_space::extended_srgb_linear: return "color_space::extended_srgb_linear";
-                case stormkit::gpu::color_space::extended_srgb_nonlinear: return "color_space::extended_srgb_nonlinear";
-                case stormkit::gpu::color_space::hdr10_hlg: return "color_space::hdr10_hlg";
-                case stormkit::gpu::color_space::hdr10_st2084: return "color_space::hdr10_st2084";
-                case stormkit::gpu::color_space::pass_through: return "color_space::pass_through";
-                case stormkit::gpu::color_space::srgb_nonlinear: return "color_space::srgb_nonlinear";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, color_space value, source_location_arg) noexcept -> string {
-            switch (value) {
-                case stormkit::gpu::color_space::adobergb_linear: return "color_space::adobergb_linear";
-                case stormkit::gpu::color_space::adobergb_nonlinear: return "color_space::adobergb_nonlinear";
-                case stormkit::gpu::color_space::bt2020_linear: return "color_space::bt2020_linear";
-                case stormkit::gpu::color_space::bt709_linear: return "color_space::bt709_linear";
-                case stormkit::gpu::color_space::bt709_nonlinear: return "color_space::bt709_nonlinear";
-                case stormkit::gpu::color_space::dci_p3_nonlinear: return "color_space::dci_p3_nonlinear";
-                case stormkit::gpu::color_space::display_native_amd: return "color_space::display_native_amd";
-                case stormkit::gpu::color_space::display_p3_linear: return "color_space::display_p3_linear";
-                case stormkit::gpu::color_space::display_p3_nonlinear: return "color_space::display_p3_nonlinear";
-                case stormkit::gpu::color_space::dolbyvision: return "color_space::dolbyvision";
-                case stormkit::gpu::color_space::extended_srgb_linear: return "color_space::extended_srgb_linear";
-                case stormkit::gpu::color_space::extended_srgb_nonlinear: return "color_space::extended_srgb_nonlinear";
-                case stormkit::gpu::color_space::hdr10_hlg: return "color_space::hdr10_hlg";
-                case stormkit::gpu::color_space::hdr10_st2084: return "color_space::hdr10_st2084";
-                case stormkit::gpu::color_space::pass_through: return "color_space::pass_through";
-                case stormkit::gpu::color_space::srgb_nonlinear: return "color_space::srgb_nonlinear";
-            }
-            std::unreachable();
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, color_space value, source_location_arg) noexcept -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<command_buffer_level>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::command_buffer_level::primary,
-                stormkit::gpu::command_buffer_level::secondary,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<command_buffer_level>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<command_buffer_level>>,
                                   VkCommandBufferLevel value,
-                                  source_location_arg) noexcept -> command_buffer_level {
-            return static_cast<command_buffer_level>(value);
-        }
+                                  source_location_arg) noexcept -> command_buffer_level;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkCommandBufferLevel>>,
                                   command_buffer_level value,
-                                  source_location_arg) noexcept -> u8 {
-            return static_cast<VkCommandBufferLevel>(value);
-        }
+                                  source_location_arg) noexcept -> VkCommandBufferLevel;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>,
                                   command_buffer_level value,
-                                  source_location_arg) noexcept -> string_view {
-            switch (value) {
-                case stormkit::gpu::command_buffer_level::primary: return "command_buffer_level::primary";
-                case stormkit::gpu::command_buffer_level::secondary: return "command_buffer_level::secondary";
-            }
-            std::unreachable();
-        }
+                                  source_location_arg) noexcept -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, command_buffer_level value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::command_buffer_level::primary: return "command_buffer_level::primary";
-                case stormkit::gpu::command_buffer_level::secondary: return "command_buffer_level::secondary";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<compare_operation>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::compare_operation::always,  stormkit::gpu::compare_operation::equal,
-                stormkit::gpu::compare_operation::greater, stormkit::gpu::compare_operation::greater_or_equal,
-                stormkit::gpu::compare_operation::less,    stormkit::gpu::compare_operation::less_or_equal,
-                stormkit::gpu::compare_operation::never,   stormkit::gpu::compare_operation::not_equal,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<compare_operation>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<compare_operation>>, VkCompareOp value, source_location_arg) noexcept
-          -> compare_operation {
-            return static_cast<compare_operation>(value);
-        }
+          -> compare_operation;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkCompareOp>>, compare_operation value, source_location_arg) noexcept
-          -> u8 {
-            return static_cast<VkCompareOp>(value);
-        }
+          -> VkCompareOp;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, compare_operation value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::compare_operation::always: return "compare_operation::always";
-                case stormkit::gpu::compare_operation::equal: return "compare_operation::equal";
-                case stormkit::gpu::compare_operation::greater: return "compare_operation::greater";
-                case stormkit::gpu::compare_operation::greater_or_equal: return "compare_operation::greater_or_equal";
-                case stormkit::gpu::compare_operation::less: return "compare_operation::less";
-                case stormkit::gpu::compare_operation::less_or_equal: return "compare_operation::less_or_equal";
-                case stormkit::gpu::compare_operation::never: return "compare_operation::never";
-                case stormkit::gpu::compare_operation::not_equal: return "compare_operation::not_equal";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, compare_operation value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::compare_operation::always: return "compare_operation::always";
-                case stormkit::gpu::compare_operation::equal: return "compare_operation::equal";
-                case stormkit::gpu::compare_operation::greater: return "compare_operation::greater";
-                case stormkit::gpu::compare_operation::greater_or_equal: return "compare_operation::greater_or_equal";
-                case stormkit::gpu::compare_operation::less: return "compare_operation::less";
-                case stormkit::gpu::compare_operation::less_or_equal: return "compare_operation::less_or_equal";
-                case stormkit::gpu::compare_operation::never: return "compare_operation::never";
-                case stormkit::gpu::compare_operation::not_equal: return "compare_operation::not_equal";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<cull_mode_flag>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::cull_mode_flag::back,
-                stormkit::gpu::cull_mode_flag::front,
-                stormkit::gpu::cull_mode_flag::front_back,
-                stormkit::gpu::cull_mode_flag::none,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<cull_mode_flag>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<cull_mode_flag>>,
                                   VkCullModeFlagBits value,
-                                  source_location_arg) noexcept -> cull_mode_flag {
-            return static_cast<cull_mode_flag>(value);
-        }
+                                  source_location_arg) noexcept -> cull_mode_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkCullModeFlagBits>>,
                                   cull_mode_flag value,
-                                  source_location_arg) noexcept -> u8 {
-            return static_cast<VkCullModeFlagBits>(value);
-        }
+                                  source_location_arg) noexcept -> VkCullModeFlagBits;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<cull_mode_flag>>, VkFlags value, source_location_arg) noexcept
-          -> cull_mode_flag {
-            return static_cast<cull_mode_flag>(value);
-        }
+          -> cull_mode_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, cull_mode_flag value, source_location_arg) noexcept
-          -> VkFlags {
-            return static_cast<VkFlags>(value);
-        }
+          -> VkFlags;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, cull_mode_flag value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::cull_mode_flag::back: return "cull_mode_flag::back";
-                case stormkit::gpu::cull_mode_flag::front: return "cull_mode_flag::front";
-                case stormkit::gpu::cull_mode_flag::front_back: return "cull_mode_flag::front_back";
-                case stormkit::gpu::cull_mode_flag::none: return "cull_mode_flag::none";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, cull_mode_flag value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::cull_mode_flag::back: return "cull_mode_flag::back";
-                case stormkit::gpu::cull_mode_flag::front: return "cull_mode_flag::front";
-                case stormkit::gpu::cull_mode_flag::front_back: return "cull_mode_flag::front_back";
-                case stormkit::gpu::cull_mode_flag::none: return "cull_mode_flag::none";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<debug_object_type>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::debug_object_type::buffer,
-                stormkit::gpu::debug_object_type::buffer_view,
-                stormkit::gpu::debug_object_type::command_buffer,
-                stormkit::gpu::debug_object_type::command_pool,
-                stormkit::gpu::debug_object_type::debug_report_callback,
-                stormkit::gpu::debug_object_type::debug_utils_messenger,
-                stormkit::gpu::debug_object_type::descriptor_pool,
-                stormkit::gpu::debug_object_type::descriptor_set,
-                stormkit::gpu::debug_object_type::descriptor_set_layout,
-                stormkit::gpu::debug_object_type::device,
-                stormkit::gpu::debug_object_type::device_memory,
-                stormkit::gpu::debug_object_type::display,
-                stormkit::gpu::debug_object_type::event,
-                stormkit::gpu::debug_object_type::fence,
-                stormkit::gpu::debug_object_type::framebuffer,
-                stormkit::gpu::debug_object_type::image,
-                stormkit::gpu::debug_object_type::image_view,
-                stormkit::gpu::debug_object_type::instance,
-                stormkit::gpu::debug_object_type::physical_device,
-                stormkit::gpu::debug_object_type::pipeline,
-                stormkit::gpu::debug_object_type::pipeline_cache,
-                stormkit::gpu::debug_object_type::pipeline_layout,
-                stormkit::gpu::debug_object_type::query_pool,
-                stormkit::gpu::debug_object_type::queue,
-                stormkit::gpu::debug_object_type::render_pass,
-                stormkit::gpu::debug_object_type::sampler,
-                stormkit::gpu::debug_object_type::semaphore,
-                stormkit::gpu::debug_object_type::shader_module,
-                stormkit::gpu::debug_object_type::surface,
-                stormkit::gpu::debug_object_type::swapchain,
-                stormkit::gpu::debug_object_type::unknown,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<debug_object_type>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<debug_object_type>>, VkObjectType value, source_location_arg) noexcept
-          -> debug_object_type {
-            return static_cast<debug_object_type>(value);
-        }
+          -> debug_object_type;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkObjectType>>, debug_object_type value, source_location_arg) noexcept
-          -> u32 {
-            return static_cast<VkObjectType>(value);
-        }
+          -> VkObjectType;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, debug_object_type value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::debug_object_type::buffer: return "debug_object_type::buffer";
-                case stormkit::gpu::debug_object_type::buffer_view: return "debug_object_type::buffer_view";
-                case stormkit::gpu::debug_object_type::command_buffer: return "debug_object_type::command_buffer";
-                case stormkit::gpu::debug_object_type::command_pool: return "debug_object_type::command_pool";
-                case stormkit::gpu::debug_object_type::debug_report_callback: return "debug_object_type::debug_report_callback";
-                case stormkit::gpu::debug_object_type::debug_utils_messenger: return "debug_object_type::debug_utils_messenger";
-                case stormkit::gpu::debug_object_type::descriptor_pool: return "debug_object_type::descriptor_pool";
-                case stormkit::gpu::debug_object_type::descriptor_set: return "debug_object_type::descriptor_set";
-                case stormkit::gpu::debug_object_type::descriptor_set_layout: return "debug_object_type::descriptor_set_layout";
-                case stormkit::gpu::debug_object_type::device: return "debug_object_type::device";
-                case stormkit::gpu::debug_object_type::device_memory: return "debug_object_type::device_memory";
-                case stormkit::gpu::debug_object_type::display: return "debug_object_type::display";
-                case stormkit::gpu::debug_object_type::event: return "debug_object_type::event";
-                case stormkit::gpu::debug_object_type::fence: return "debug_object_type::fence";
-                case stormkit::gpu::debug_object_type::framebuffer: return "debug_object_type::framebuffer";
-                case stormkit::gpu::debug_object_type::image: return "debug_object_type::image";
-                case stormkit::gpu::debug_object_type::image_view: return "debug_object_type::image_view";
-                case stormkit::gpu::debug_object_type::instance: return "debug_object_type::instance";
-                case stormkit::gpu::debug_object_type::physical_device: return "debug_object_type::physical_device";
-                case stormkit::gpu::debug_object_type::pipeline: return "debug_object_type::pipeline";
-                case stormkit::gpu::debug_object_type::pipeline_cache: return "debug_object_type::pipeline_cache";
-                case stormkit::gpu::debug_object_type::pipeline_layout: return "debug_object_type::pipeline_layout";
-                case stormkit::gpu::debug_object_type::query_pool: return "debug_object_type::query_pool";
-                case stormkit::gpu::debug_object_type::queue: return "debug_object_type::queue";
-                case stormkit::gpu::debug_object_type::render_pass: return "debug_object_type::render_pass";
-                case stormkit::gpu::debug_object_type::sampler: return "debug_object_type::sampler";
-                case stormkit::gpu::debug_object_type::semaphore: return "debug_object_type::semaphore";
-                case stormkit::gpu::debug_object_type::shader_module: return "debug_object_type::shader_module";
-                case stormkit::gpu::debug_object_type::surface: return "debug_object_type::surface";
-                case stormkit::gpu::debug_object_type::swapchain: return "debug_object_type::swapchain";
-                case stormkit::gpu::debug_object_type::unknown: return "debug_object_type::unknown";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, debug_object_type value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::debug_object_type::buffer: return "debug_object_type::buffer";
-                case stormkit::gpu::debug_object_type::buffer_view: return "debug_object_type::buffer_view";
-                case stormkit::gpu::debug_object_type::command_buffer: return "debug_object_type::command_buffer";
-                case stormkit::gpu::debug_object_type::command_pool: return "debug_object_type::command_pool";
-                case stormkit::gpu::debug_object_type::debug_report_callback: return "debug_object_type::debug_report_callback";
-                case stormkit::gpu::debug_object_type::debug_utils_messenger: return "debug_object_type::debug_utils_messenger";
-                case stormkit::gpu::debug_object_type::descriptor_pool: return "debug_object_type::descriptor_pool";
-                case stormkit::gpu::debug_object_type::descriptor_set: return "debug_object_type::descriptor_set";
-                case stormkit::gpu::debug_object_type::descriptor_set_layout: return "debug_object_type::descriptor_set_layout";
-                case stormkit::gpu::debug_object_type::device: return "debug_object_type::device";
-                case stormkit::gpu::debug_object_type::device_memory: return "debug_object_type::device_memory";
-                case stormkit::gpu::debug_object_type::display: return "debug_object_type::display";
-                case stormkit::gpu::debug_object_type::event: return "debug_object_type::event";
-                case stormkit::gpu::debug_object_type::fence: return "debug_object_type::fence";
-                case stormkit::gpu::debug_object_type::framebuffer: return "debug_object_type::framebuffer";
-                case stormkit::gpu::debug_object_type::image: return "debug_object_type::image";
-                case stormkit::gpu::debug_object_type::image_view: return "debug_object_type::image_view";
-                case stormkit::gpu::debug_object_type::instance: return "debug_object_type::instance";
-                case stormkit::gpu::debug_object_type::physical_device: return "debug_object_type::physical_device";
-                case stormkit::gpu::debug_object_type::pipeline: return "debug_object_type::pipeline";
-                case stormkit::gpu::debug_object_type::pipeline_cache: return "debug_object_type::pipeline_cache";
-                case stormkit::gpu::debug_object_type::pipeline_layout: return "debug_object_type::pipeline_layout";
-                case stormkit::gpu::debug_object_type::query_pool: return "debug_object_type::query_pool";
-                case stormkit::gpu::debug_object_type::queue: return "debug_object_type::queue";
-                case stormkit::gpu::debug_object_type::render_pass: return "debug_object_type::render_pass";
-                case stormkit::gpu::debug_object_type::sampler: return "debug_object_type::sampler";
-                case stormkit::gpu::debug_object_type::semaphore: return "debug_object_type::semaphore";
-                case stormkit::gpu::debug_object_type::shader_module: return "debug_object_type::shader_module";
-                case stormkit::gpu::debug_object_type::surface: return "debug_object_type::surface";
-                case stormkit::gpu::debug_object_type::swapchain: return "debug_object_type::swapchain";
-                case stormkit::gpu::debug_object_type::unknown: return "debug_object_type::unknown";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<dependency_flag>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::dependency_flag::by_region,
-                stormkit::gpu::dependency_flag::device_group,
-                stormkit::gpu::dependency_flag::none,
-                stormkit::gpu::dependency_flag::view_local,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<dependency_flag>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<dependency_flag>>,
                                   VkDependencyFlagBits value,
-                                  source_location_arg) noexcept -> dependency_flag {
-            return static_cast<dependency_flag>(value);
-        }
+                                  source_location_arg) noexcept -> dependency_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkDependencyFlagBits>>,
                                   dependency_flag value,
-                                  source_location_arg) noexcept -> u8 {
-            return static_cast<VkDependencyFlagBits>(value);
-        }
+                                  source_location_arg) noexcept -> VkDependencyFlagBits;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<dependency_flag>>, VkFlags value, source_location_arg) noexcept
-          -> dependency_flag {
-            return static_cast<dependency_flag>(value);
-        }
+          -> dependency_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, dependency_flag value, source_location_arg) noexcept
-          -> VkFlags {
-            return static_cast<VkFlags>(value);
-        }
+          -> VkFlags;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, dependency_flag value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::dependency_flag::by_region: return "dependency_flag::by_region";
-                case stormkit::gpu::dependency_flag::device_group: return "dependency_flag::device_group";
-                case stormkit::gpu::dependency_flag::none: return "dependency_flag::none";
-                case stormkit::gpu::dependency_flag::view_local: return "dependency_flag::view_local";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, dependency_flag value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::dependency_flag::by_region: return "dependency_flag::by_region";
-                case stormkit::gpu::dependency_flag::device_group: return "dependency_flag::device_group";
-                case stormkit::gpu::dependency_flag::none: return "dependency_flag::none";
-                case stormkit::gpu::dependency_flag::view_local: return "dependency_flag::view_local";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<descriptor_type>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::descriptor_type::combined_image_sampler, stormkit::gpu::descriptor_type::input_attachment,
-                stormkit::gpu::descriptor_type::sampled_image,          stormkit::gpu::descriptor_type::sampler,
-                stormkit::gpu::descriptor_type::storage_buffer,         stormkit::gpu::descriptor_type::storage_buffer_dynamic,
-                stormkit::gpu::descriptor_type::storage_image,          stormkit::gpu::descriptor_type::storage_texel_buffer,
-                stormkit::gpu::descriptor_type::uniform_buffer,         stormkit::gpu::descriptor_type::uniform_buffer_dynamic,
-                stormkit::gpu::descriptor_type::uniform_texel_buffer,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<descriptor_type>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<descriptor_type>>,
                                   VkDescriptorType value,
-                                  source_location_arg) noexcept -> descriptor_type {
-            return static_cast<descriptor_type>(value);
-        }
+                                  source_location_arg) noexcept -> descriptor_type;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkDescriptorType>>,
                                   descriptor_type value,
-                                  source_location_arg) noexcept -> u8 {
-            return static_cast<VkDescriptorType>(value);
-        }
+                                  source_location_arg) noexcept -> VkDescriptorType;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, descriptor_type value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::descriptor_type::combined_image_sampler: return "descriptor_type::combined_image_sampler";
-                case stormkit::gpu::descriptor_type::input_attachment: return "descriptor_type::input_attachment";
-                case stormkit::gpu::descriptor_type::sampled_image: return "descriptor_type::sampled_image";
-                case stormkit::gpu::descriptor_type::sampler: return "descriptor_type::sampler";
-                case stormkit::gpu::descriptor_type::storage_buffer: return "descriptor_type::storage_buffer";
-                case stormkit::gpu::descriptor_type::storage_buffer_dynamic: return "descriptor_type::storage_buffer_dynamic";
-                case stormkit::gpu::descriptor_type::storage_image: return "descriptor_type::storage_image";
-                case stormkit::gpu::descriptor_type::storage_texel_buffer: return "descriptor_type::storage_texel_buffer";
-                case stormkit::gpu::descriptor_type::uniform_buffer: return "descriptor_type::uniform_buffer";
-                case stormkit::gpu::descriptor_type::uniform_buffer_dynamic: return "descriptor_type::uniform_buffer_dynamic";
-                case stormkit::gpu::descriptor_type::uniform_texel_buffer: return "descriptor_type::uniform_texel_buffer";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, descriptor_type value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::descriptor_type::combined_image_sampler: return "descriptor_type::combined_image_sampler";
-                case stormkit::gpu::descriptor_type::input_attachment: return "descriptor_type::input_attachment";
-                case stormkit::gpu::descriptor_type::sampled_image: return "descriptor_type::sampled_image";
-                case stormkit::gpu::descriptor_type::sampler: return "descriptor_type::sampler";
-                case stormkit::gpu::descriptor_type::storage_buffer: return "descriptor_type::storage_buffer";
-                case stormkit::gpu::descriptor_type::storage_buffer_dynamic: return "descriptor_type::storage_buffer_dynamic";
-                case stormkit::gpu::descriptor_type::storage_image: return "descriptor_type::storage_image";
-                case stormkit::gpu::descriptor_type::storage_texel_buffer: return "descriptor_type::storage_texel_buffer";
-                case stormkit::gpu::descriptor_type::uniform_buffer: return "descriptor_type::uniform_buffer";
-                case stormkit::gpu::descriptor_type::uniform_buffer_dynamic: return "descriptor_type::uniform_buffer_dynamic";
-                case stormkit::gpu::descriptor_type::uniform_texel_buffer: return "descriptor_type::uniform_texel_buffer";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<dynamic_state>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::dynamic_state::blend_constants,   stormkit::gpu::dynamic_state::depth_bias,
-                stormkit::gpu::dynamic_state::depth_bounds,      stormkit::gpu::dynamic_state::line_width,
-                stormkit::gpu::dynamic_state::scissor,           stormkit::gpu::dynamic_state::stencil_compare_mask,
-                stormkit::gpu::dynamic_state::stencil_reference, stormkit::gpu::dynamic_state::stencil_write_mask,
-                stormkit::gpu::dynamic_state::viewport,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<dynamic_state>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<dynamic_state>>, VkDynamicState value, source_location_arg) noexcept
-          -> dynamic_state {
-            return static_cast<dynamic_state>(value);
-        }
+          -> dynamic_state;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkDynamicState>>, dynamic_state value, source_location_arg) noexcept
-          -> u8 {
-            return static_cast<VkDynamicState>(value);
-        }
+          -> VkDynamicState;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, dynamic_state value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::dynamic_state::blend_constants: return "dynamic_state::blend_constants";
-                case stormkit::gpu::dynamic_state::depth_bias: return "dynamic_state::depth_bias";
-                case stormkit::gpu::dynamic_state::depth_bounds: return "dynamic_state::depth_bounds";
-                case stormkit::gpu::dynamic_state::line_width: return "dynamic_state::line_width";
-                case stormkit::gpu::dynamic_state::scissor: return "dynamic_state::scissor";
-                case stormkit::gpu::dynamic_state::stencil_compare_mask: return "dynamic_state::stencil_compare_mask";
-                case stormkit::gpu::dynamic_state::stencil_reference: return "dynamic_state::stencil_reference";
-                case stormkit::gpu::dynamic_state::stencil_write_mask: return "dynamic_state::stencil_write_mask";
-                case stormkit::gpu::dynamic_state::viewport: return "dynamic_state::viewport";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, dynamic_state value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::dynamic_state::blend_constants: return "dynamic_state::blend_constants";
-                case stormkit::gpu::dynamic_state::depth_bias: return "dynamic_state::depth_bias";
-                case stormkit::gpu::dynamic_state::depth_bounds: return "dynamic_state::depth_bounds";
-                case stormkit::gpu::dynamic_state::line_width: return "dynamic_state::line_width";
-                case stormkit::gpu::dynamic_state::scissor: return "dynamic_state::scissor";
-                case stormkit::gpu::dynamic_state::stencil_compare_mask: return "dynamic_state::stencil_compare_mask";
-                case stormkit::gpu::dynamic_state::stencil_reference: return "dynamic_state::stencil_reference";
-                case stormkit::gpu::dynamic_state::stencil_write_mask: return "dynamic_state::stencil_write_mask";
-                case stormkit::gpu::dynamic_state::viewport: return "dynamic_state::viewport";
-            }
-            std::unreachable();
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, dynamic_state value, source_location_arg) noexcept -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<filter>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::filter::cubic_img,
-                stormkit::gpu::filter::linear,
-                stormkit::gpu::filter::nearest,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<filter>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
-        constexpr auto tag_invoke(core::meta::tag<core::as<filter>>, VkFilter value, source_location_arg) noexcept -> filter {
-            return static_cast<filter>(value);
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<filter>>, VkFilter value, source_location_arg) noexcept -> filter;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
-        constexpr auto tag_invoke(core::meta::tag<core::as<VkFilter>>, filter value, source_location_arg) noexcept -> u32 {
-            return static_cast<VkFilter>(value);
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<VkFilter>>, filter value, source_location_arg) noexcept -> VkFilter;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, filter value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::filter::cubic_img: return "filter::cubic_img";
-                case stormkit::gpu::filter::linear: return "filter::linear";
-                case stormkit::gpu::filter::nearest: return "filter::nearest";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, filter value, source_location_arg) noexcept -> string {
-            switch (value) {
-                case stormkit::gpu::filter::cubic_img: return "filter::cubic_img";
-                case stormkit::gpu::filter::linear: return "filter::linear";
-                case stormkit::gpu::filter::nearest: return "filter::nearest";
-            }
-            std::unreachable();
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, filter value, source_location_arg) noexcept -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<format_feature_flag>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::format_feature_flag::blit_dst,
-                stormkit::gpu::format_feature_flag::blit_src,
-                stormkit::gpu::format_feature_flag::color_attachment,
-                stormkit::gpu::format_feature_flag::color_attachment_blend,
-                stormkit::gpu::format_feature_flag::cosited_chroma_samples,
-                stormkit::gpu::format_feature_flag::depth_stencil_attachment,
-                stormkit::gpu::format_feature_flag::disjoint,
-                stormkit::gpu::format_feature_flag::midpoint_chroma_samples,
-                stormkit::gpu::format_feature_flag::sampled_image,
-                stormkit::gpu::format_feature_flag::sampled_image_filter_linear,
-                stormkit::gpu::format_feature_flag::sampled_image_filter_minmax,
-                stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_chroma_reconstruction_explicit,
-                stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_chroma_reconstruction_explicit_forceable,
-                stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_linear_filter,
-                stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_separate_reconstruction_filter,
-                stormkit::gpu::format_feature_flag::storage_image,
-                stormkit::gpu::format_feature_flag::storage_image_atomic,
-                stormkit::gpu::format_feature_flag::storage_texel_buffer,
-                stormkit::gpu::format_feature_flag::storage_texel_buffer_atomic,
-                stormkit::gpu::format_feature_flag::transfer_dst,
-                stormkit::gpu::format_feature_flag::transfer_src,
-                stormkit::gpu::format_feature_flag::uniform_texel_buffer,
-                stormkit::gpu::format_feature_flag::vertex_buffer,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<format_feature_flag>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<format_feature_flag>>,
                                   VkFormatFeatureFlagBits value,
-                                  source_location_arg) noexcept -> format_feature_flag {
-            return static_cast<format_feature_flag>(value);
-        }
+                                  source_location_arg) noexcept -> format_feature_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkFormatFeatureFlagBits>>,
                                   format_feature_flag value,
-                                  source_location_arg) noexcept -> u32 {
-            return static_cast<VkFormatFeatureFlagBits>(value);
-        }
+                                  source_location_arg) noexcept -> VkFormatFeatureFlagBits;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<format_feature_flag>>, VkFlags value, source_location_arg) noexcept
-          -> format_feature_flag {
-            return static_cast<format_feature_flag>(value);
-        }
+          -> format_feature_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, format_feature_flag value, source_location_arg) noexcept
-          -> VkFlags {
-            return static_cast<VkFlags>(value);
-        }
+          -> VkFlags;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, format_feature_flag value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::format_feature_flag::blit_dst: return "format_feature_flag::blit_dst";
-                case stormkit::gpu::format_feature_flag::blit_src: return "format_feature_flag::blit_src";
-                case stormkit::gpu::format_feature_flag::color_attachment: return "format_feature_flag::color_attachment";
-                case stormkit::gpu::format_feature_flag::color_attachment_blend:
-                    return "format_feature_flag::color_attachment_blend";
-                case stormkit::gpu::format_feature_flag::cosited_chroma_samples:
-                    return "format_feature_flag::cosited_chroma_samples";
-                case stormkit::gpu::format_feature_flag::depth_stencil_attachment:
-                    return "format_feature_flag::depth_stencil_attachment";
-                case stormkit::gpu::format_feature_flag::disjoint: return "format_feature_flag::disjoint";
-                case stormkit::gpu::format_feature_flag::midpoint_chroma_samples:
-                    return "format_feature_flag::midpoint_chroma_samples";
-                case stormkit::gpu::format_feature_flag::sampled_image: return "format_feature_flag::sampled_image";
-                case stormkit::gpu::format_feature_flag::sampled_image_filter_linear:
-                    return "format_feature_flag::sampled_image_filter_linear";
-                case stormkit::gpu::format_feature_flag::sampled_image_filter_minmax:
-                    return "format_feature_flag::sampled_image_filter_minmax";
-                case stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_chroma_reconstruction_explicit:
-                    return "format_feature_flag::sampled_image_ycbcr_conversion_chroma_reconstruction_explicit";
-                case stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_chroma_reconstruction_explicit_forceable:
-                    return "format_feature_flag::sampled_image_ycbcr_conversion_chroma_reconstruction_explicit_forceable";
-                case stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_linear_filter:
-                    return "format_feature_flag::sampled_image_ycbcr_conversion_linear_filter";
-                case stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_separate_reconstruction_filter:
-                    return "format_feature_flag::sampled_image_ycbcr_conversion_separate_reconstruction_filter";
-                case stormkit::gpu::format_feature_flag::storage_image: return "format_feature_flag::storage_image";
-                case stormkit::gpu::format_feature_flag::storage_image_atomic: return "format_feature_flag::storage_image_atomic";
-                case stormkit::gpu::format_feature_flag::storage_texel_buffer: return "format_feature_flag::storage_texel_buffer";
-                case stormkit::gpu::format_feature_flag::storage_texel_buffer_atomic:
-                    return "format_feature_flag::storage_texel_buffer_atomic";
-                case stormkit::gpu::format_feature_flag::transfer_dst: return "format_feature_flag::transfer_dst";
-                case stormkit::gpu::format_feature_flag::transfer_src: return "format_feature_flag::transfer_src";
-                case stormkit::gpu::format_feature_flag::uniform_texel_buffer: return "format_feature_flag::uniform_texel_buffer";
-                case stormkit::gpu::format_feature_flag::vertex_buffer: return "format_feature_flag::vertex_buffer";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, format_feature_flag value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::format_feature_flag::blit_dst: return "format_feature_flag::blit_dst";
-                case stormkit::gpu::format_feature_flag::blit_src: return "format_feature_flag::blit_src";
-                case stormkit::gpu::format_feature_flag::color_attachment: return "format_feature_flag::color_attachment";
-                case stormkit::gpu::format_feature_flag::color_attachment_blend:
-                    return "format_feature_flag::color_attachment_blend";
-                case stormkit::gpu::format_feature_flag::cosited_chroma_samples:
-                    return "format_feature_flag::cosited_chroma_samples";
-                case stormkit::gpu::format_feature_flag::depth_stencil_attachment:
-                    return "format_feature_flag::depth_stencil_attachment";
-                case stormkit::gpu::format_feature_flag::disjoint: return "format_feature_flag::disjoint";
-                case stormkit::gpu::format_feature_flag::midpoint_chroma_samples:
-                    return "format_feature_flag::midpoint_chroma_samples";
-                case stormkit::gpu::format_feature_flag::sampled_image: return "format_feature_flag::sampled_image";
-                case stormkit::gpu::format_feature_flag::sampled_image_filter_linear:
-                    return "format_feature_flag::sampled_image_filter_linear";
-                case stormkit::gpu::format_feature_flag::sampled_image_filter_minmax:
-                    return "format_feature_flag::sampled_image_filter_minmax";
-                case stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_chroma_reconstruction_explicit:
-                    return "format_feature_flag::sampled_image_ycbcr_conversion_chroma_reconstruction_explicit";
-                case stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_chroma_reconstruction_explicit_forceable:
-                    return "format_feature_flag::sampled_image_ycbcr_conversion_chroma_reconstruction_explicit_forceable";
-                case stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_linear_filter:
-                    return "format_feature_flag::sampled_image_ycbcr_conversion_linear_filter";
-                case stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_separate_reconstruction_filter:
-                    return "format_feature_flag::sampled_image_ycbcr_conversion_separate_reconstruction_filter";
-                case stormkit::gpu::format_feature_flag::storage_image: return "format_feature_flag::storage_image";
-                case stormkit::gpu::format_feature_flag::storage_image_atomic: return "format_feature_flag::storage_image_atomic";
-                case stormkit::gpu::format_feature_flag::storage_texel_buffer: return "format_feature_flag::storage_texel_buffer";
-                case stormkit::gpu::format_feature_flag::storage_texel_buffer_atomic:
-                    return "format_feature_flag::storage_texel_buffer_atomic";
-                case stormkit::gpu::format_feature_flag::transfer_dst: return "format_feature_flag::transfer_dst";
-                case stormkit::gpu::format_feature_flag::transfer_src: return "format_feature_flag::transfer_src";
-                case stormkit::gpu::format_feature_flag::uniform_texel_buffer: return "format_feature_flag::uniform_texel_buffer";
-                case stormkit::gpu::format_feature_flag::vertex_buffer: return "format_feature_flag::vertex_buffer";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<front_face>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::front_face::clockwise,
-                stormkit::gpu::front_face::counter_clockwise,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<front_face>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<front_face>>, VkFrontFace value, source_location_arg) noexcept
-          -> front_face {
-            return static_cast<front_face>(value);
-        }
+          -> front_face;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
-        constexpr auto tag_invoke(core::meta::tag<core::as<VkFrontFace>>, front_face value, source_location_arg) noexcept -> u8 {
-            return static_cast<VkFrontFace>(value);
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<VkFrontFace>>, front_face value, source_location_arg) noexcept
+          -> VkFrontFace;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, front_face value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::front_face::clockwise: return "front_face::clockwise";
-                case stormkit::gpu::front_face::counter_clockwise: return "front_face::counter_clockwise";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, front_face value, source_location_arg) noexcept -> string {
-            switch (value) {
-                case stormkit::gpu::front_face::clockwise: return "front_face::clockwise";
-                case stormkit::gpu::front_face::counter_clockwise: return "front_face::counter_clockwise";
-            }
-            std::unreachable();
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, front_face value, source_location_arg) noexcept -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<geometry_flag>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::geometry_flag::no_duplicate_any_hit_invocation,
-                stormkit::gpu::geometry_flag::opaque,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<geometry_flag>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<geometry_flag>>,
                                   VkGeometryFlagBitsKHR value,
-                                  source_location_arg) noexcept -> geometry_flag {
-            return static_cast<geometry_flag>(value);
-        }
+                                  source_location_arg) noexcept -> geometry_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkGeometryFlagBitsKHR>>,
                                   geometry_flag value,
-                                  source_location_arg) noexcept -> u8 {
-            return static_cast<VkGeometryFlagBitsKHR>(value);
-        }
+                                  source_location_arg) noexcept -> VkGeometryFlagBitsKHR;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<geometry_flag>>, VkFlags value, source_location_arg) noexcept
-          -> geometry_flag {
-            return static_cast<geometry_flag>(value);
-        }
+          -> geometry_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, geometry_flag value, source_location_arg) noexcept
-          -> VkFlags {
-            return static_cast<VkFlags>(value);
-        }
+          -> VkFlags;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, geometry_flag value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::geometry_flag::no_duplicate_any_hit_invocation:
-                    return "geometry_flag::no_duplicate_any_hit_invocation";
-                case stormkit::gpu::geometry_flag::opaque: return "geometry_flag::opaque";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, geometry_flag value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::geometry_flag::no_duplicate_any_hit_invocation:
-                    return "geometry_flag::no_duplicate_any_hit_invocation";
-                case stormkit::gpu::geometry_flag::opaque: return "geometry_flag::opaque";
-            }
-            std::unreachable();
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, geometry_flag value, source_location_arg) noexcept -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<geometry_type>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::geometry_type::aabbs,
-                stormkit::gpu::geometry_type::instances,
-                stormkit::gpu::geometry_type::triangles,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<geometry_type>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<geometry_type>>, VkGeometryTypeKHR value, source_location_arg) noexcept
-          -> geometry_type {
-            return static_cast<geometry_type>(value);
-        }
+          -> geometry_type;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkGeometryTypeKHR>>, geometry_type value, source_location_arg) noexcept
-          -> u8 {
-            return static_cast<VkGeometryTypeKHR>(value);
-        }
+          -> VkGeometryTypeKHR;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, geometry_type value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::geometry_type::aabbs: return "geometry_type::aabbs";
-                case stormkit::gpu::geometry_type::instances: return "geometry_type::instances";
-                case stormkit::gpu::geometry_type::triangles: return "geometry_type::triangles";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, geometry_type value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::geometry_type::aabbs: return "geometry_type::aabbs";
-                case stormkit::gpu::geometry_type::instances: return "geometry_type::instances";
-                case stormkit::gpu::geometry_type::triangles: return "geometry_type::triangles";
-            }
-            std::unreachable();
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, geometry_type value, source_location_arg) noexcept -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<image_aspect_flag>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::image_aspect_flag::color,
-                stormkit::gpu::image_aspect_flag::depth,
-                stormkit::gpu::image_aspect_flag::none,
-                stormkit::gpu::image_aspect_flag::stencil,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<image_aspect_flag>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<image_aspect_flag>>,
                                   VkImageAspectFlagBits value,
-                                  source_location_arg) noexcept -> image_aspect_flag {
-            return static_cast<image_aspect_flag>(value);
-        }
+                                  source_location_arg) noexcept -> image_aspect_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkImageAspectFlagBits>>,
                                   image_aspect_flag value,
-                                  source_location_arg) noexcept -> u8 {
-            return static_cast<VkImageAspectFlagBits>(value);
-        }
+                                  source_location_arg) noexcept -> VkImageAspectFlagBits;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<image_aspect_flag>>, VkFlags value, source_location_arg) noexcept
-          -> image_aspect_flag {
-            return static_cast<image_aspect_flag>(value);
-        }
+          -> image_aspect_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, image_aspect_flag value, source_location_arg) noexcept
-          -> VkFlags {
-            return static_cast<VkFlags>(value);
-        }
+          -> VkFlags;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, image_aspect_flag value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::image_aspect_flag::color: return "image_aspect_flag::color";
-                case stormkit::gpu::image_aspect_flag::depth: return "image_aspect_flag::depth";
-                case stormkit::gpu::image_aspect_flag::none: return "image_aspect_flag::none";
-                case stormkit::gpu::image_aspect_flag::stencil: return "image_aspect_flag::stencil";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, image_aspect_flag value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::image_aspect_flag::color: return "image_aspect_flag::color";
-                case stormkit::gpu::image_aspect_flag::depth: return "image_aspect_flag::depth";
-                case stormkit::gpu::image_aspect_flag::none: return "image_aspect_flag::none";
-                case stormkit::gpu::image_aspect_flag::stencil: return "image_aspect_flag::stencil";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<image_create_flag>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::image_create_flag::alias,
-                stormkit::gpu::image_create_flag::array_2d_compatible,
-                stormkit::gpu::image_create_flag::block_texel_view_compatible,
-                stormkit::gpu::image_create_flag::cube_compatible,
-                stormkit::gpu::image_create_flag::disjoint,
-                stormkit::gpu::image_create_flag::extended_usage,
-                stormkit::gpu::image_create_flag::mutable_format,
-                stormkit::gpu::image_create_flag::none,
-                stormkit::gpu::image_create_flag::protected_,
-                stormkit::gpu::image_create_flag::sparse_aliased,
-                stormkit::gpu::image_create_flag::sparse_binding,
-                stormkit::gpu::image_create_flag::sparse_residency,
-                stormkit::gpu::image_create_flag::split_instance_bind_regions,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<image_create_flag>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<image_create_flag>>,
                                   VkImageCreateFlagBits value,
-                                  source_location_arg) noexcept -> image_create_flag {
-            return static_cast<image_create_flag>(value);
-        }
+                                  source_location_arg) noexcept -> image_create_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkImageCreateFlagBits>>,
                                   image_create_flag value,
-                                  source_location_arg) noexcept -> u16 {
-            return static_cast<VkImageCreateFlagBits>(value);
-        }
+                                  source_location_arg) noexcept -> VkImageCreateFlagBits;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<image_create_flag>>, VkFlags value, source_location_arg) noexcept
-          -> image_create_flag {
-            return static_cast<image_create_flag>(value);
-        }
+          -> image_create_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, image_create_flag value, source_location_arg) noexcept
-          -> VkFlags {
-            return static_cast<VkFlags>(value);
-        }
+          -> VkFlags;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, image_create_flag value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::image_create_flag::alias: return "image_create_flag::alias";
-                case stormkit::gpu::image_create_flag::array_2d_compatible: return "image_create_flag::array_2d_compatible";
-                case stormkit::gpu::image_create_flag::block_texel_view_compatible:
-                    return "image_create_flag::block_texel_view_compatible";
-                case stormkit::gpu::image_create_flag::cube_compatible: return "image_create_flag::cube_compatible";
-                case stormkit::gpu::image_create_flag::disjoint: return "image_create_flag::disjoint";
-                case stormkit::gpu::image_create_flag::extended_usage: return "image_create_flag::extended_usage";
-                case stormkit::gpu::image_create_flag::mutable_format: return "image_create_flag::mutable_format";
-                case stormkit::gpu::image_create_flag::none: return "image_create_flag::none";
-                case stormkit::gpu::image_create_flag::protected_: return "image_create_flag::protected_";
-                case stormkit::gpu::image_create_flag::sparse_aliased: return "image_create_flag::sparse_aliased";
-                case stormkit::gpu::image_create_flag::sparse_binding: return "image_create_flag::sparse_binding";
-                case stormkit::gpu::image_create_flag::sparse_residency: return "image_create_flag::sparse_residency";
-                case stormkit::gpu::image_create_flag::split_instance_bind_regions:
-                    return "image_create_flag::split_instance_bind_regions";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, image_create_flag value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::image_create_flag::alias: return "image_create_flag::alias";
-                case stormkit::gpu::image_create_flag::array_2d_compatible: return "image_create_flag::array_2d_compatible";
-                case stormkit::gpu::image_create_flag::block_texel_view_compatible:
-                    return "image_create_flag::block_texel_view_compatible";
-                case stormkit::gpu::image_create_flag::cube_compatible: return "image_create_flag::cube_compatible";
-                case stormkit::gpu::image_create_flag::disjoint: return "image_create_flag::disjoint";
-                case stormkit::gpu::image_create_flag::extended_usage: return "image_create_flag::extended_usage";
-                case stormkit::gpu::image_create_flag::mutable_format: return "image_create_flag::mutable_format";
-                case stormkit::gpu::image_create_flag::none: return "image_create_flag::none";
-                case stormkit::gpu::image_create_flag::protected_: return "image_create_flag::protected_";
-                case stormkit::gpu::image_create_flag::sparse_aliased: return "image_create_flag::sparse_aliased";
-                case stormkit::gpu::image_create_flag::sparse_binding: return "image_create_flag::sparse_binding";
-                case stormkit::gpu::image_create_flag::sparse_residency: return "image_create_flag::sparse_residency";
-                case stormkit::gpu::image_create_flag::split_instance_bind_regions:
-                    return "image_create_flag::split_instance_bind_regions";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<image_layout>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::image_layout::attachment_optimal,
-                stormkit::gpu::image_layout::color_attachment_optimal,
-                stormkit::gpu::image_layout::depth_attachment_stencil_read_only_optimal,
-                stormkit::gpu::image_layout::depth_read_only_stencil_attachment_optimal,
-                stormkit::gpu::image_layout::depth_stencil_attachment_optimal,
-                stormkit::gpu::image_layout::depth_stencil_read_only_optimal,
-                stormkit::gpu::image_layout::general,
-                stormkit::gpu::image_layout::preinitialized,
-                stormkit::gpu::image_layout::present_src,
-                stormkit::gpu::image_layout::shader_read_only_optimal,
-                stormkit::gpu::image_layout::shared_present,
-                stormkit::gpu::image_layout::transfer_dst_optimal,
-                stormkit::gpu::image_layout::transfer_src_optimal,
-                stormkit::gpu::image_layout::undefined,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<image_layout>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<image_layout>>, VkImageLayout value, source_location_arg) noexcept
-          -> image_layout {
-            return static_cast<image_layout>(value);
-        }
+          -> image_layout;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkImageLayout>>, image_layout value, source_location_arg) noexcept
-          -> u32 {
-            return static_cast<VkImageLayout>(value);
-        }
+          -> VkImageLayout;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, image_layout value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::image_layout::attachment_optimal: return "image_layout::attachment_optimal";
-                case stormkit::gpu::image_layout::color_attachment_optimal: return "image_layout::color_attachment_optimal";
-                case stormkit::gpu::image_layout::depth_attachment_stencil_read_only_optimal:
-                    return "image_layout::depth_attachment_stencil_read_only_optimal";
-                case stormkit::gpu::image_layout::depth_read_only_stencil_attachment_optimal:
-                    return "image_layout::depth_read_only_stencil_attachment_optimal";
-                case stormkit::gpu::image_layout::depth_stencil_attachment_optimal:
-                    return "image_layout::depth_stencil_attachment_optimal";
-                case stormkit::gpu::image_layout::depth_stencil_read_only_optimal:
-                    return "image_layout::depth_stencil_read_only_optimal";
-                case stormkit::gpu::image_layout::general: return "image_layout::general";
-                case stormkit::gpu::image_layout::preinitialized: return "image_layout::preinitialized";
-                case stormkit::gpu::image_layout::present_src: return "image_layout::present_src";
-                case stormkit::gpu::image_layout::shader_read_only_optimal: return "image_layout::shader_read_only_optimal";
-                case stormkit::gpu::image_layout::shared_present: return "image_layout::shared_present";
-                case stormkit::gpu::image_layout::transfer_dst_optimal: return "image_layout::transfer_dst_optimal";
-                case stormkit::gpu::image_layout::transfer_src_optimal: return "image_layout::transfer_src_optimal";
-                case stormkit::gpu::image_layout::undefined: return "image_layout::undefined";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, image_layout value, source_location_arg) noexcept -> string {
-            switch (value) {
-                case stormkit::gpu::image_layout::attachment_optimal: return "image_layout::attachment_optimal";
-                case stormkit::gpu::image_layout::color_attachment_optimal: return "image_layout::color_attachment_optimal";
-                case stormkit::gpu::image_layout::depth_attachment_stencil_read_only_optimal:
-                    return "image_layout::depth_attachment_stencil_read_only_optimal";
-                case stormkit::gpu::image_layout::depth_read_only_stencil_attachment_optimal:
-                    return "image_layout::depth_read_only_stencil_attachment_optimal";
-                case stormkit::gpu::image_layout::depth_stencil_attachment_optimal:
-                    return "image_layout::depth_stencil_attachment_optimal";
-                case stormkit::gpu::image_layout::depth_stencil_read_only_optimal:
-                    return "image_layout::depth_stencil_read_only_optimal";
-                case stormkit::gpu::image_layout::general: return "image_layout::general";
-                case stormkit::gpu::image_layout::preinitialized: return "image_layout::preinitialized";
-                case stormkit::gpu::image_layout::present_src: return "image_layout::present_src";
-                case stormkit::gpu::image_layout::shader_read_only_optimal: return "image_layout::shader_read_only_optimal";
-                case stormkit::gpu::image_layout::shared_present: return "image_layout::shared_present";
-                case stormkit::gpu::image_layout::transfer_dst_optimal: return "image_layout::transfer_dst_optimal";
-                case stormkit::gpu::image_layout::transfer_src_optimal: return "image_layout::transfer_src_optimal";
-                case stormkit::gpu::image_layout::undefined: return "image_layout::undefined";
-            }
-            std::unreachable();
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, image_layout value, source_location_arg) noexcept -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<image_tiling>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::image_tiling::linear,
-                stormkit::gpu::image_tiling::optimal,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<image_tiling>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<image_tiling>>, VkImageTiling value, source_location_arg) noexcept
-          -> image_tiling {
-            return static_cast<image_tiling>(value);
-        }
+          -> image_tiling;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkImageTiling>>, image_tiling value, source_location_arg) noexcept
-          -> u8 {
-            return static_cast<VkImageTiling>(value);
-        }
+          -> VkImageTiling;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, image_tiling value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::image_tiling::linear: return "image_tiling::linear";
-                case stormkit::gpu::image_tiling::optimal: return "image_tiling::optimal";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, image_tiling value, source_location_arg) noexcept -> string {
-            switch (value) {
-                case stormkit::gpu::image_tiling::linear: return "image_tiling::linear";
-                case stormkit::gpu::image_tiling::optimal: return "image_tiling::optimal";
-            }
-            std::unreachable();
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, image_tiling value, source_location_arg) noexcept -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<image_type>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::image_type::t1d,
-                stormkit::gpu::image_type::t2d,
-                stormkit::gpu::image_type::t3d,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<image_type>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<image_type>>, VkImageType value, source_location_arg) noexcept
-          -> image_type {
-            return static_cast<image_type>(value);
-        }
+          -> image_type;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
-        constexpr auto tag_invoke(core::meta::tag<core::as<VkImageType>>, image_type value, source_location_arg) noexcept -> u8 {
-            return static_cast<VkImageType>(value);
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<VkImageType>>, image_type value, source_location_arg) noexcept
+          -> VkImageType;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, image_type value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::image_type::t1d: return "image_type::t1d";
-                case stormkit::gpu::image_type::t2d: return "image_type::t2d";
-                case stormkit::gpu::image_type::t3d: return "image_type::t3d";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, image_type value, source_location_arg) noexcept -> string {
-            switch (value) {
-                case stormkit::gpu::image_type::t1d: return "image_type::t1d";
-                case stormkit::gpu::image_type::t2d: return "image_type::t2d";
-                case stormkit::gpu::image_type::t3d: return "image_type::t3d";
-            }
-            std::unreachable();
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, image_type value, source_location_arg) noexcept -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<image_usage_flag>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::image_usage_flag::color_attachment, stormkit::gpu::image_usage_flag::depth_stencil_attachment,
-                stormkit::gpu::image_usage_flag::input_attachment, stormkit::gpu::image_usage_flag::sampled,
-                stormkit::gpu::image_usage_flag::storage,          stormkit::gpu::image_usage_flag::transfer_dst,
-                stormkit::gpu::image_usage_flag::transfer_src,     stormkit::gpu::image_usage_flag::transient_attachment,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<image_usage_flag>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<image_usage_flag>>,
                                   VkImageUsageFlagBits value,
-                                  source_location_arg) noexcept -> image_usage_flag {
-            return static_cast<image_usage_flag>(value);
-        }
+                                  source_location_arg) noexcept -> image_usage_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkImageUsageFlagBits>>,
                                   image_usage_flag value,
-                                  source_location_arg) noexcept -> u16 {
-            return static_cast<VkImageUsageFlagBits>(value);
-        }
+                                  source_location_arg) noexcept -> VkImageUsageFlagBits;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<image_usage_flag>>, VkFlags value, source_location_arg) noexcept
-          -> image_usage_flag {
-            return static_cast<image_usage_flag>(value);
-        }
+          -> image_usage_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, image_usage_flag value, source_location_arg) noexcept
-          -> VkFlags {
-            return static_cast<VkFlags>(value);
-        }
+          -> VkFlags;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, image_usage_flag value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::image_usage_flag::color_attachment: return "image_usage_flag::color_attachment";
-                case stormkit::gpu::image_usage_flag::depth_stencil_attachment:
-                    return "image_usage_flag::depth_stencil_attachment";
-                case stormkit::gpu::image_usage_flag::input_attachment: return "image_usage_flag::input_attachment";
-                case stormkit::gpu::image_usage_flag::sampled: return "image_usage_flag::sampled";
-                case stormkit::gpu::image_usage_flag::storage: return "image_usage_flag::storage";
-                case stormkit::gpu::image_usage_flag::transfer_dst: return "image_usage_flag::transfer_dst";
-                case stormkit::gpu::image_usage_flag::transfer_src: return "image_usage_flag::transfer_src";
-                case stormkit::gpu::image_usage_flag::transient_attachment: return "image_usage_flag::transient_attachment";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, image_usage_flag value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::image_usage_flag::color_attachment: return "image_usage_flag::color_attachment";
-                case stormkit::gpu::image_usage_flag::depth_stencil_attachment:
-                    return "image_usage_flag::depth_stencil_attachment";
-                case stormkit::gpu::image_usage_flag::input_attachment: return "image_usage_flag::input_attachment";
-                case stormkit::gpu::image_usage_flag::sampled: return "image_usage_flag::sampled";
-                case stormkit::gpu::image_usage_flag::storage: return "image_usage_flag::storage";
-                case stormkit::gpu::image_usage_flag::transfer_dst: return "image_usage_flag::transfer_dst";
-                case stormkit::gpu::image_usage_flag::transfer_src: return "image_usage_flag::transfer_src";
-                case stormkit::gpu::image_usage_flag::transient_attachment: return "image_usage_flag::transient_attachment";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<image_view_type>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::image_view_type::cube, stormkit::gpu::image_view_type::cube_array,
-                stormkit::gpu::image_view_type::t1d,  stormkit::gpu::image_view_type::t1d_array,
-                stormkit::gpu::image_view_type::t2d,  stormkit::gpu::image_view_type::t2d_array,
-                stormkit::gpu::image_view_type::t3d,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<image_view_type>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<image_view_type>>, VkImageViewType value, source_location_arg) noexcept
-          -> image_view_type {
-            return static_cast<image_view_type>(value);
-        }
+          -> image_view_type;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkImageViewType>>, image_view_type value, source_location_arg) noexcept
-          -> u8 {
-            return static_cast<VkImageViewType>(value);
-        }
+          -> VkImageViewType;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, image_view_type value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::image_view_type::cube: return "image_view_type::cube";
-                case stormkit::gpu::image_view_type::cube_array: return "image_view_type::cube_array";
-                case stormkit::gpu::image_view_type::t1d: return "image_view_type::t1d";
-                case stormkit::gpu::image_view_type::t1d_array: return "image_view_type::t1d_array";
-                case stormkit::gpu::image_view_type::t2d: return "image_view_type::t2d";
-                case stormkit::gpu::image_view_type::t2d_array: return "image_view_type::t2d_array";
-                case stormkit::gpu::image_view_type::t3d: return "image_view_type::t3d";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, image_view_type value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::image_view_type::cube: return "image_view_type::cube";
-                case stormkit::gpu::image_view_type::cube_array: return "image_view_type::cube_array";
-                case stormkit::gpu::image_view_type::t1d: return "image_view_type::t1d";
-                case stormkit::gpu::image_view_type::t1d_array: return "image_view_type::t1d_array";
-                case stormkit::gpu::image_view_type::t2d: return "image_view_type::t2d";
-                case stormkit::gpu::image_view_type::t2d_array: return "image_view_type::t2d_array";
-                case stormkit::gpu::image_view_type::t3d: return "image_view_type::t3d";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<logic_operation>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::logic_operation::and_,        stormkit::gpu::logic_operation::and_inverted,
-                stormkit::gpu::logic_operation::and_reverse, stormkit::gpu::logic_operation::clear,
-                stormkit::gpu::logic_operation::copy,        stormkit::gpu::logic_operation::copy_inverted,
-                stormkit::gpu::logic_operation::equivalent,  stormkit::gpu::logic_operation::invert,
-                stormkit::gpu::logic_operation::nand,        stormkit::gpu::logic_operation::no_op,
-                stormkit::gpu::logic_operation::nor,         stormkit::gpu::logic_operation::or_,
-                stormkit::gpu::logic_operation::or_inverted, stormkit::gpu::logic_operation::or_reverse,
-                stormkit::gpu::logic_operation::set,         stormkit::gpu::logic_operation::xor_,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<logic_operation>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<logic_operation>>, VkLogicOp value, source_location_arg) noexcept
-          -> logic_operation {
-            return static_cast<logic_operation>(value);
-        }
+          -> logic_operation;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkLogicOp>>, logic_operation value, source_location_arg) noexcept
-          -> u8 {
-            return static_cast<VkLogicOp>(value);
-        }
+          -> VkLogicOp;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, logic_operation value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::logic_operation::and_: return "logic_operation::and_";
-                case stormkit::gpu::logic_operation::and_inverted: return "logic_operation::and_inverted";
-                case stormkit::gpu::logic_operation::and_reverse: return "logic_operation::and_reverse";
-                case stormkit::gpu::logic_operation::clear: return "logic_operation::clear";
-                case stormkit::gpu::logic_operation::copy: return "logic_operation::copy";
-                case stormkit::gpu::logic_operation::copy_inverted: return "logic_operation::copy_inverted";
-                case stormkit::gpu::logic_operation::equivalent: return "logic_operation::equivalent";
-                case stormkit::gpu::logic_operation::invert: return "logic_operation::invert";
-                case stormkit::gpu::logic_operation::nand: return "logic_operation::nand";
-                case stormkit::gpu::logic_operation::no_op: return "logic_operation::no_op";
-                case stormkit::gpu::logic_operation::nor: return "logic_operation::nor";
-                case stormkit::gpu::logic_operation::or_: return "logic_operation::or_";
-                case stormkit::gpu::logic_operation::or_inverted: return "logic_operation::or_inverted";
-                case stormkit::gpu::logic_operation::or_reverse: return "logic_operation::or_reverse";
-                case stormkit::gpu::logic_operation::set: return "logic_operation::set";
-                case stormkit::gpu::logic_operation::xor_: return "logic_operation::xor_";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, logic_operation value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::logic_operation::and_: return "logic_operation::and_";
-                case stormkit::gpu::logic_operation::and_inverted: return "logic_operation::and_inverted";
-                case stormkit::gpu::logic_operation::and_reverse: return "logic_operation::and_reverse";
-                case stormkit::gpu::logic_operation::clear: return "logic_operation::clear";
-                case stormkit::gpu::logic_operation::copy: return "logic_operation::copy";
-                case stormkit::gpu::logic_operation::copy_inverted: return "logic_operation::copy_inverted";
-                case stormkit::gpu::logic_operation::equivalent: return "logic_operation::equivalent";
-                case stormkit::gpu::logic_operation::invert: return "logic_operation::invert";
-                case stormkit::gpu::logic_operation::nand: return "logic_operation::nand";
-                case stormkit::gpu::logic_operation::no_op: return "logic_operation::no_op";
-                case stormkit::gpu::logic_operation::nor: return "logic_operation::nor";
-                case stormkit::gpu::logic_operation::or_: return "logic_operation::or_";
-                case stormkit::gpu::logic_operation::or_inverted: return "logic_operation::or_inverted";
-                case stormkit::gpu::logic_operation::or_reverse: return "logic_operation::or_reverse";
-                case stormkit::gpu::logic_operation::set: return "logic_operation::set";
-                case stormkit::gpu::logic_operation::xor_: return "logic_operation::xor_";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<memory_property_flag>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::memory_property_flag::device_local,
-                stormkit::gpu::memory_property_flag::host_cached,
-                stormkit::gpu::memory_property_flag::host_coherent,
-                stormkit::gpu::memory_property_flag::host_visible,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<memory_property_flag>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<memory_property_flag>>,
                                   VkMemoryPropertyFlagBits value,
-                                  source_location_arg) noexcept -> memory_property_flag {
-            return static_cast<memory_property_flag>(value);
-        }
+                                  source_location_arg) noexcept -> memory_property_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkMemoryPropertyFlagBits>>,
                                   memory_property_flag value,
-                                  source_location_arg) noexcept -> u8 {
-            return static_cast<VkMemoryPropertyFlagBits>(value);
-        }
+                                  source_location_arg) noexcept -> VkMemoryPropertyFlagBits;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<memory_property_flag>>, VkFlags value, source_location_arg) noexcept
-          -> memory_property_flag {
-            return static_cast<memory_property_flag>(value);
-        }
+          -> memory_property_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, memory_property_flag value, source_location_arg) noexcept
-          -> VkFlags {
-            return static_cast<VkFlags>(value);
-        }
+          -> VkFlags;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>,
                                   memory_property_flag value,
-                                  source_location_arg) noexcept -> string_view {
-            switch (value) {
-                case stormkit::gpu::memory_property_flag::device_local: return "memory_property_flag::device_local";
-                case stormkit::gpu::memory_property_flag::host_cached: return "memory_property_flag::host_cached";
-                case stormkit::gpu::memory_property_flag::host_coherent: return "memory_property_flag::host_coherent";
-                case stormkit::gpu::memory_property_flag::host_visible: return "memory_property_flag::host_visible";
-            }
-            std::unreachable();
-        }
+                                  source_location_arg) noexcept -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, memory_property_flag value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::memory_property_flag::device_local: return "memory_property_flag::device_local";
-                case stormkit::gpu::memory_property_flag::host_cached: return "memory_property_flag::host_cached";
-                case stormkit::gpu::memory_property_flag::host_coherent: return "memory_property_flag::host_coherent";
-                case stormkit::gpu::memory_property_flag::host_visible: return "memory_property_flag::host_visible";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<physical_device_type>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::physical_device_type::cpu,
-                stormkit::gpu::physical_device_type::discrete_gpu,
-                stormkit::gpu::physical_device_type::integrated_gpu,
-                stormkit::gpu::physical_device_type::other,
-                stormkit::gpu::physical_device_type::virtual_gpu,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<physical_device_type>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<physical_device_type>>,
                                   VkPhysicalDeviceType value,
-                                  source_location_arg) noexcept -> physical_device_type {
-            return static_cast<physical_device_type>(value);
-        }
+                                  source_location_arg) noexcept -> physical_device_type;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkPhysicalDeviceType>>,
                                   physical_device_type value,
-                                  source_location_arg) noexcept -> u8 {
-            return static_cast<VkPhysicalDeviceType>(value);
-        }
+                                  source_location_arg) noexcept -> VkPhysicalDeviceType;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>,
                                   physical_device_type value,
-                                  source_location_arg) noexcept -> string_view {
-            switch (value) {
-                case stormkit::gpu::physical_device_type::cpu: return "physical_device_type::cpu";
-                case stormkit::gpu::physical_device_type::discrete_gpu: return "physical_device_type::discrete_gpu";
-                case stormkit::gpu::physical_device_type::integrated_gpu: return "physical_device_type::integrated_gpu";
-                case stormkit::gpu::physical_device_type::other: return "physical_device_type::other";
-                case stormkit::gpu::physical_device_type::virtual_gpu: return "physical_device_type::virtual_gpu";
-            }
-            std::unreachable();
-        }
+                                  source_location_arg) noexcept -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, physical_device_type value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::physical_device_type::cpu: return "physical_device_type::cpu";
-                case stormkit::gpu::physical_device_type::discrete_gpu: return "physical_device_type::discrete_gpu";
-                case stormkit::gpu::physical_device_type::integrated_gpu: return "physical_device_type::integrated_gpu";
-                case stormkit::gpu::physical_device_type::other: return "physical_device_type::other";
-                case stormkit::gpu::physical_device_type::virtual_gpu: return "physical_device_type::virtual_gpu";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<pipeline_bind_point>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::pipeline_bind_point::compute,
-                stormkit::gpu::pipeline_bind_point::graphics,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<pipeline_bind_point>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<pipeline_bind_point>>,
                                   VkPipelineBindPoint value,
-                                  source_location_arg) noexcept -> pipeline_bind_point {
-            return static_cast<pipeline_bind_point>(value);
-        }
+                                  source_location_arg) noexcept -> pipeline_bind_point;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkPipelineBindPoint>>,
                                   pipeline_bind_point value,
-                                  source_location_arg) noexcept -> u8 {
-            return static_cast<VkPipelineBindPoint>(value);
-        }
+                                  source_location_arg) noexcept -> VkPipelineBindPoint;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, pipeline_bind_point value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::pipeline_bind_point::compute: return "pipeline_bind_point::compute";
-                case stormkit::gpu::pipeline_bind_point::graphics: return "pipeline_bind_point::graphics";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, pipeline_bind_point value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::pipeline_bind_point::compute: return "pipeline_bind_point::compute";
-                case stormkit::gpu::pipeline_bind_point::graphics: return "pipeline_bind_point::graphics";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<pipeline_stage_flag>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::pipeline_stage_flag::all_commands,
-                stormkit::gpu::pipeline_stage_flag::all_graphics,
-                stormkit::gpu::pipeline_stage_flag::bottom_of_pipe,
-                stormkit::gpu::pipeline_stage_flag::color_attachment_output,
-                stormkit::gpu::pipeline_stage_flag::compute_shader,
-                stormkit::gpu::pipeline_stage_flag::draw_indirect,
-                stormkit::gpu::pipeline_stage_flag::early_fragment_tests,
-                stormkit::gpu::pipeline_stage_flag::fragment_shader,
-                stormkit::gpu::pipeline_stage_flag::geometry_shader,
-                stormkit::gpu::pipeline_stage_flag::host,
-                stormkit::gpu::pipeline_stage_flag::late_fragment_tests,
-                stormkit::gpu::pipeline_stage_flag::tessellation_control_shader,
-                stormkit::gpu::pipeline_stage_flag::tessellation_evaluation_shader,
-                stormkit::gpu::pipeline_stage_flag::top_of_pipe,
-                stormkit::gpu::pipeline_stage_flag::transfer,
-                stormkit::gpu::pipeline_stage_flag::vertex_input,
-                stormkit::gpu::pipeline_stage_flag::vertex_shader,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<pipeline_stage_flag>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<pipeline_stage_flag>>,
                                   VkPipelineStageFlagBits value,
-                                  source_location_arg) noexcept -> pipeline_stage_flag {
-            return static_cast<pipeline_stage_flag>(value);
-        }
+                                  source_location_arg) noexcept -> pipeline_stage_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkPipelineStageFlagBits>>,
                                   pipeline_stage_flag value,
-                                  source_location_arg) noexcept -> u32 {
-            return static_cast<VkPipelineStageFlagBits>(value);
-        }
+                                  source_location_arg) noexcept -> VkPipelineStageFlagBits;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<pipeline_stage_flag>>, VkFlags value, source_location_arg) noexcept
-          -> pipeline_stage_flag {
-            return static_cast<pipeline_stage_flag>(value);
-        }
+          -> pipeline_stage_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, pipeline_stage_flag value, source_location_arg) noexcept
-          -> VkFlags {
-            return static_cast<VkFlags>(value);
-        }
+          -> VkFlags;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, pipeline_stage_flag value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::pipeline_stage_flag::all_commands: return "pipeline_stage_flag::all_commands";
-                case stormkit::gpu::pipeline_stage_flag::all_graphics: return "pipeline_stage_flag::all_graphics";
-                case stormkit::gpu::pipeline_stage_flag::bottom_of_pipe: return "pipeline_stage_flag::bottom_of_pipe";
-                case stormkit::gpu::pipeline_stage_flag::color_attachment_output:
-                    return "pipeline_stage_flag::color_attachment_output";
-                case stormkit::gpu::pipeline_stage_flag::compute_shader: return "pipeline_stage_flag::compute_shader";
-                case stormkit::gpu::pipeline_stage_flag::draw_indirect: return "pipeline_stage_flag::draw_indirect";
-                case stormkit::gpu::pipeline_stage_flag::early_fragment_tests: return "pipeline_stage_flag::early_fragment_tests";
-                case stormkit::gpu::pipeline_stage_flag::fragment_shader: return "pipeline_stage_flag::fragment_shader";
-                case stormkit::gpu::pipeline_stage_flag::geometry_shader: return "pipeline_stage_flag::geometry_shader";
-                case stormkit::gpu::pipeline_stage_flag::host: return "pipeline_stage_flag::host";
-                case stormkit::gpu::pipeline_stage_flag::late_fragment_tests: return "pipeline_stage_flag::late_fragment_tests";
-                case stormkit::gpu::pipeline_stage_flag::tessellation_control_shader:
-                    return "pipeline_stage_flag::tessellation_control_shader";
-                case stormkit::gpu::pipeline_stage_flag::tessellation_evaluation_shader:
-                    return "pipeline_stage_flag::tessellation_evaluation_shader";
-                case stormkit::gpu::pipeline_stage_flag::top_of_pipe: return "pipeline_stage_flag::top_of_pipe";
-                case stormkit::gpu::pipeline_stage_flag::transfer: return "pipeline_stage_flag::transfer";
-                case stormkit::gpu::pipeline_stage_flag::vertex_input: return "pipeline_stage_flag::vertex_input";
-                case stormkit::gpu::pipeline_stage_flag::vertex_shader: return "pipeline_stage_flag::vertex_shader";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, pipeline_stage_flag value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::pipeline_stage_flag::all_commands: return "pipeline_stage_flag::all_commands";
-                case stormkit::gpu::pipeline_stage_flag::all_graphics: return "pipeline_stage_flag::all_graphics";
-                case stormkit::gpu::pipeline_stage_flag::bottom_of_pipe: return "pipeline_stage_flag::bottom_of_pipe";
-                case stormkit::gpu::pipeline_stage_flag::color_attachment_output:
-                    return "pipeline_stage_flag::color_attachment_output";
-                case stormkit::gpu::pipeline_stage_flag::compute_shader: return "pipeline_stage_flag::compute_shader";
-                case stormkit::gpu::pipeline_stage_flag::draw_indirect: return "pipeline_stage_flag::draw_indirect";
-                case stormkit::gpu::pipeline_stage_flag::early_fragment_tests: return "pipeline_stage_flag::early_fragment_tests";
-                case stormkit::gpu::pipeline_stage_flag::fragment_shader: return "pipeline_stage_flag::fragment_shader";
-                case stormkit::gpu::pipeline_stage_flag::geometry_shader: return "pipeline_stage_flag::geometry_shader";
-                case stormkit::gpu::pipeline_stage_flag::host: return "pipeline_stage_flag::host";
-                case stormkit::gpu::pipeline_stage_flag::late_fragment_tests: return "pipeline_stage_flag::late_fragment_tests";
-                case stormkit::gpu::pipeline_stage_flag::tessellation_control_shader:
-                    return "pipeline_stage_flag::tessellation_control_shader";
-                case stormkit::gpu::pipeline_stage_flag::tessellation_evaluation_shader:
-                    return "pipeline_stage_flag::tessellation_evaluation_shader";
-                case stormkit::gpu::pipeline_stage_flag::top_of_pipe: return "pipeline_stage_flag::top_of_pipe";
-                case stormkit::gpu::pipeline_stage_flag::transfer: return "pipeline_stage_flag::transfer";
-                case stormkit::gpu::pipeline_stage_flag::vertex_input: return "pipeline_stage_flag::vertex_input";
-                case stormkit::gpu::pipeline_stage_flag::vertex_shader: return "pipeline_stage_flag::vertex_shader";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<pixel_format>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::pixel_format::a1_rgb5_unorm_pack16,
-                stormkit::gpu::pixel_format::a2_rgb10i_pack32,
-                stormkit::gpu::pixel_format::a2_rgb10_snorm_pack32,
-                stormkit::gpu::pixel_format::a2_rgb10_unorm_pack32,
-                stormkit::gpu::pixel_format::a2_rgb10u_pack32,
-                stormkit::gpu::pixel_format::b10_gr11uf_pack32,
-                stormkit::gpu::pixel_format::bgr8_unorm,
-                stormkit::gpu::pixel_format::bgra8_unorm,
-                stormkit::gpu::pixel_format::depth16_unorm,
-                stormkit::gpu::pixel_format::depth16_unorm_stencil8u,
-                stormkit::gpu::pixel_format::depth24_unorm_pack32,
-                stormkit::gpu::pixel_format::depth24_unorm_stencil8u,
-                stormkit::gpu::pixel_format::depth32f,
-                stormkit::gpu::pixel_format::depth32f_stencil8u,
-                stormkit::gpu::pixel_format::r16f,
-                stormkit::gpu::pixel_format::r16i,
-                stormkit::gpu::pixel_format::r16_snorm,
-                stormkit::gpu::pixel_format::r16u,
-                stormkit::gpu::pixel_format::r16_unorm,
-                stormkit::gpu::pixel_format::r32f,
-                stormkit::gpu::pixel_format::r32i,
-                stormkit::gpu::pixel_format::r32u,
-                stormkit::gpu::pixel_format::r5_g6_b5_unorm_pack16,
-                stormkit::gpu::pixel_format::r8i,
-                stormkit::gpu::pixel_format::r8_snorm,
-                stormkit::gpu::pixel_format::r8u,
-                stormkit::gpu::pixel_format::r8_unorm,
-                stormkit::gpu::pixel_format::rg16f,
-                stormkit::gpu::pixel_format::rg16i,
-                stormkit::gpu::pixel_format::rg16_snorm,
-                stormkit::gpu::pixel_format::rg16u,
-                stormkit::gpu::pixel_format::rg16_unorm,
-                stormkit::gpu::pixel_format::rg32f,
-                stormkit::gpu::pixel_format::rg32i,
-                stormkit::gpu::pixel_format::rg32u,
-                stormkit::gpu::pixel_format::rg8i,
-                stormkit::gpu::pixel_format::rg8_snorm,
-                stormkit::gpu::pixel_format::rg8u,
-                stormkit::gpu::pixel_format::rg8_unorm,
-                stormkit::gpu::pixel_format::rgb16f,
-                stormkit::gpu::pixel_format::rgb16i,
-                stormkit::gpu::pixel_format::rgb16_snorm,
-                stormkit::gpu::pixel_format::rgb16u,
-                stormkit::gpu::pixel_format::rgb16_unorm,
-                stormkit::gpu::pixel_format::rgb32f,
-                stormkit::gpu::pixel_format::rgb32i,
-                stormkit::gpu::pixel_format::rgb32u,
-                stormkit::gpu::pixel_format::rgb8i,
-                stormkit::gpu::pixel_format::rgb8_snorm,
-                stormkit::gpu::pixel_format::rgb8u,
-                stormkit::gpu::pixel_format::rgb8_unorm,
-                stormkit::gpu::pixel_format::rgba16f,
-                stormkit::gpu::pixel_format::rgba16i,
-                stormkit::gpu::pixel_format::rgba16_snorm,
-                stormkit::gpu::pixel_format::rgba16u,
-                stormkit::gpu::pixel_format::rgba16_unorm,
-                stormkit::gpu::pixel_format::rgba32f,
-                stormkit::gpu::pixel_format::rgba32i,
-                stormkit::gpu::pixel_format::rgba32u,
-                stormkit::gpu::pixel_format::rgba4_unorm_pack16,
-                stormkit::gpu::pixel_format::rgba8i,
-                stormkit::gpu::pixel_format::rgba8_snorm,
-                stormkit::gpu::pixel_format::rgba8u,
-                stormkit::gpu::pixel_format::rgba8_unorm,
-                stormkit::gpu::pixel_format::s8u,
-                stormkit::gpu::pixel_format::sbgr8,
-                stormkit::gpu::pixel_format::sbgra8,
-                stormkit::gpu::pixel_format::sr8,
-                stormkit::gpu::pixel_format::srg8,
-                stormkit::gpu::pixel_format::srgb8,
-                stormkit::gpu::pixel_format::srgba8,
-                stormkit::gpu::pixel_format::undefined,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<pixel_format>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<pixel_format>>, VkFormat value, source_location_arg) noexcept
-          -> pixel_format {
-            return static_cast<pixel_format>(value);
-        }
+          -> pixel_format;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
-        constexpr auto tag_invoke(core::meta::tag<core::as<VkFormat>>, pixel_format value, source_location_arg) noexcept -> u32 {
-            return static_cast<VkFormat>(value);
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<VkFormat>>, pixel_format value, source_location_arg) noexcept
+          -> VkFormat;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, pixel_format value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::pixel_format::a1_rgb5_unorm_pack16: return "pixel_format::a1_rgb5_unorm_pack16";
-                case stormkit::gpu::pixel_format::a2_rgb10i_pack32: return "pixel_format::a2_rgb10i_pack32";
-                case stormkit::gpu::pixel_format::a2_rgb10_snorm_pack32: return "pixel_format::a2_rgb10_snorm_pack32";
-                case stormkit::gpu::pixel_format::a2_rgb10_unorm_pack32: return "pixel_format::a2_rgb10_unorm_pack32";
-                case stormkit::gpu::pixel_format::a2_rgb10u_pack32: return "pixel_format::a2_rgb10u_pack32";
-                case stormkit::gpu::pixel_format::b10_gr11uf_pack32: return "pixel_format::b10_gr11uf_pack32";
-                case stormkit::gpu::pixel_format::bgr8_unorm: return "pixel_format::bgr8_unorm";
-                case stormkit::gpu::pixel_format::bgra8_unorm: return "pixel_format::bgra8_unorm";
-                case stormkit::gpu::pixel_format::depth16_unorm: return "pixel_format::depth16_unorm";
-                case stormkit::gpu::pixel_format::depth16_unorm_stencil8u: return "pixel_format::depth16_unorm_stencil8u";
-                case stormkit::gpu::pixel_format::depth24_unorm_pack32: return "pixel_format::depth24_unorm_pack32";
-                case stormkit::gpu::pixel_format::depth24_unorm_stencil8u: return "pixel_format::depth24_unorm_stencil8u";
-                case stormkit::gpu::pixel_format::depth32f: return "pixel_format::depth32f";
-                case stormkit::gpu::pixel_format::depth32f_stencil8u: return "pixel_format::depth32f_stencil8u";
-                case stormkit::gpu::pixel_format::r16f: return "pixel_format::r16f";
-                case stormkit::gpu::pixel_format::r16i: return "pixel_format::r16i";
-                case stormkit::gpu::pixel_format::r16_snorm: return "pixel_format::r16_snorm";
-                case stormkit::gpu::pixel_format::r16u: return "pixel_format::r16u";
-                case stormkit::gpu::pixel_format::r16_unorm: return "pixel_format::r16_unorm";
-                case stormkit::gpu::pixel_format::r32f: return "pixel_format::r32f";
-                case stormkit::gpu::pixel_format::r32i: return "pixel_format::r32i";
-                case stormkit::gpu::pixel_format::r32u: return "pixel_format::r32u";
-                case stormkit::gpu::pixel_format::r5_g6_b5_unorm_pack16: return "pixel_format::r5_g6_b5_unorm_pack16";
-                case stormkit::gpu::pixel_format::r8i: return "pixel_format::r8i";
-                case stormkit::gpu::pixel_format::r8_snorm: return "pixel_format::r8_snorm";
-                case stormkit::gpu::pixel_format::r8u: return "pixel_format::r8u";
-                case stormkit::gpu::pixel_format::r8_unorm: return "pixel_format::r8_unorm";
-                case stormkit::gpu::pixel_format::rg16f: return "pixel_format::rg16f";
-                case stormkit::gpu::pixel_format::rg16i: return "pixel_format::rg16i";
-                case stormkit::gpu::pixel_format::rg16_snorm: return "pixel_format::rg16_snorm";
-                case stormkit::gpu::pixel_format::rg16u: return "pixel_format::rg16u";
-                case stormkit::gpu::pixel_format::rg16_unorm: return "pixel_format::rg16_unorm";
-                case stormkit::gpu::pixel_format::rg32f: return "pixel_format::rg32f";
-                case stormkit::gpu::pixel_format::rg32i: return "pixel_format::rg32i";
-                case stormkit::gpu::pixel_format::rg32u: return "pixel_format::rg32u";
-                case stormkit::gpu::pixel_format::rg8i: return "pixel_format::rg8i";
-                case stormkit::gpu::pixel_format::rg8_snorm: return "pixel_format::rg8_snorm";
-                case stormkit::gpu::pixel_format::rg8u: return "pixel_format::rg8u";
-                case stormkit::gpu::pixel_format::rg8_unorm: return "pixel_format::rg8_unorm";
-                case stormkit::gpu::pixel_format::rgb16f: return "pixel_format::rgb16f";
-                case stormkit::gpu::pixel_format::rgb16i: return "pixel_format::rgb16i";
-                case stormkit::gpu::pixel_format::rgb16_snorm: return "pixel_format::rgb16_snorm";
-                case stormkit::gpu::pixel_format::rgb16u: return "pixel_format::rgb16u";
-                case stormkit::gpu::pixel_format::rgb16_unorm: return "pixel_format::rgb16_unorm";
-                case stormkit::gpu::pixel_format::rgb32f: return "pixel_format::rgb32f";
-                case stormkit::gpu::pixel_format::rgb32i: return "pixel_format::rgb32i";
-                case stormkit::gpu::pixel_format::rgb32u: return "pixel_format::rgb32u";
-                case stormkit::gpu::pixel_format::rgb8i: return "pixel_format::rgb8i";
-                case stormkit::gpu::pixel_format::rgb8_snorm: return "pixel_format::rgb8_snorm";
-                case stormkit::gpu::pixel_format::rgb8u: return "pixel_format::rgb8u";
-                case stormkit::gpu::pixel_format::rgb8_unorm: return "pixel_format::rgb8_unorm";
-                case stormkit::gpu::pixel_format::rgba16f: return "pixel_format::rgba16f";
-                case stormkit::gpu::pixel_format::rgba16i: return "pixel_format::rgba16i";
-                case stormkit::gpu::pixel_format::rgba16_snorm: return "pixel_format::rgba16_snorm";
-                case stormkit::gpu::pixel_format::rgba16u: return "pixel_format::rgba16u";
-                case stormkit::gpu::pixel_format::rgba16_unorm: return "pixel_format::rgba16_unorm";
-                case stormkit::gpu::pixel_format::rgba32f: return "pixel_format::rgba32f";
-                case stormkit::gpu::pixel_format::rgba32i: return "pixel_format::rgba32i";
-                case stormkit::gpu::pixel_format::rgba32u: return "pixel_format::rgba32u";
-                case stormkit::gpu::pixel_format::rgba4_unorm_pack16: return "pixel_format::rgba4_unorm_pack16";
-                case stormkit::gpu::pixel_format::rgba8i: return "pixel_format::rgba8i";
-                case stormkit::gpu::pixel_format::rgba8_snorm: return "pixel_format::rgba8_snorm";
-                case stormkit::gpu::pixel_format::rgba8u: return "pixel_format::rgba8u";
-                case stormkit::gpu::pixel_format::rgba8_unorm: return "pixel_format::rgba8_unorm";
-                case stormkit::gpu::pixel_format::s8u: return "pixel_format::s8u";
-                case stormkit::gpu::pixel_format::sbgr8: return "pixel_format::sbgr8";
-                case stormkit::gpu::pixel_format::sbgra8: return "pixel_format::sbgra8";
-                case stormkit::gpu::pixel_format::sr8: return "pixel_format::sr8";
-                case stormkit::gpu::pixel_format::srg8: return "pixel_format::srg8";
-                case stormkit::gpu::pixel_format::srgb8: return "pixel_format::srgb8";
-                case stormkit::gpu::pixel_format::srgba8: return "pixel_format::srgba8";
-                case stormkit::gpu::pixel_format::undefined: return "pixel_format::undefined";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, pixel_format value, source_location_arg) noexcept -> string {
-            switch (value) {
-                case stormkit::gpu::pixel_format::a1_rgb5_unorm_pack16: return "pixel_format::a1_rgb5_unorm_pack16";
-                case stormkit::gpu::pixel_format::a2_rgb10i_pack32: return "pixel_format::a2_rgb10i_pack32";
-                case stormkit::gpu::pixel_format::a2_rgb10_snorm_pack32: return "pixel_format::a2_rgb10_snorm_pack32";
-                case stormkit::gpu::pixel_format::a2_rgb10_unorm_pack32: return "pixel_format::a2_rgb10_unorm_pack32";
-                case stormkit::gpu::pixel_format::a2_rgb10u_pack32: return "pixel_format::a2_rgb10u_pack32";
-                case stormkit::gpu::pixel_format::b10_gr11uf_pack32: return "pixel_format::b10_gr11uf_pack32";
-                case stormkit::gpu::pixel_format::bgr8_unorm: return "pixel_format::bgr8_unorm";
-                case stormkit::gpu::pixel_format::bgra8_unorm: return "pixel_format::bgra8_unorm";
-                case stormkit::gpu::pixel_format::depth16_unorm: return "pixel_format::depth16_unorm";
-                case stormkit::gpu::pixel_format::depth16_unorm_stencil8u: return "pixel_format::depth16_unorm_stencil8u";
-                case stormkit::gpu::pixel_format::depth24_unorm_pack32: return "pixel_format::depth24_unorm_pack32";
-                case stormkit::gpu::pixel_format::depth24_unorm_stencil8u: return "pixel_format::depth24_unorm_stencil8u";
-                case stormkit::gpu::pixel_format::depth32f: return "pixel_format::depth32f";
-                case stormkit::gpu::pixel_format::depth32f_stencil8u: return "pixel_format::depth32f_stencil8u";
-                case stormkit::gpu::pixel_format::r16f: return "pixel_format::r16f";
-                case stormkit::gpu::pixel_format::r16i: return "pixel_format::r16i";
-                case stormkit::gpu::pixel_format::r16_snorm: return "pixel_format::r16_snorm";
-                case stormkit::gpu::pixel_format::r16u: return "pixel_format::r16u";
-                case stormkit::gpu::pixel_format::r16_unorm: return "pixel_format::r16_unorm";
-                case stormkit::gpu::pixel_format::r32f: return "pixel_format::r32f";
-                case stormkit::gpu::pixel_format::r32i: return "pixel_format::r32i";
-                case stormkit::gpu::pixel_format::r32u: return "pixel_format::r32u";
-                case stormkit::gpu::pixel_format::r5_g6_b5_unorm_pack16: return "pixel_format::r5_g6_b5_unorm_pack16";
-                case stormkit::gpu::pixel_format::r8i: return "pixel_format::r8i";
-                case stormkit::gpu::pixel_format::r8_snorm: return "pixel_format::r8_snorm";
-                case stormkit::gpu::pixel_format::r8u: return "pixel_format::r8u";
-                case stormkit::gpu::pixel_format::r8_unorm: return "pixel_format::r8_unorm";
-                case stormkit::gpu::pixel_format::rg16f: return "pixel_format::rg16f";
-                case stormkit::gpu::pixel_format::rg16i: return "pixel_format::rg16i";
-                case stormkit::gpu::pixel_format::rg16_snorm: return "pixel_format::rg16_snorm";
-                case stormkit::gpu::pixel_format::rg16u: return "pixel_format::rg16u";
-                case stormkit::gpu::pixel_format::rg16_unorm: return "pixel_format::rg16_unorm";
-                case stormkit::gpu::pixel_format::rg32f: return "pixel_format::rg32f";
-                case stormkit::gpu::pixel_format::rg32i: return "pixel_format::rg32i";
-                case stormkit::gpu::pixel_format::rg32u: return "pixel_format::rg32u";
-                case stormkit::gpu::pixel_format::rg8i: return "pixel_format::rg8i";
-                case stormkit::gpu::pixel_format::rg8_snorm: return "pixel_format::rg8_snorm";
-                case stormkit::gpu::pixel_format::rg8u: return "pixel_format::rg8u";
-                case stormkit::gpu::pixel_format::rg8_unorm: return "pixel_format::rg8_unorm";
-                case stormkit::gpu::pixel_format::rgb16f: return "pixel_format::rgb16f";
-                case stormkit::gpu::pixel_format::rgb16i: return "pixel_format::rgb16i";
-                case stormkit::gpu::pixel_format::rgb16_snorm: return "pixel_format::rgb16_snorm";
-                case stormkit::gpu::pixel_format::rgb16u: return "pixel_format::rgb16u";
-                case stormkit::gpu::pixel_format::rgb16_unorm: return "pixel_format::rgb16_unorm";
-                case stormkit::gpu::pixel_format::rgb32f: return "pixel_format::rgb32f";
-                case stormkit::gpu::pixel_format::rgb32i: return "pixel_format::rgb32i";
-                case stormkit::gpu::pixel_format::rgb32u: return "pixel_format::rgb32u";
-                case stormkit::gpu::pixel_format::rgb8i: return "pixel_format::rgb8i";
-                case stormkit::gpu::pixel_format::rgb8_snorm: return "pixel_format::rgb8_snorm";
-                case stormkit::gpu::pixel_format::rgb8u: return "pixel_format::rgb8u";
-                case stormkit::gpu::pixel_format::rgb8_unorm: return "pixel_format::rgb8_unorm";
-                case stormkit::gpu::pixel_format::rgba16f: return "pixel_format::rgba16f";
-                case stormkit::gpu::pixel_format::rgba16i: return "pixel_format::rgba16i";
-                case stormkit::gpu::pixel_format::rgba16_snorm: return "pixel_format::rgba16_snorm";
-                case stormkit::gpu::pixel_format::rgba16u: return "pixel_format::rgba16u";
-                case stormkit::gpu::pixel_format::rgba16_unorm: return "pixel_format::rgba16_unorm";
-                case stormkit::gpu::pixel_format::rgba32f: return "pixel_format::rgba32f";
-                case stormkit::gpu::pixel_format::rgba32i: return "pixel_format::rgba32i";
-                case stormkit::gpu::pixel_format::rgba32u: return "pixel_format::rgba32u";
-                case stormkit::gpu::pixel_format::rgba4_unorm_pack16: return "pixel_format::rgba4_unorm_pack16";
-                case stormkit::gpu::pixel_format::rgba8i: return "pixel_format::rgba8i";
-                case stormkit::gpu::pixel_format::rgba8_snorm: return "pixel_format::rgba8_snorm";
-                case stormkit::gpu::pixel_format::rgba8u: return "pixel_format::rgba8u";
-                case stormkit::gpu::pixel_format::rgba8_unorm: return "pixel_format::rgba8_unorm";
-                case stormkit::gpu::pixel_format::s8u: return "pixel_format::s8u";
-                case stormkit::gpu::pixel_format::sbgr8: return "pixel_format::sbgr8";
-                case stormkit::gpu::pixel_format::sbgra8: return "pixel_format::sbgra8";
-                case stormkit::gpu::pixel_format::sr8: return "pixel_format::sr8";
-                case stormkit::gpu::pixel_format::srg8: return "pixel_format::srg8";
-                case stormkit::gpu::pixel_format::srgb8: return "pixel_format::srgb8";
-                case stormkit::gpu::pixel_format::srgba8: return "pixel_format::srgba8";
-                case stormkit::gpu::pixel_format::undefined: return "pixel_format::undefined";
-            }
-            std::unreachable();
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, pixel_format value, source_location_arg) noexcept -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<polygon_mode>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::polygon_mode::fill,
-                stormkit::gpu::polygon_mode::line,
-                stormkit::gpu::polygon_mode::point,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<polygon_mode>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<polygon_mode>>, VkPolygonMode value, source_location_arg) noexcept
-          -> polygon_mode {
-            return static_cast<polygon_mode>(value);
-        }
+          -> polygon_mode;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkPolygonMode>>, polygon_mode value, source_location_arg) noexcept
-          -> u8 {
-            return static_cast<VkPolygonMode>(value);
-        }
+          -> VkPolygonMode;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, polygon_mode value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::polygon_mode::fill: return "polygon_mode::fill";
-                case stormkit::gpu::polygon_mode::line: return "polygon_mode::line";
-                case stormkit::gpu::polygon_mode::point: return "polygon_mode::point";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, polygon_mode value, source_location_arg) noexcept -> string {
-            switch (value) {
-                case stormkit::gpu::polygon_mode::fill: return "polygon_mode::fill";
-                case stormkit::gpu::polygon_mode::line: return "polygon_mode::line";
-                case stormkit::gpu::polygon_mode::point: return "polygon_mode::point";
-            }
-            std::unreachable();
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, polygon_mode value, source_location_arg) noexcept -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<present_mode>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::present_mode::fifo,
-                stormkit::gpu::present_mode::fifo_relaxed,
-                stormkit::gpu::present_mode::immediate,
-                stormkit::gpu::present_mode::mailbox,
-                stormkit::gpu::present_mode::shared_continuous_refresh,
-                stormkit::gpu::present_mode::shared_demand_refresh,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<present_mode>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<present_mode>>, VkPresentModeKHR value, source_location_arg) noexcept
-          -> present_mode {
-            return static_cast<present_mode>(value);
-        }
+          -> present_mode;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkPresentModeKHR>>, present_mode value, source_location_arg) noexcept
-          -> u32 {
-            return static_cast<VkPresentModeKHR>(value);
-        }
+          -> VkPresentModeKHR;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, present_mode value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::present_mode::fifo: return "present_mode::fifo";
-                case stormkit::gpu::present_mode::fifo_relaxed: return "present_mode::fifo_relaxed";
-                case stormkit::gpu::present_mode::immediate: return "present_mode::immediate";
-                case stormkit::gpu::present_mode::mailbox: return "present_mode::mailbox";
-                case stormkit::gpu::present_mode::shared_continuous_refresh: return "present_mode::shared_continuous_refresh";
-                case stormkit::gpu::present_mode::shared_demand_refresh: return "present_mode::shared_demand_refresh";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, present_mode value, source_location_arg) noexcept -> string {
-            switch (value) {
-                case stormkit::gpu::present_mode::fifo: return "present_mode::fifo";
-                case stormkit::gpu::present_mode::fifo_relaxed: return "present_mode::fifo_relaxed";
-                case stormkit::gpu::present_mode::immediate: return "present_mode::immediate";
-                case stormkit::gpu::present_mode::mailbox: return "present_mode::mailbox";
-                case stormkit::gpu::present_mode::shared_continuous_refresh: return "present_mode::shared_continuous_refresh";
-                case stormkit::gpu::present_mode::shared_demand_refresh: return "present_mode::shared_demand_refresh";
-            }
-            std::unreachable();
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, present_mode value, source_location_arg) noexcept -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<primitive_topology>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::primitive_topology::line_list,     stormkit::gpu::primitive_topology::line_strip,
-                stormkit::gpu::primitive_topology::point_list,    stormkit::gpu::primitive_topology::triangle_fan,
-                stormkit::gpu::primitive_topology::triangle_list, stormkit::gpu::primitive_topology::triangle_strip,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<primitive_topology>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<primitive_topology>>,
                                   VkPrimitiveTopology value,
-                                  source_location_arg) noexcept -> primitive_topology {
-            return static_cast<primitive_topology>(value);
-        }
+                                  source_location_arg) noexcept -> primitive_topology;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkPrimitiveTopology>>,
                                   primitive_topology value,
-                                  source_location_arg) noexcept -> u8 {
-            return static_cast<VkPrimitiveTopology>(value);
-        }
+                                  source_location_arg) noexcept -> VkPrimitiveTopology;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, primitive_topology value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::primitive_topology::line_list: return "primitive_topology::line_list";
-                case stormkit::gpu::primitive_topology::line_strip: return "primitive_topology::line_strip";
-                case stormkit::gpu::primitive_topology::point_list: return "primitive_topology::point_list";
-                case stormkit::gpu::primitive_topology::triangle_fan: return "primitive_topology::triangle_fan";
-                case stormkit::gpu::primitive_topology::triangle_list: return "primitive_topology::triangle_list";
-                case stormkit::gpu::primitive_topology::triangle_strip: return "primitive_topology::triangle_strip";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, primitive_topology value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::primitive_topology::line_list: return "primitive_topology::line_list";
-                case stormkit::gpu::primitive_topology::line_strip: return "primitive_topology::line_strip";
-                case stormkit::gpu::primitive_topology::point_list: return "primitive_topology::point_list";
-                case stormkit::gpu::primitive_topology::triangle_fan: return "primitive_topology::triangle_fan";
-                case stormkit::gpu::primitive_topology::triangle_list: return "primitive_topology::triangle_list";
-                case stormkit::gpu::primitive_topology::triangle_strip: return "primitive_topology::triangle_strip";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<queue_flag>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::queue_flag::compute,        stormkit::gpu::queue_flag::graphics,
-                stormkit::gpu::queue_flag::none,           stormkit::gpu::queue_flag::protected_,
-                stormkit::gpu::queue_flag::sparse_binding, stormkit::gpu::queue_flag::transfer,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<queue_flag>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<queue_flag>>, VkQueueFlagBits value, source_location_arg) noexcept
-          -> queue_flag {
-            return static_cast<queue_flag>(value);
-        }
+          -> queue_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkQueueFlagBits>>, queue_flag value, source_location_arg) noexcept
-          -> u8 {
-            return static_cast<VkQueueFlagBits>(value);
-        }
+          -> VkQueueFlagBits;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<queue_flag>>, VkFlags value, source_location_arg) noexcept
-          -> queue_flag {
-            return static_cast<queue_flag>(value);
-        }
+          -> queue_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
-        constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, queue_flag value, source_location_arg) noexcept -> VkFlags {
-            return static_cast<VkFlags>(value);
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, queue_flag value, source_location_arg) noexcept -> VkFlags;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, queue_flag value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::queue_flag::compute: return "queue_flag::compute";
-                case stormkit::gpu::queue_flag::graphics: return "queue_flag::graphics";
-                case stormkit::gpu::queue_flag::none: return "queue_flag::none";
-                case stormkit::gpu::queue_flag::protected_: return "queue_flag::protected_";
-                case stormkit::gpu::queue_flag::sparse_binding: return "queue_flag::sparse_binding";
-                case stormkit::gpu::queue_flag::transfer: return "queue_flag::transfer";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, queue_flag value, source_location_arg) noexcept -> string {
-            switch (value) {
-                case stormkit::gpu::queue_flag::compute: return "queue_flag::compute";
-                case stormkit::gpu::queue_flag::graphics: return "queue_flag::graphics";
-                case stormkit::gpu::queue_flag::none: return "queue_flag::none";
-                case stormkit::gpu::queue_flag::protected_: return "queue_flag::protected_";
-                case stormkit::gpu::queue_flag::sparse_binding: return "queue_flag::sparse_binding";
-                case stormkit::gpu::queue_flag::transfer: return "queue_flag::transfer";
-            }
-            std::unreachable();
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, queue_flag value, source_location_arg) noexcept -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<resolve_mode_flag>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::resolve_mode_flag::average, stormkit::gpu::resolve_mode_flag::external_format_downsample_android,
-                stormkit::gpu::resolve_mode_flag::max,     stormkit::gpu::resolve_mode_flag::min,
-                stormkit::gpu::resolve_mode_flag::none,    stormkit::gpu::resolve_mode_flag::sample_zero,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<resolve_mode_flag>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<resolve_mode_flag>>,
                                   VkResolveModeFlagBits value,
-                                  source_location_arg) noexcept -> resolve_mode_flag {
-            return static_cast<resolve_mode_flag>(value);
-        }
+                                  source_location_arg) noexcept -> resolve_mode_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkResolveModeFlagBits>>,
                                   resolve_mode_flag value,
-                                  source_location_arg) noexcept -> u8 {
-            return static_cast<VkResolveModeFlagBits>(value);
-        }
+                                  source_location_arg) noexcept -> VkResolveModeFlagBits;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<resolve_mode_flag>>, VkFlags value, source_location_arg) noexcept
-          -> resolve_mode_flag {
-            return static_cast<resolve_mode_flag>(value);
-        }
+          -> resolve_mode_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, resolve_mode_flag value, source_location_arg) noexcept
-          -> VkFlags {
-            return static_cast<VkFlags>(value);
-        }
+          -> VkFlags;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, resolve_mode_flag value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::resolve_mode_flag::average: return "resolve_mode_flag::average";
-                case stormkit::gpu::resolve_mode_flag::external_format_downsample_android:
-                    return "resolve_mode_flag::external_format_downsample_android";
-                case stormkit::gpu::resolve_mode_flag::max: return "resolve_mode_flag::max";
-                case stormkit::gpu::resolve_mode_flag::min: return "resolve_mode_flag::min";
-                case stormkit::gpu::resolve_mode_flag::none: return "resolve_mode_flag::none";
-                case stormkit::gpu::resolve_mode_flag::sample_zero: return "resolve_mode_flag::sample_zero";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, resolve_mode_flag value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::resolve_mode_flag::average: return "resolve_mode_flag::average";
-                case stormkit::gpu::resolve_mode_flag::external_format_downsample_android:
-                    return "resolve_mode_flag::external_format_downsample_android";
-                case stormkit::gpu::resolve_mode_flag::max: return "resolve_mode_flag::max";
-                case stormkit::gpu::resolve_mode_flag::min: return "resolve_mode_flag::min";
-                case stormkit::gpu::resolve_mode_flag::none: return "resolve_mode_flag::none";
-                case stormkit::gpu::resolve_mode_flag::sample_zero: return "resolve_mode_flag::sample_zero";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<result>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::result::error_device_lost,
-                stormkit::gpu::result::error_extension_not_present,
-                stormkit::gpu::result::error_feature_not_present,
-                stormkit::gpu::result::error_format_not_supported,
-                stormkit::gpu::result::error_fragmentation,
-                stormkit::gpu::result::error_fragmented_pool,
-                stormkit::gpu::result::error_fullscreen_exclusive_mode_lost,
-                stormkit::gpu::result::error_incompatible_display,
-                stormkit::gpu::result::error_incompatible_driver,
-                stormkit::gpu::result::error_initialization_failed,
-                stormkit::gpu::result::error_invalid_external_handle,
-                stormkit::gpu::result::error_invalid_opaque_capture_address,
-                stormkit::gpu::result::error_layer_not_present,
-                stormkit::gpu::result::error_memory_map_failed,
-                stormkit::gpu::result::error_native_window_in_use,
-                stormkit::gpu::result::error_not_permitted,
-                stormkit::gpu::result::error_out_of_date,
-                stormkit::gpu::result::error_out_of_device_memory,
-                stormkit::gpu::result::error_out_of_host_memory,
-                stormkit::gpu::result::error_out_of_pool_memory,
-                stormkit::gpu::result::error_surface_lost,
-                stormkit::gpu::result::error_too_many_objects,
-                stormkit::gpu::result::error_unknown,
-                stormkit::gpu::result::error_validation_failed,
-                stormkit::gpu::result::event_reset,
-                stormkit::gpu::result::event_set,
-                stormkit::gpu::result::incomplete,
-                stormkit::gpu::result::not_ready,
-                stormkit::gpu::result::operation_deferred,
-                stormkit::gpu::result::operation_not_deferred,
-                stormkit::gpu::result::pipeline_compile_required,
-                stormkit::gpu::result::suboptimal,
-                stormkit::gpu::result::success,
-                stormkit::gpu::result::thread_done,
-                stormkit::gpu::result::thread_idle,
-                stormkit::gpu::result::timeout,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<result>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
-        constexpr auto tag_invoke(core::meta::tag<core::as<result>>, VkResult value, source_location_arg) noexcept -> result {
-            return static_cast<result>(value);
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<result>>, VkResult value, source_location_arg) noexcept -> result;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
-        constexpr auto tag_invoke(core::meta::tag<core::as<VkResult>>, result value, source_location_arg) noexcept -> i32 {
-            return static_cast<VkResult>(value);
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<VkResult>>, result value, source_location_arg) noexcept -> VkResult;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, result value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::result::error_device_lost: return "result::error_device_lost";
-                case stormkit::gpu::result::error_extension_not_present: return "result::error_extension_not_present";
-                case stormkit::gpu::result::error_feature_not_present: return "result::error_feature_not_present";
-                case stormkit::gpu::result::error_format_not_supported: return "result::error_format_not_supported";
-                case stormkit::gpu::result::error_fragmentation: return "result::error_fragmentation";
-                case stormkit::gpu::result::error_fragmented_pool: return "result::error_fragmented_pool";
-                case stormkit::gpu::result::error_fullscreen_exclusive_mode_lost:
-                    return "result::error_fullscreen_exclusive_mode_lost";
-                case stormkit::gpu::result::error_incompatible_display: return "result::error_incompatible_display";
-                case stormkit::gpu::result::error_incompatible_driver: return "result::error_incompatible_driver";
-                case stormkit::gpu::result::error_initialization_failed: return "result::error_initialization_failed";
-                case stormkit::gpu::result::error_invalid_external_handle: return "result::error_invalid_external_handle";
-                case stormkit::gpu::result::error_invalid_opaque_capture_address:
-                    return "result::error_invalid_opaque_capture_address";
-                case stormkit::gpu::result::error_layer_not_present: return "result::error_layer_not_present";
-                case stormkit::gpu::result::error_memory_map_failed: return "result::error_memory_map_failed";
-                case stormkit::gpu::result::error_native_window_in_use: return "result::error_native_window_in_use";
-                case stormkit::gpu::result::error_not_permitted: return "result::error_not_permitted";
-                case stormkit::gpu::result::error_out_of_date: return "result::error_out_of_date";
-                case stormkit::gpu::result::error_out_of_device_memory: return "result::error_out_of_device_memory";
-                case stormkit::gpu::result::error_out_of_host_memory: return "result::error_out_of_host_memory";
-                case stormkit::gpu::result::error_out_of_pool_memory: return "result::error_out_of_pool_memory";
-                case stormkit::gpu::result::error_surface_lost: return "result::error_surface_lost";
-                case stormkit::gpu::result::error_too_many_objects: return "result::error_too_many_objects";
-                case stormkit::gpu::result::error_unknown: return "result::error_unknown";
-                case stormkit::gpu::result::error_validation_failed: return "result::error_validation_failed";
-                case stormkit::gpu::result::event_reset: return "result::event_reset";
-                case stormkit::gpu::result::event_set: return "result::event_set";
-                case stormkit::gpu::result::incomplete: return "result::incomplete";
-                case stormkit::gpu::result::not_ready: return "result::not_ready";
-                case stormkit::gpu::result::operation_deferred: return "result::operation_deferred";
-                case stormkit::gpu::result::operation_not_deferred: return "result::operation_not_deferred";
-                case stormkit::gpu::result::pipeline_compile_required: return "result::pipeline_compile_required";
-                case stormkit::gpu::result::suboptimal: return "result::suboptimal";
-                case stormkit::gpu::result::success: return "result::success";
-                case stormkit::gpu::result::thread_done: return "result::thread_done";
-                case stormkit::gpu::result::thread_idle: return "result::thread_idle";
-                case stormkit::gpu::result::timeout: return "result::timeout";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, result value, source_location_arg) noexcept -> string {
-            switch (value) {
-                case stormkit::gpu::result::error_device_lost: return "result::error_device_lost";
-                case stormkit::gpu::result::error_extension_not_present: return "result::error_extension_not_present";
-                case stormkit::gpu::result::error_feature_not_present: return "result::error_feature_not_present";
-                case stormkit::gpu::result::error_format_not_supported: return "result::error_format_not_supported";
-                case stormkit::gpu::result::error_fragmentation: return "result::error_fragmentation";
-                case stormkit::gpu::result::error_fragmented_pool: return "result::error_fragmented_pool";
-                case stormkit::gpu::result::error_fullscreen_exclusive_mode_lost:
-                    return "result::error_fullscreen_exclusive_mode_lost";
-                case stormkit::gpu::result::error_incompatible_display: return "result::error_incompatible_display";
-                case stormkit::gpu::result::error_incompatible_driver: return "result::error_incompatible_driver";
-                case stormkit::gpu::result::error_initialization_failed: return "result::error_initialization_failed";
-                case stormkit::gpu::result::error_invalid_external_handle: return "result::error_invalid_external_handle";
-                case stormkit::gpu::result::error_invalid_opaque_capture_address:
-                    return "result::error_invalid_opaque_capture_address";
-                case stormkit::gpu::result::error_layer_not_present: return "result::error_layer_not_present";
-                case stormkit::gpu::result::error_memory_map_failed: return "result::error_memory_map_failed";
-                case stormkit::gpu::result::error_native_window_in_use: return "result::error_native_window_in_use";
-                case stormkit::gpu::result::error_not_permitted: return "result::error_not_permitted";
-                case stormkit::gpu::result::error_out_of_date: return "result::error_out_of_date";
-                case stormkit::gpu::result::error_out_of_device_memory: return "result::error_out_of_device_memory";
-                case stormkit::gpu::result::error_out_of_host_memory: return "result::error_out_of_host_memory";
-                case stormkit::gpu::result::error_out_of_pool_memory: return "result::error_out_of_pool_memory";
-                case stormkit::gpu::result::error_surface_lost: return "result::error_surface_lost";
-                case stormkit::gpu::result::error_too_many_objects: return "result::error_too_many_objects";
-                case stormkit::gpu::result::error_unknown: return "result::error_unknown";
-                case stormkit::gpu::result::error_validation_failed: return "result::error_validation_failed";
-                case stormkit::gpu::result::event_reset: return "result::event_reset";
-                case stormkit::gpu::result::event_set: return "result::event_set";
-                case stormkit::gpu::result::incomplete: return "result::incomplete";
-                case stormkit::gpu::result::not_ready: return "result::not_ready";
-                case stormkit::gpu::result::operation_deferred: return "result::operation_deferred";
-                case stormkit::gpu::result::operation_not_deferred: return "result::operation_not_deferred";
-                case stormkit::gpu::result::pipeline_compile_required: return "result::pipeline_compile_required";
-                case stormkit::gpu::result::suboptimal: return "result::suboptimal";
-                case stormkit::gpu::result::success: return "result::success";
-                case stormkit::gpu::result::thread_done: return "result::thread_done";
-                case stormkit::gpu::result::thread_idle: return "result::thread_idle";
-                case stormkit::gpu::result::timeout: return "result::timeout";
-            }
-            std::unreachable();
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, result value, source_location_arg) noexcept -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<sample_count_flag>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::sample_count_flag::c1, stormkit::gpu::sample_count_flag::c16,
-                stormkit::gpu::sample_count_flag::c2, stormkit::gpu::sample_count_flag::c32,
-                stormkit::gpu::sample_count_flag::c4, stormkit::gpu::sample_count_flag::c64,
-                stormkit::gpu::sample_count_flag::c8,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<sample_count_flag>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<sample_count_flag>>,
                                   VkSampleCountFlagBits value,
-                                  source_location_arg) noexcept -> sample_count_flag {
-            return static_cast<sample_count_flag>(value);
-        }
+                                  source_location_arg) noexcept -> sample_count_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkSampleCountFlagBits>>,
                                   sample_count_flag value,
-                                  source_location_arg) noexcept -> u8 {
-            return static_cast<VkSampleCountFlagBits>(value);
-        }
+                                  source_location_arg) noexcept -> VkSampleCountFlagBits;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<sample_count_flag>>, VkFlags value, source_location_arg) noexcept
-          -> sample_count_flag {
-            return static_cast<sample_count_flag>(value);
-        }
+          -> sample_count_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, sample_count_flag value, source_location_arg) noexcept
-          -> VkFlags {
-            return static_cast<VkFlags>(value);
-        }
+          -> VkFlags;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, sample_count_flag value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::sample_count_flag::c1: return "sample_count_flag::c1";
-                case stormkit::gpu::sample_count_flag::c16: return "sample_count_flag::c16";
-                case stormkit::gpu::sample_count_flag::c2: return "sample_count_flag::c2";
-                case stormkit::gpu::sample_count_flag::c32: return "sample_count_flag::c32";
-                case stormkit::gpu::sample_count_flag::c4: return "sample_count_flag::c4";
-                case stormkit::gpu::sample_count_flag::c64: return "sample_count_flag::c64";
-                case stormkit::gpu::sample_count_flag::c8: return "sample_count_flag::c8";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, sample_count_flag value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::sample_count_flag::c1: return "sample_count_flag::c1";
-                case stormkit::gpu::sample_count_flag::c16: return "sample_count_flag::c16";
-                case stormkit::gpu::sample_count_flag::c2: return "sample_count_flag::c2";
-                case stormkit::gpu::sample_count_flag::c32: return "sample_count_flag::c32";
-                case stormkit::gpu::sample_count_flag::c4: return "sample_count_flag::c4";
-                case stormkit::gpu::sample_count_flag::c64: return "sample_count_flag::c64";
-                case stormkit::gpu::sample_count_flag::c8: return "sample_count_flag::c8";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<sampler_address_mode>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::sampler_address_mode::clamp_to_border,
-                stormkit::gpu::sampler_address_mode::clamp_to_edge,
-                stormkit::gpu::sampler_address_mode::mirror_clamp_to_edge,
-                stormkit::gpu::sampler_address_mode::mirrored_repeat,
-                stormkit::gpu::sampler_address_mode::repeat,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<sampler_address_mode>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<sampler_address_mode>>,
                                   VkSamplerAddressMode value,
-                                  source_location_arg) noexcept -> sampler_address_mode {
-            return static_cast<sampler_address_mode>(value);
-        }
+                                  source_location_arg) noexcept -> sampler_address_mode;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkSamplerAddressMode>>,
                                   sampler_address_mode value,
-                                  source_location_arg) noexcept -> u8 {
-            return static_cast<VkSamplerAddressMode>(value);
-        }
+                                  source_location_arg) noexcept -> VkSamplerAddressMode;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>,
                                   sampler_address_mode value,
-                                  source_location_arg) noexcept -> string_view {
-            switch (value) {
-                case stormkit::gpu::sampler_address_mode::clamp_to_border: return "sampler_address_mode::clamp_to_border";
-                case stormkit::gpu::sampler_address_mode::clamp_to_edge: return "sampler_address_mode::clamp_to_edge";
-                case stormkit::gpu::sampler_address_mode::mirror_clamp_to_edge:
-                    return "sampler_address_mode::mirror_clamp_to_edge";
-                case stormkit::gpu::sampler_address_mode::mirrored_repeat: return "sampler_address_mode::mirrored_repeat";
-                case stormkit::gpu::sampler_address_mode::repeat: return "sampler_address_mode::repeat";
-            }
-            std::unreachable();
-        }
+                                  source_location_arg) noexcept -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, sampler_address_mode value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::sampler_address_mode::clamp_to_border: return "sampler_address_mode::clamp_to_border";
-                case stormkit::gpu::sampler_address_mode::clamp_to_edge: return "sampler_address_mode::clamp_to_edge";
-                case stormkit::gpu::sampler_address_mode::mirror_clamp_to_edge:
-                    return "sampler_address_mode::mirror_clamp_to_edge";
-                case stormkit::gpu::sampler_address_mode::mirrored_repeat: return "sampler_address_mode::mirrored_repeat";
-                case stormkit::gpu::sampler_address_mode::repeat: return "sampler_address_mode::repeat";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<sampler_mipmap_mode>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::sampler_mipmap_mode::linear,
-                stormkit::gpu::sampler_mipmap_mode::nearest,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<sampler_mipmap_mode>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<sampler_mipmap_mode>>,
                                   VkSamplerMipmapMode value,
-                                  source_location_arg) noexcept -> sampler_mipmap_mode {
-            return static_cast<sampler_mipmap_mode>(value);
-        }
+                                  source_location_arg) noexcept -> sampler_mipmap_mode;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkSamplerMipmapMode>>,
                                   sampler_mipmap_mode value,
-                                  source_location_arg) noexcept -> u8 {
-            return static_cast<VkSamplerMipmapMode>(value);
-        }
+                                  source_location_arg) noexcept -> VkSamplerMipmapMode;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, sampler_mipmap_mode value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::sampler_mipmap_mode::linear: return "sampler_mipmap_mode::linear";
-                case stormkit::gpu::sampler_mipmap_mode::nearest: return "sampler_mipmap_mode::nearest";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, sampler_mipmap_mode value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::sampler_mipmap_mode::linear: return "sampler_mipmap_mode::linear";
-                case stormkit::gpu::sampler_mipmap_mode::nearest: return "sampler_mipmap_mode::nearest";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<shader_stage_flag>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::shader_stage_flag::compute,  stormkit::gpu::shader_stage_flag::fragment,
-                stormkit::gpu::shader_stage_flag::geometry, stormkit::gpu::shader_stage_flag::none,
-                stormkit::gpu::shader_stage_flag::vertex,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<shader_stage_flag>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<shader_stage_flag>>,
                                   VkShaderStageFlagBits value,
-                                  source_location_arg) noexcept -> shader_stage_flag {
-            return static_cast<shader_stage_flag>(value);
-        }
+                                  source_location_arg) noexcept -> shader_stage_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkShaderStageFlagBits>>,
                                   shader_stage_flag value,
-                                  source_location_arg) noexcept -> u8 {
-            return static_cast<VkShaderStageFlagBits>(value);
-        }
+                                  source_location_arg) noexcept -> VkShaderStageFlagBits;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<shader_stage_flag>>, VkFlags value, source_location_arg) noexcept
-          -> shader_stage_flag {
-            return static_cast<shader_stage_flag>(value);
-        }
+          -> shader_stage_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, shader_stage_flag value, source_location_arg) noexcept
-          -> VkFlags {
-            return static_cast<VkFlags>(value);
-        }
+          -> VkFlags;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, shader_stage_flag value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::shader_stage_flag::compute: return "shader_stage_flag::compute";
-                case stormkit::gpu::shader_stage_flag::fragment: return "shader_stage_flag::fragment";
-                case stormkit::gpu::shader_stage_flag::geometry: return "shader_stage_flag::geometry";
-                case stormkit::gpu::shader_stage_flag::none: return "shader_stage_flag::none";
-                case stormkit::gpu::shader_stage_flag::vertex: return "shader_stage_flag::vertex";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, shader_stage_flag value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::shader_stage_flag::compute: return "shader_stage_flag::compute";
-                case stormkit::gpu::shader_stage_flag::fragment: return "shader_stage_flag::fragment";
-                case stormkit::gpu::shader_stage_flag::geometry: return "shader_stage_flag::geometry";
-                case stormkit::gpu::shader_stage_flag::none: return "shader_stage_flag::none";
-                case stormkit::gpu::shader_stage_flag::vertex: return "shader_stage_flag::vertex";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<stencil_face_flag>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::stencil_face_flag::back,
-                stormkit::gpu::stencil_face_flag::front,
-                stormkit::gpu::stencil_face_flag::front_and_back,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<stencil_face_flag>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<stencil_face_flag>>,
                                   VkStencilFaceFlagBits value,
-                                  source_location_arg) noexcept -> stencil_face_flag {
-            return static_cast<stencil_face_flag>(value);
-        }
+                                  source_location_arg) noexcept -> stencil_face_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkStencilFaceFlagBits>>,
                                   stencil_face_flag value,
-                                  source_location_arg) noexcept -> u8 {
-            return static_cast<VkStencilFaceFlagBits>(value);
-        }
+                                  source_location_arg) noexcept -> VkStencilFaceFlagBits;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<stencil_face_flag>>, VkFlags value, source_location_arg) noexcept
-          -> stencil_face_flag {
-            return static_cast<stencil_face_flag>(value);
-        }
+          -> stencil_face_flag;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, stencil_face_flag value, source_location_arg) noexcept
-          -> VkFlags {
-            return static_cast<VkFlags>(value);
-        }
+          -> VkFlags;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, stencil_face_flag value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::stencil_face_flag::back: return "stencil_face_flag::back";
-                case stormkit::gpu::stencil_face_flag::front: return "stencil_face_flag::front";
-                case stormkit::gpu::stencil_face_flag::front_and_back: return "stencil_face_flag::front_and_back";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, stencil_face_flag value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::stencil_face_flag::back: return "stencil_face_flag::back";
-                case stormkit::gpu::stencil_face_flag::front: return "stencil_face_flag::front";
-                case stormkit::gpu::stencil_face_flag::front_and_back: return "stencil_face_flag::front_and_back";
-            }
-            std::unreachable();
-        }
+          -> string;
 
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<vertex_input_rate>>) noexcept -> decltype(auto) {
-            return array {
-                stormkit::gpu::vertex_input_rate::instance,
-                stormkit::gpu::vertex_input_rate::vertex,
-            };
-        }
+        STORMKIT_FORCE_INLINE STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<vertex_input_rate>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<vertex_input_rate>>,
                                   VkVertexInputRate value,
-                                  source_location_arg) noexcept -> vertex_input_rate {
-            return static_cast<vertex_input_rate>(value);
-        }
+                                  source_location_arg) noexcept -> vertex_input_rate;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
         constexpr auto tag_invoke(core::meta::tag<core::as<VkVertexInputRate>>,
                                   vertex_input_rate value,
-                                  source_location_arg) noexcept -> u8 {
-            return static_cast<VkVertexInputRate>(value);
-        }
+                                  source_location_arg) noexcept -> VkVertexInputRate;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, vertex_input_rate value, source_location_arg) noexcept
-          -> string_view {
-            switch (value) {
-                case stormkit::gpu::vertex_input_rate::instance: return "vertex_input_rate::instance";
-                case stormkit::gpu::vertex_input_rate::vertex: return "vertex_input_rate::vertex";
-            }
-            std::unreachable();
-        }
+          -> string_view;
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         constexpr auto tag_invoke(core::meta::tag<core::as<string>>, vertex_input_rate value, source_location_arg) noexcept
-          -> string {
-            switch (value) {
-                case stormkit::gpu::vertex_input_rate::instance: return "vertex_input_rate::instance";
-                case stormkit::gpu::vertex_input_rate::vertex: return "vertex_input_rate::vertex";
-            }
-            std::unreachable();
-        }
+          -> string;
 
     } // namespace stormkit::gpu
 
@@ -4682,4 +2553,3619 @@ namespace stormkit::gpu {
 
         std::unreachable();
     }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<access_flag>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::access_flag::color_attachment_read,
+            stormkit::gpu::access_flag::color_attachment_write,
+            stormkit::gpu::access_flag::depth_stencil_attachment_read,
+            stormkit::gpu::access_flag::depth_stencil_attachment_write,
+            stormkit::gpu::access_flag::host_read,
+            stormkit::gpu::access_flag::host_write,
+            stormkit::gpu::access_flag::indirect_command_read,
+            stormkit::gpu::access_flag::input_attachment_read,
+            stormkit::gpu::access_flag::memory_read,
+            stormkit::gpu::access_flag::memory_write,
+            stormkit::gpu::access_flag::none,
+            stormkit::gpu::access_flag::shader_read,
+            stormkit::gpu::access_flag::shader_write,
+            stormkit::gpu::access_flag::transfer_read,
+            stormkit::gpu::access_flag::transfer_write,
+            stormkit::gpu::access_flag::uniform_read,
+            stormkit::gpu::access_flag::vertex_attribute_read,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<access_flag>>, VkAccessFlagBits value, source_location_arg) noexcept
+      -> access_flag {
+        return static_cast<access_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkAccessFlagBits>>, access_flag value, source_location_arg) noexcept
+      -> VkAccessFlagBits {
+        return static_cast<VkAccessFlagBits>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<access_flag>>, VkFlags value, source_location_arg) noexcept
+      -> access_flag {
+        return static_cast<access_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, access_flag value, source_location_arg) noexcept -> VkFlags {
+        return static_cast<VkFlags>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, access_flag value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::access_flag::color_attachment_read: return "access_flag::color_attachment_read";
+            case stormkit::gpu::access_flag::color_attachment_write: return "access_flag::color_attachment_write";
+            case stormkit::gpu::access_flag::depth_stencil_attachment_read: return "access_flag::depth_stencil_attachment_read";
+            case stormkit::gpu::access_flag::depth_stencil_attachment_write: return "access_flag::depth_stencil_attachment_write";
+            case stormkit::gpu::access_flag::host_read: return "access_flag::host_read";
+            case stormkit::gpu::access_flag::host_write: return "access_flag::host_write";
+            case stormkit::gpu::access_flag::indirect_command_read: return "access_flag::indirect_command_read";
+            case stormkit::gpu::access_flag::input_attachment_read: return "access_flag::input_attachment_read";
+            case stormkit::gpu::access_flag::memory_read: return "access_flag::memory_read";
+            case stormkit::gpu::access_flag::memory_write: return "access_flag::memory_write";
+            case stormkit::gpu::access_flag::none: return "access_flag::none";
+            case stormkit::gpu::access_flag::shader_read: return "access_flag::shader_read";
+            case stormkit::gpu::access_flag::shader_write: return "access_flag::shader_write";
+            case stormkit::gpu::access_flag::transfer_read: return "access_flag::transfer_read";
+            case stormkit::gpu::access_flag::transfer_write: return "access_flag::transfer_write";
+            case stormkit::gpu::access_flag::uniform_read: return "access_flag::uniform_read";
+            case stormkit::gpu::access_flag::vertex_attribute_read: return "access_flag::vertex_attribute_read";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, access_flag value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::access_flag::color_attachment_read: return "access_flag::color_attachment_read";
+            case stormkit::gpu::access_flag::color_attachment_write: return "access_flag::color_attachment_write";
+            case stormkit::gpu::access_flag::depth_stencil_attachment_read: return "access_flag::depth_stencil_attachment_read";
+            case stormkit::gpu::access_flag::depth_stencil_attachment_write: return "access_flag::depth_stencil_attachment_write";
+            case stormkit::gpu::access_flag::host_read: return "access_flag::host_read";
+            case stormkit::gpu::access_flag::host_write: return "access_flag::host_write";
+            case stormkit::gpu::access_flag::indirect_command_read: return "access_flag::indirect_command_read";
+            case stormkit::gpu::access_flag::input_attachment_read: return "access_flag::input_attachment_read";
+            case stormkit::gpu::access_flag::memory_read: return "access_flag::memory_read";
+            case stormkit::gpu::access_flag::memory_write: return "access_flag::memory_write";
+            case stormkit::gpu::access_flag::none: return "access_flag::none";
+            case stormkit::gpu::access_flag::shader_read: return "access_flag::shader_read";
+            case stormkit::gpu::access_flag::shader_write: return "access_flag::shader_write";
+            case stormkit::gpu::access_flag::transfer_read: return "access_flag::transfer_read";
+            case stormkit::gpu::access_flag::transfer_write: return "access_flag::transfer_write";
+            case stormkit::gpu::access_flag::uniform_read: return "access_flag::uniform_read";
+            case stormkit::gpu::access_flag::vertex_attribute_read: return "access_flag::vertex_attribute_read";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<attachment_load_operation>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::attachment_load_operation::clear,
+            stormkit::gpu::attachment_load_operation::dont_care,
+            stormkit::gpu::attachment_load_operation::load,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<attachment_load_operation>>,
+                              VkAttachmentLoadOp value,
+                              source_location_arg) noexcept -> attachment_load_operation {
+        return static_cast<attachment_load_operation>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkAttachmentLoadOp>>,
+                              attachment_load_operation value,
+                              source_location_arg) noexcept -> VkAttachmentLoadOp {
+        return static_cast<VkAttachmentLoadOp>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>,
+                              attachment_load_operation value,
+                              source_location_arg) noexcept -> string_view {
+        switch (value) {
+            case stormkit::gpu::attachment_load_operation::clear: return "attachment_load_operation::clear";
+            case stormkit::gpu::attachment_load_operation::dont_care: return "attachment_load_operation::dont_care";
+            case stormkit::gpu::attachment_load_operation::load: return "attachment_load_operation::load";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, attachment_load_operation value, source_location_arg) noexcept
+      -> string {
+        switch (value) {
+            case stormkit::gpu::attachment_load_operation::clear: return "attachment_load_operation::clear";
+            case stormkit::gpu::attachment_load_operation::dont_care: return "attachment_load_operation::dont_care";
+            case stormkit::gpu::attachment_load_operation::load: return "attachment_load_operation::load";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<attachment_store_operation>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::attachment_store_operation::dont_care,
+            stormkit::gpu::attachment_store_operation::store,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<attachment_store_operation>>,
+                              VkAttachmentStoreOp value,
+                              source_location_arg) noexcept -> attachment_store_operation {
+        return static_cast<attachment_store_operation>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkAttachmentStoreOp>>,
+                              attachment_store_operation value,
+                              source_location_arg) noexcept -> VkAttachmentStoreOp {
+        return static_cast<VkAttachmentStoreOp>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>,
+                              attachment_store_operation value,
+                              source_location_arg) noexcept -> string_view {
+        switch (value) {
+            case stormkit::gpu::attachment_store_operation::dont_care: return "attachment_store_operation::dont_care";
+            case stormkit::gpu::attachment_store_operation::store: return "attachment_store_operation::store";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, attachment_store_operation value, source_location_arg) noexcept
+      -> string {
+        switch (value) {
+            case stormkit::gpu::attachment_store_operation::dont_care: return "attachment_store_operation::dont_care";
+            case stormkit::gpu::attachment_store_operation::store: return "attachment_store_operation::store";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<blend_factor>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::blend_factor::constant_alpha,
+            stormkit::gpu::blend_factor::constant_color,
+            stormkit::gpu::blend_factor::dst_alpha,
+            stormkit::gpu::blend_factor::dst_color,
+            stormkit::gpu::blend_factor::one,
+            stormkit::gpu::blend_factor::one_minus_constant_alpha,
+            stormkit::gpu::blend_factor::one_minus_constant_color,
+            stormkit::gpu::blend_factor::one_minus_dst_alpha,
+            stormkit::gpu::blend_factor::one_minus_dst_color,
+            stormkit::gpu::blend_factor::one_minus_src1_alpha,
+            stormkit::gpu::blend_factor::one_minus_src1_color,
+            stormkit::gpu::blend_factor::one_minus_src_alpha,
+            stormkit::gpu::blend_factor::one_minus_src_color,
+            stormkit::gpu::blend_factor::src1_alpha,
+            stormkit::gpu::blend_factor::src1_color,
+            stormkit::gpu::blend_factor::src_alpha,
+            stormkit::gpu::blend_factor::src_alpha_saturate,
+            stormkit::gpu::blend_factor::src_color,
+            stormkit::gpu::blend_factor::zero,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<blend_factor>>, VkBlendFactor value, source_location_arg) noexcept
+      -> blend_factor {
+        return static_cast<blend_factor>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkBlendFactor>>, blend_factor value, source_location_arg) noexcept
+      -> VkBlendFactor {
+        return static_cast<VkBlendFactor>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, blend_factor value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::blend_factor::constant_alpha: return "blend_factor::constant_alpha";
+            case stormkit::gpu::blend_factor::constant_color: return "blend_factor::constant_color";
+            case stormkit::gpu::blend_factor::dst_alpha: return "blend_factor::dst_alpha";
+            case stormkit::gpu::blend_factor::dst_color: return "blend_factor::dst_color";
+            case stormkit::gpu::blend_factor::one: return "blend_factor::one";
+            case stormkit::gpu::blend_factor::one_minus_constant_alpha: return "blend_factor::one_minus_constant_alpha";
+            case stormkit::gpu::blend_factor::one_minus_constant_color: return "blend_factor::one_minus_constant_color";
+            case stormkit::gpu::blend_factor::one_minus_dst_alpha: return "blend_factor::one_minus_dst_alpha";
+            case stormkit::gpu::blend_factor::one_minus_dst_color: return "blend_factor::one_minus_dst_color";
+            case stormkit::gpu::blend_factor::one_minus_src1_alpha: return "blend_factor::one_minus_src1_alpha";
+            case stormkit::gpu::blend_factor::one_minus_src1_color: return "blend_factor::one_minus_src1_color";
+            case stormkit::gpu::blend_factor::one_minus_src_alpha: return "blend_factor::one_minus_src_alpha";
+            case stormkit::gpu::blend_factor::one_minus_src_color: return "blend_factor::one_minus_src_color";
+            case stormkit::gpu::blend_factor::src1_alpha: return "blend_factor::src1_alpha";
+            case stormkit::gpu::blend_factor::src1_color: return "blend_factor::src1_color";
+            case stormkit::gpu::blend_factor::src_alpha: return "blend_factor::src_alpha";
+            case stormkit::gpu::blend_factor::src_alpha_saturate: return "blend_factor::src_alpha_saturate";
+            case stormkit::gpu::blend_factor::src_color: return "blend_factor::src_color";
+            case stormkit::gpu::blend_factor::zero: return "blend_factor::zero";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, blend_factor value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::blend_factor::constant_alpha: return "blend_factor::constant_alpha";
+            case stormkit::gpu::blend_factor::constant_color: return "blend_factor::constant_color";
+            case stormkit::gpu::blend_factor::dst_alpha: return "blend_factor::dst_alpha";
+            case stormkit::gpu::blend_factor::dst_color: return "blend_factor::dst_color";
+            case stormkit::gpu::blend_factor::one: return "blend_factor::one";
+            case stormkit::gpu::blend_factor::one_minus_constant_alpha: return "blend_factor::one_minus_constant_alpha";
+            case stormkit::gpu::blend_factor::one_minus_constant_color: return "blend_factor::one_minus_constant_color";
+            case stormkit::gpu::blend_factor::one_minus_dst_alpha: return "blend_factor::one_minus_dst_alpha";
+            case stormkit::gpu::blend_factor::one_minus_dst_color: return "blend_factor::one_minus_dst_color";
+            case stormkit::gpu::blend_factor::one_minus_src1_alpha: return "blend_factor::one_minus_src1_alpha";
+            case stormkit::gpu::blend_factor::one_minus_src1_color: return "blend_factor::one_minus_src1_color";
+            case stormkit::gpu::blend_factor::one_minus_src_alpha: return "blend_factor::one_minus_src_alpha";
+            case stormkit::gpu::blend_factor::one_minus_src_color: return "blend_factor::one_minus_src_color";
+            case stormkit::gpu::blend_factor::src1_alpha: return "blend_factor::src1_alpha";
+            case stormkit::gpu::blend_factor::src1_color: return "blend_factor::src1_color";
+            case stormkit::gpu::blend_factor::src_alpha: return "blend_factor::src_alpha";
+            case stormkit::gpu::blend_factor::src_alpha_saturate: return "blend_factor::src_alpha_saturate";
+            case stormkit::gpu::blend_factor::src_color: return "blend_factor::src_color";
+            case stormkit::gpu::blend_factor::zero: return "blend_factor::zero";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<blend_operation>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::blend_operation::add,      stormkit::gpu::blend_operation::max,
+            stormkit::gpu::blend_operation::min,      stormkit::gpu::blend_operation::reverse_subtract,
+            stormkit::gpu::blend_operation::subtract,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<blend_operation>>, VkBlendOp value, source_location_arg) noexcept
+      -> blend_operation {
+        return static_cast<blend_operation>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkBlendOp>>, blend_operation value, source_location_arg) noexcept
+      -> VkBlendOp {
+        return static_cast<VkBlendOp>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, blend_operation value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::blend_operation::add: return "blend_operation::add";
+            case stormkit::gpu::blend_operation::max: return "blend_operation::max";
+            case stormkit::gpu::blend_operation::min: return "blend_operation::min";
+            case stormkit::gpu::blend_operation::reverse_subtract: return "blend_operation::reverse_subtract";
+            case stormkit::gpu::blend_operation::subtract: return "blend_operation::subtract";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, blend_operation value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::blend_operation::add: return "blend_operation::add";
+            case stormkit::gpu::blend_operation::max: return "blend_operation::max";
+            case stormkit::gpu::blend_operation::min: return "blend_operation::min";
+            case stormkit::gpu::blend_operation::reverse_subtract: return "blend_operation::reverse_subtract";
+            case stormkit::gpu::blend_operation::subtract: return "blend_operation::subtract";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<border_color>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::border_color::float_opaque_black,      stormkit::gpu::border_color::float_opaque_white,
+            stormkit::gpu::border_color::float_transparent_black, stormkit::gpu::border_color::int_opaque_black,
+            stormkit::gpu::border_color::int_opaque_white,        stormkit::gpu::border_color::int_transparent_black,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<border_color>>, VkBorderColor value, source_location_arg) noexcept
+      -> border_color {
+        return static_cast<border_color>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkBorderColor>>, border_color value, source_location_arg) noexcept
+      -> VkBorderColor {
+        return static_cast<VkBorderColor>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, border_color value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::border_color::float_opaque_black: return "border_color::float_opaque_black";
+            case stormkit::gpu::border_color::float_opaque_white: return "border_color::float_opaque_white";
+            case stormkit::gpu::border_color::float_transparent_black: return "border_color::float_transparent_black";
+            case stormkit::gpu::border_color::int_opaque_black: return "border_color::int_opaque_black";
+            case stormkit::gpu::border_color::int_opaque_white: return "border_color::int_opaque_white";
+            case stormkit::gpu::border_color::int_transparent_black: return "border_color::int_transparent_black";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, border_color value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::border_color::float_opaque_black: return "border_color::float_opaque_black";
+            case stormkit::gpu::border_color::float_opaque_white: return "border_color::float_opaque_white";
+            case stormkit::gpu::border_color::float_transparent_black: return "border_color::float_transparent_black";
+            case stormkit::gpu::border_color::int_opaque_black: return "border_color::int_opaque_black";
+            case stormkit::gpu::border_color::int_opaque_white: return "border_color::int_opaque_white";
+            case stormkit::gpu::border_color::int_transparent_black: return "border_color::int_transparent_black";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<buffer_usage_flag>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::buffer_usage_flag::index,        stormkit::gpu::buffer_usage_flag::indirect,
+            stormkit::gpu::buffer_usage_flag::storage,      stormkit::gpu::buffer_usage_flag::storage_texel,
+            stormkit::gpu::buffer_usage_flag::transfer_dst, stormkit::gpu::buffer_usage_flag::transfer_src,
+            stormkit::gpu::buffer_usage_flag::uniform,      stormkit::gpu::buffer_usage_flag::uniform_texel,
+            stormkit::gpu::buffer_usage_flag::vertex,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<buffer_usage_flag>>,
+                              VkBufferUsageFlagBits value,
+                              source_location_arg) noexcept -> buffer_usage_flag {
+        return static_cast<buffer_usage_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkBufferUsageFlagBits>>,
+                              buffer_usage_flag value,
+                              source_location_arg) noexcept -> VkBufferUsageFlagBits {
+        return static_cast<VkBufferUsageFlagBits>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<buffer_usage_flag>>, VkFlags value, source_location_arg) noexcept
+      -> buffer_usage_flag {
+        return static_cast<buffer_usage_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, buffer_usage_flag value, source_location_arg) noexcept
+      -> VkFlags {
+        return static_cast<VkFlags>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, buffer_usage_flag value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::buffer_usage_flag::index: return "buffer_usage_flag::index";
+            case stormkit::gpu::buffer_usage_flag::indirect: return "buffer_usage_flag::indirect";
+            case stormkit::gpu::buffer_usage_flag::storage: return "buffer_usage_flag::storage";
+            case stormkit::gpu::buffer_usage_flag::storage_texel: return "buffer_usage_flag::storage_texel";
+            case stormkit::gpu::buffer_usage_flag::transfer_dst: return "buffer_usage_flag::transfer_dst";
+            case stormkit::gpu::buffer_usage_flag::transfer_src: return "buffer_usage_flag::transfer_src";
+            case stormkit::gpu::buffer_usage_flag::uniform: return "buffer_usage_flag::uniform";
+            case stormkit::gpu::buffer_usage_flag::uniform_texel: return "buffer_usage_flag::uniform_texel";
+            case stormkit::gpu::buffer_usage_flag::vertex: return "buffer_usage_flag::vertex";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, buffer_usage_flag value, source_location_arg) noexcept
+      -> string {
+        switch (value) {
+            case stormkit::gpu::buffer_usage_flag::index: return "buffer_usage_flag::index";
+            case stormkit::gpu::buffer_usage_flag::indirect: return "buffer_usage_flag::indirect";
+            case stormkit::gpu::buffer_usage_flag::storage: return "buffer_usage_flag::storage";
+            case stormkit::gpu::buffer_usage_flag::storage_texel: return "buffer_usage_flag::storage_texel";
+            case stormkit::gpu::buffer_usage_flag::transfer_dst: return "buffer_usage_flag::transfer_dst";
+            case stormkit::gpu::buffer_usage_flag::transfer_src: return "buffer_usage_flag::transfer_src";
+            case stormkit::gpu::buffer_usage_flag::uniform: return "buffer_usage_flag::uniform";
+            case stormkit::gpu::buffer_usage_flag::uniform_texel: return "buffer_usage_flag::uniform_texel";
+            case stormkit::gpu::buffer_usage_flag::vertex: return "buffer_usage_flag::vertex";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<color_component_flag>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::color_component_flag::a,   stormkit::gpu::color_component_flag::b,
+            stormkit::gpu::color_component_flag::g,   stormkit::gpu::color_component_flag::none,
+            stormkit::gpu::color_component_flag::r,   stormkit::gpu::color_component_flag::rg,
+            stormkit::gpu::color_component_flag::rgb, stormkit::gpu::color_component_flag::rgba,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<color_component_flag>>,
+                              VkColorComponentFlagBits value,
+                              source_location_arg) noexcept -> color_component_flag {
+        return static_cast<color_component_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkColorComponentFlagBits>>,
+                              color_component_flag value,
+                              source_location_arg) noexcept -> VkColorComponentFlagBits {
+        return static_cast<VkColorComponentFlagBits>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<color_component_flag>>, VkFlags value, source_location_arg) noexcept
+      -> color_component_flag {
+        return static_cast<color_component_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, color_component_flag value, source_location_arg) noexcept
+      -> VkFlags {
+        return static_cast<VkFlags>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, color_component_flag value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::color_component_flag::a: return "color_component_flag::a";
+            case stormkit::gpu::color_component_flag::b: return "color_component_flag::b";
+            case stormkit::gpu::color_component_flag::g: return "color_component_flag::g";
+            case stormkit::gpu::color_component_flag::none: return "color_component_flag::none";
+            case stormkit::gpu::color_component_flag::r: return "color_component_flag::r";
+            case stormkit::gpu::color_component_flag::rg: return "color_component_flag::rg";
+            case stormkit::gpu::color_component_flag::rgb: return "color_component_flag::rgb";
+            case stormkit::gpu::color_component_flag::rgba: return "color_component_flag::rgba";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, color_component_flag value, source_location_arg) noexcept
+      -> string {
+        switch (value) {
+            case stormkit::gpu::color_component_flag::a: return "color_component_flag::a";
+            case stormkit::gpu::color_component_flag::b: return "color_component_flag::b";
+            case stormkit::gpu::color_component_flag::g: return "color_component_flag::g";
+            case stormkit::gpu::color_component_flag::none: return "color_component_flag::none";
+            case stormkit::gpu::color_component_flag::r: return "color_component_flag::r";
+            case stormkit::gpu::color_component_flag::rg: return "color_component_flag::rg";
+            case stormkit::gpu::color_component_flag::rgb: return "color_component_flag::rgb";
+            case stormkit::gpu::color_component_flag::rgba: return "color_component_flag::rgba";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<color_space>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::color_space::adobergb_linear,
+            stormkit::gpu::color_space::adobergb_nonlinear,
+            stormkit::gpu::color_space::bt2020_linear,
+            stormkit::gpu::color_space::bt709_linear,
+            stormkit::gpu::color_space::bt709_nonlinear,
+            stormkit::gpu::color_space::dci_p3_nonlinear,
+            stormkit::gpu::color_space::display_native_amd,
+            stormkit::gpu::color_space::display_p3_linear,
+            stormkit::gpu::color_space::display_p3_nonlinear,
+            stormkit::gpu::color_space::dolbyvision,
+            stormkit::gpu::color_space::extended_srgb_linear,
+            stormkit::gpu::color_space::extended_srgb_nonlinear,
+            stormkit::gpu::color_space::hdr10_hlg,
+            stormkit::gpu::color_space::hdr10_st2084,
+            stormkit::gpu::color_space::pass_through,
+            stormkit::gpu::color_space::srgb_nonlinear,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<color_space>>, VkColorSpaceKHR value, source_location_arg) noexcept
+      -> color_space {
+        return static_cast<color_space>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkColorSpaceKHR>>, color_space value, source_location_arg) noexcept
+      -> VkColorSpaceKHR {
+        return static_cast<VkColorSpaceKHR>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, color_space value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::color_space::adobergb_linear: return "color_space::adobergb_linear";
+            case stormkit::gpu::color_space::adobergb_nonlinear: return "color_space::adobergb_nonlinear";
+            case stormkit::gpu::color_space::bt2020_linear: return "color_space::bt2020_linear";
+            case stormkit::gpu::color_space::bt709_linear: return "color_space::bt709_linear";
+            case stormkit::gpu::color_space::bt709_nonlinear: return "color_space::bt709_nonlinear";
+            case stormkit::gpu::color_space::dci_p3_nonlinear: return "color_space::dci_p3_nonlinear";
+            case stormkit::gpu::color_space::display_native_amd: return "color_space::display_native_amd";
+            case stormkit::gpu::color_space::display_p3_linear: return "color_space::display_p3_linear";
+            case stormkit::gpu::color_space::display_p3_nonlinear: return "color_space::display_p3_nonlinear";
+            case stormkit::gpu::color_space::dolbyvision: return "color_space::dolbyvision";
+            case stormkit::gpu::color_space::extended_srgb_linear: return "color_space::extended_srgb_linear";
+            case stormkit::gpu::color_space::extended_srgb_nonlinear: return "color_space::extended_srgb_nonlinear";
+            case stormkit::gpu::color_space::hdr10_hlg: return "color_space::hdr10_hlg";
+            case stormkit::gpu::color_space::hdr10_st2084: return "color_space::hdr10_st2084";
+            case stormkit::gpu::color_space::pass_through: return "color_space::pass_through";
+            case stormkit::gpu::color_space::srgb_nonlinear: return "color_space::srgb_nonlinear";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, color_space value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::color_space::adobergb_linear: return "color_space::adobergb_linear";
+            case stormkit::gpu::color_space::adobergb_nonlinear: return "color_space::adobergb_nonlinear";
+            case stormkit::gpu::color_space::bt2020_linear: return "color_space::bt2020_linear";
+            case stormkit::gpu::color_space::bt709_linear: return "color_space::bt709_linear";
+            case stormkit::gpu::color_space::bt709_nonlinear: return "color_space::bt709_nonlinear";
+            case stormkit::gpu::color_space::dci_p3_nonlinear: return "color_space::dci_p3_nonlinear";
+            case stormkit::gpu::color_space::display_native_amd: return "color_space::display_native_amd";
+            case stormkit::gpu::color_space::display_p3_linear: return "color_space::display_p3_linear";
+            case stormkit::gpu::color_space::display_p3_nonlinear: return "color_space::display_p3_nonlinear";
+            case stormkit::gpu::color_space::dolbyvision: return "color_space::dolbyvision";
+            case stormkit::gpu::color_space::extended_srgb_linear: return "color_space::extended_srgb_linear";
+            case stormkit::gpu::color_space::extended_srgb_nonlinear: return "color_space::extended_srgb_nonlinear";
+            case stormkit::gpu::color_space::hdr10_hlg: return "color_space::hdr10_hlg";
+            case stormkit::gpu::color_space::hdr10_st2084: return "color_space::hdr10_st2084";
+            case stormkit::gpu::color_space::pass_through: return "color_space::pass_through";
+            case stormkit::gpu::color_space::srgb_nonlinear: return "color_space::srgb_nonlinear";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<command_buffer_level>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::command_buffer_level::primary,
+            stormkit::gpu::command_buffer_level::secondary,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<command_buffer_level>>,
+                              VkCommandBufferLevel value,
+                              source_location_arg) noexcept -> command_buffer_level {
+        return static_cast<command_buffer_level>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkCommandBufferLevel>>,
+                              command_buffer_level value,
+                              source_location_arg) noexcept -> VkCommandBufferLevel {
+        return static_cast<VkCommandBufferLevel>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, command_buffer_level value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::command_buffer_level::primary: return "command_buffer_level::primary";
+            case stormkit::gpu::command_buffer_level::secondary: return "command_buffer_level::secondary";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, command_buffer_level value, source_location_arg) noexcept
+      -> string {
+        switch (value) {
+            case stormkit::gpu::command_buffer_level::primary: return "command_buffer_level::primary";
+            case stormkit::gpu::command_buffer_level::secondary: return "command_buffer_level::secondary";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<compare_operation>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::compare_operation::always,  stormkit::gpu::compare_operation::equal,
+            stormkit::gpu::compare_operation::greater, stormkit::gpu::compare_operation::greater_or_equal,
+            stormkit::gpu::compare_operation::less,    stormkit::gpu::compare_operation::less_or_equal,
+            stormkit::gpu::compare_operation::never,   stormkit::gpu::compare_operation::not_equal,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<compare_operation>>, VkCompareOp value, source_location_arg) noexcept
+      -> compare_operation {
+        return static_cast<compare_operation>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkCompareOp>>, compare_operation value, source_location_arg) noexcept
+      -> VkCompareOp {
+        return static_cast<VkCompareOp>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, compare_operation value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::compare_operation::always: return "compare_operation::always";
+            case stormkit::gpu::compare_operation::equal: return "compare_operation::equal";
+            case stormkit::gpu::compare_operation::greater: return "compare_operation::greater";
+            case stormkit::gpu::compare_operation::greater_or_equal: return "compare_operation::greater_or_equal";
+            case stormkit::gpu::compare_operation::less: return "compare_operation::less";
+            case stormkit::gpu::compare_operation::less_or_equal: return "compare_operation::less_or_equal";
+            case stormkit::gpu::compare_operation::never: return "compare_operation::never";
+            case stormkit::gpu::compare_operation::not_equal: return "compare_operation::not_equal";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, compare_operation value, source_location_arg) noexcept
+      -> string {
+        switch (value) {
+            case stormkit::gpu::compare_operation::always: return "compare_operation::always";
+            case stormkit::gpu::compare_operation::equal: return "compare_operation::equal";
+            case stormkit::gpu::compare_operation::greater: return "compare_operation::greater";
+            case stormkit::gpu::compare_operation::greater_or_equal: return "compare_operation::greater_or_equal";
+            case stormkit::gpu::compare_operation::less: return "compare_operation::less";
+            case stormkit::gpu::compare_operation::less_or_equal: return "compare_operation::less_or_equal";
+            case stormkit::gpu::compare_operation::never: return "compare_operation::never";
+            case stormkit::gpu::compare_operation::not_equal: return "compare_operation::not_equal";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<cull_mode_flag>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::cull_mode_flag::back,
+            stormkit::gpu::cull_mode_flag::front,
+            stormkit::gpu::cull_mode_flag::front_back,
+            stormkit::gpu::cull_mode_flag::none,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<cull_mode_flag>>, VkCullModeFlagBits value, source_location_arg) noexcept
+      -> cull_mode_flag {
+        return static_cast<cull_mode_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkCullModeFlagBits>>, cull_mode_flag value, source_location_arg) noexcept
+      -> VkCullModeFlagBits {
+        return static_cast<VkCullModeFlagBits>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<cull_mode_flag>>, VkFlags value, source_location_arg) noexcept
+      -> cull_mode_flag {
+        return static_cast<cull_mode_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, cull_mode_flag value, source_location_arg) noexcept -> VkFlags {
+        return static_cast<VkFlags>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, cull_mode_flag value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::cull_mode_flag::back: return "cull_mode_flag::back";
+            case stormkit::gpu::cull_mode_flag::front: return "cull_mode_flag::front";
+            case stormkit::gpu::cull_mode_flag::front_back: return "cull_mode_flag::front_back";
+            case stormkit::gpu::cull_mode_flag::none: return "cull_mode_flag::none";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, cull_mode_flag value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::cull_mode_flag::back: return "cull_mode_flag::back";
+            case stormkit::gpu::cull_mode_flag::front: return "cull_mode_flag::front";
+            case stormkit::gpu::cull_mode_flag::front_back: return "cull_mode_flag::front_back";
+            case stormkit::gpu::cull_mode_flag::none: return "cull_mode_flag::none";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<debug_object_type>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::debug_object_type::buffer,
+            stormkit::gpu::debug_object_type::buffer_view,
+            stormkit::gpu::debug_object_type::command_buffer,
+            stormkit::gpu::debug_object_type::command_pool,
+            stormkit::gpu::debug_object_type::debug_report_callback,
+            stormkit::gpu::debug_object_type::debug_utils_messenger,
+            stormkit::gpu::debug_object_type::descriptor_pool,
+            stormkit::gpu::debug_object_type::descriptor_set,
+            stormkit::gpu::debug_object_type::descriptor_set_layout,
+            stormkit::gpu::debug_object_type::device,
+            stormkit::gpu::debug_object_type::device_memory,
+            stormkit::gpu::debug_object_type::display,
+            stormkit::gpu::debug_object_type::event,
+            stormkit::gpu::debug_object_type::fence,
+            stormkit::gpu::debug_object_type::framebuffer,
+            stormkit::gpu::debug_object_type::image,
+            stormkit::gpu::debug_object_type::image_view,
+            stormkit::gpu::debug_object_type::instance,
+            stormkit::gpu::debug_object_type::physical_device,
+            stormkit::gpu::debug_object_type::pipeline,
+            stormkit::gpu::debug_object_type::pipeline_cache,
+            stormkit::gpu::debug_object_type::pipeline_layout,
+            stormkit::gpu::debug_object_type::query_pool,
+            stormkit::gpu::debug_object_type::queue,
+            stormkit::gpu::debug_object_type::render_pass,
+            stormkit::gpu::debug_object_type::sampler,
+            stormkit::gpu::debug_object_type::semaphore,
+            stormkit::gpu::debug_object_type::shader_module,
+            stormkit::gpu::debug_object_type::surface,
+            stormkit::gpu::debug_object_type::swapchain,
+            stormkit::gpu::debug_object_type::unknown,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<debug_object_type>>, VkObjectType value, source_location_arg) noexcept
+      -> debug_object_type {
+        return static_cast<debug_object_type>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkObjectType>>, debug_object_type value, source_location_arg) noexcept
+      -> VkObjectType {
+        return static_cast<VkObjectType>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, debug_object_type value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::debug_object_type::buffer: return "debug_object_type::buffer";
+            case stormkit::gpu::debug_object_type::buffer_view: return "debug_object_type::buffer_view";
+            case stormkit::gpu::debug_object_type::command_buffer: return "debug_object_type::command_buffer";
+            case stormkit::gpu::debug_object_type::command_pool: return "debug_object_type::command_pool";
+            case stormkit::gpu::debug_object_type::debug_report_callback: return "debug_object_type::debug_report_callback";
+            case stormkit::gpu::debug_object_type::debug_utils_messenger: return "debug_object_type::debug_utils_messenger";
+            case stormkit::gpu::debug_object_type::descriptor_pool: return "debug_object_type::descriptor_pool";
+            case stormkit::gpu::debug_object_type::descriptor_set: return "debug_object_type::descriptor_set";
+            case stormkit::gpu::debug_object_type::descriptor_set_layout: return "debug_object_type::descriptor_set_layout";
+            case stormkit::gpu::debug_object_type::device: return "debug_object_type::device";
+            case stormkit::gpu::debug_object_type::device_memory: return "debug_object_type::device_memory";
+            case stormkit::gpu::debug_object_type::display: return "debug_object_type::display";
+            case stormkit::gpu::debug_object_type::event: return "debug_object_type::event";
+            case stormkit::gpu::debug_object_type::fence: return "debug_object_type::fence";
+            case stormkit::gpu::debug_object_type::framebuffer: return "debug_object_type::framebuffer";
+            case stormkit::gpu::debug_object_type::image: return "debug_object_type::image";
+            case stormkit::gpu::debug_object_type::image_view: return "debug_object_type::image_view";
+            case stormkit::gpu::debug_object_type::instance: return "debug_object_type::instance";
+            case stormkit::gpu::debug_object_type::physical_device: return "debug_object_type::physical_device";
+            case stormkit::gpu::debug_object_type::pipeline: return "debug_object_type::pipeline";
+            case stormkit::gpu::debug_object_type::pipeline_cache: return "debug_object_type::pipeline_cache";
+            case stormkit::gpu::debug_object_type::pipeline_layout: return "debug_object_type::pipeline_layout";
+            case stormkit::gpu::debug_object_type::query_pool: return "debug_object_type::query_pool";
+            case stormkit::gpu::debug_object_type::queue: return "debug_object_type::queue";
+            case stormkit::gpu::debug_object_type::render_pass: return "debug_object_type::render_pass";
+            case stormkit::gpu::debug_object_type::sampler: return "debug_object_type::sampler";
+            case stormkit::gpu::debug_object_type::semaphore: return "debug_object_type::semaphore";
+            case stormkit::gpu::debug_object_type::shader_module: return "debug_object_type::shader_module";
+            case stormkit::gpu::debug_object_type::surface: return "debug_object_type::surface";
+            case stormkit::gpu::debug_object_type::swapchain: return "debug_object_type::swapchain";
+            case stormkit::gpu::debug_object_type::unknown: return "debug_object_type::unknown";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, debug_object_type value, source_location_arg) noexcept
+      -> string {
+        switch (value) {
+            case stormkit::gpu::debug_object_type::buffer: return "debug_object_type::buffer";
+            case stormkit::gpu::debug_object_type::buffer_view: return "debug_object_type::buffer_view";
+            case stormkit::gpu::debug_object_type::command_buffer: return "debug_object_type::command_buffer";
+            case stormkit::gpu::debug_object_type::command_pool: return "debug_object_type::command_pool";
+            case stormkit::gpu::debug_object_type::debug_report_callback: return "debug_object_type::debug_report_callback";
+            case stormkit::gpu::debug_object_type::debug_utils_messenger: return "debug_object_type::debug_utils_messenger";
+            case stormkit::gpu::debug_object_type::descriptor_pool: return "debug_object_type::descriptor_pool";
+            case stormkit::gpu::debug_object_type::descriptor_set: return "debug_object_type::descriptor_set";
+            case stormkit::gpu::debug_object_type::descriptor_set_layout: return "debug_object_type::descriptor_set_layout";
+            case stormkit::gpu::debug_object_type::device: return "debug_object_type::device";
+            case stormkit::gpu::debug_object_type::device_memory: return "debug_object_type::device_memory";
+            case stormkit::gpu::debug_object_type::display: return "debug_object_type::display";
+            case stormkit::gpu::debug_object_type::event: return "debug_object_type::event";
+            case stormkit::gpu::debug_object_type::fence: return "debug_object_type::fence";
+            case stormkit::gpu::debug_object_type::framebuffer: return "debug_object_type::framebuffer";
+            case stormkit::gpu::debug_object_type::image: return "debug_object_type::image";
+            case stormkit::gpu::debug_object_type::image_view: return "debug_object_type::image_view";
+            case stormkit::gpu::debug_object_type::instance: return "debug_object_type::instance";
+            case stormkit::gpu::debug_object_type::physical_device: return "debug_object_type::physical_device";
+            case stormkit::gpu::debug_object_type::pipeline: return "debug_object_type::pipeline";
+            case stormkit::gpu::debug_object_type::pipeline_cache: return "debug_object_type::pipeline_cache";
+            case stormkit::gpu::debug_object_type::pipeline_layout: return "debug_object_type::pipeline_layout";
+            case stormkit::gpu::debug_object_type::query_pool: return "debug_object_type::query_pool";
+            case stormkit::gpu::debug_object_type::queue: return "debug_object_type::queue";
+            case stormkit::gpu::debug_object_type::render_pass: return "debug_object_type::render_pass";
+            case stormkit::gpu::debug_object_type::sampler: return "debug_object_type::sampler";
+            case stormkit::gpu::debug_object_type::semaphore: return "debug_object_type::semaphore";
+            case stormkit::gpu::debug_object_type::shader_module: return "debug_object_type::shader_module";
+            case stormkit::gpu::debug_object_type::surface: return "debug_object_type::surface";
+            case stormkit::gpu::debug_object_type::swapchain: return "debug_object_type::swapchain";
+            case stormkit::gpu::debug_object_type::unknown: return "debug_object_type::unknown";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<dependency_flag>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::dependency_flag::by_region,
+            stormkit::gpu::dependency_flag::device_group,
+            stormkit::gpu::dependency_flag::none,
+            stormkit::gpu::dependency_flag::view_local,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<dependency_flag>>,
+                              VkDependencyFlagBits value,
+                              source_location_arg) noexcept -> dependency_flag {
+        return static_cast<dependency_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkDependencyFlagBits>>,
+                              dependency_flag value,
+                              source_location_arg) noexcept -> VkDependencyFlagBits {
+        return static_cast<VkDependencyFlagBits>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<dependency_flag>>, VkFlags value, source_location_arg) noexcept
+      -> dependency_flag {
+        return static_cast<dependency_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, dependency_flag value, source_location_arg) noexcept
+      -> VkFlags {
+        return static_cast<VkFlags>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, dependency_flag value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::dependency_flag::by_region: return "dependency_flag::by_region";
+            case stormkit::gpu::dependency_flag::device_group: return "dependency_flag::device_group";
+            case stormkit::gpu::dependency_flag::none: return "dependency_flag::none";
+            case stormkit::gpu::dependency_flag::view_local: return "dependency_flag::view_local";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, dependency_flag value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::dependency_flag::by_region: return "dependency_flag::by_region";
+            case stormkit::gpu::dependency_flag::device_group: return "dependency_flag::device_group";
+            case stormkit::gpu::dependency_flag::none: return "dependency_flag::none";
+            case stormkit::gpu::dependency_flag::view_local: return "dependency_flag::view_local";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<descriptor_type>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::descriptor_type::combined_image_sampler, stormkit::gpu::descriptor_type::input_attachment,
+            stormkit::gpu::descriptor_type::sampled_image,          stormkit::gpu::descriptor_type::sampler,
+            stormkit::gpu::descriptor_type::storage_buffer,         stormkit::gpu::descriptor_type::storage_buffer_dynamic,
+            stormkit::gpu::descriptor_type::storage_image,          stormkit::gpu::descriptor_type::storage_texel_buffer,
+            stormkit::gpu::descriptor_type::uniform_buffer,         stormkit::gpu::descriptor_type::uniform_buffer_dynamic,
+            stormkit::gpu::descriptor_type::uniform_texel_buffer,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<descriptor_type>>, VkDescriptorType value, source_location_arg) noexcept
+      -> descriptor_type {
+        return static_cast<descriptor_type>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkDescriptorType>>, descriptor_type value, source_location_arg) noexcept
+      -> VkDescriptorType {
+        return static_cast<VkDescriptorType>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, descriptor_type value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::descriptor_type::combined_image_sampler: return "descriptor_type::combined_image_sampler";
+            case stormkit::gpu::descriptor_type::input_attachment: return "descriptor_type::input_attachment";
+            case stormkit::gpu::descriptor_type::sampled_image: return "descriptor_type::sampled_image";
+            case stormkit::gpu::descriptor_type::sampler: return "descriptor_type::sampler";
+            case stormkit::gpu::descriptor_type::storage_buffer: return "descriptor_type::storage_buffer";
+            case stormkit::gpu::descriptor_type::storage_buffer_dynamic: return "descriptor_type::storage_buffer_dynamic";
+            case stormkit::gpu::descriptor_type::storage_image: return "descriptor_type::storage_image";
+            case stormkit::gpu::descriptor_type::storage_texel_buffer: return "descriptor_type::storage_texel_buffer";
+            case stormkit::gpu::descriptor_type::uniform_buffer: return "descriptor_type::uniform_buffer";
+            case stormkit::gpu::descriptor_type::uniform_buffer_dynamic: return "descriptor_type::uniform_buffer_dynamic";
+            case stormkit::gpu::descriptor_type::uniform_texel_buffer: return "descriptor_type::uniform_texel_buffer";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, descriptor_type value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::descriptor_type::combined_image_sampler: return "descriptor_type::combined_image_sampler";
+            case stormkit::gpu::descriptor_type::input_attachment: return "descriptor_type::input_attachment";
+            case stormkit::gpu::descriptor_type::sampled_image: return "descriptor_type::sampled_image";
+            case stormkit::gpu::descriptor_type::sampler: return "descriptor_type::sampler";
+            case stormkit::gpu::descriptor_type::storage_buffer: return "descriptor_type::storage_buffer";
+            case stormkit::gpu::descriptor_type::storage_buffer_dynamic: return "descriptor_type::storage_buffer_dynamic";
+            case stormkit::gpu::descriptor_type::storage_image: return "descriptor_type::storage_image";
+            case stormkit::gpu::descriptor_type::storage_texel_buffer: return "descriptor_type::storage_texel_buffer";
+            case stormkit::gpu::descriptor_type::uniform_buffer: return "descriptor_type::uniform_buffer";
+            case stormkit::gpu::descriptor_type::uniform_buffer_dynamic: return "descriptor_type::uniform_buffer_dynamic";
+            case stormkit::gpu::descriptor_type::uniform_texel_buffer: return "descriptor_type::uniform_texel_buffer";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<dynamic_state>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::dynamic_state::blend_constants,   stormkit::gpu::dynamic_state::depth_bias,
+            stormkit::gpu::dynamic_state::depth_bounds,      stormkit::gpu::dynamic_state::line_width,
+            stormkit::gpu::dynamic_state::scissor,           stormkit::gpu::dynamic_state::stencil_compare_mask,
+            stormkit::gpu::dynamic_state::stencil_reference, stormkit::gpu::dynamic_state::stencil_write_mask,
+            stormkit::gpu::dynamic_state::viewport,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<dynamic_state>>, VkDynamicState value, source_location_arg) noexcept
+      -> dynamic_state {
+        return static_cast<dynamic_state>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkDynamicState>>, dynamic_state value, source_location_arg) noexcept
+      -> VkDynamicState {
+        return static_cast<VkDynamicState>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, dynamic_state value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::dynamic_state::blend_constants: return "dynamic_state::blend_constants";
+            case stormkit::gpu::dynamic_state::depth_bias: return "dynamic_state::depth_bias";
+            case stormkit::gpu::dynamic_state::depth_bounds: return "dynamic_state::depth_bounds";
+            case stormkit::gpu::dynamic_state::line_width: return "dynamic_state::line_width";
+            case stormkit::gpu::dynamic_state::scissor: return "dynamic_state::scissor";
+            case stormkit::gpu::dynamic_state::stencil_compare_mask: return "dynamic_state::stencil_compare_mask";
+            case stormkit::gpu::dynamic_state::stencil_reference: return "dynamic_state::stencil_reference";
+            case stormkit::gpu::dynamic_state::stencil_write_mask: return "dynamic_state::stencil_write_mask";
+            case stormkit::gpu::dynamic_state::viewport: return "dynamic_state::viewport";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, dynamic_state value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::dynamic_state::blend_constants: return "dynamic_state::blend_constants";
+            case stormkit::gpu::dynamic_state::depth_bias: return "dynamic_state::depth_bias";
+            case stormkit::gpu::dynamic_state::depth_bounds: return "dynamic_state::depth_bounds";
+            case stormkit::gpu::dynamic_state::line_width: return "dynamic_state::line_width";
+            case stormkit::gpu::dynamic_state::scissor: return "dynamic_state::scissor";
+            case stormkit::gpu::dynamic_state::stencil_compare_mask: return "dynamic_state::stencil_compare_mask";
+            case stormkit::gpu::dynamic_state::stencil_reference: return "dynamic_state::stencil_reference";
+            case stormkit::gpu::dynamic_state::stencil_write_mask: return "dynamic_state::stencil_write_mask";
+            case stormkit::gpu::dynamic_state::viewport: return "dynamic_state::viewport";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<filter>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::filter::cubic_img,
+            stormkit::gpu::filter::linear,
+            stormkit::gpu::filter::nearest,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<filter>>, VkFilter value, source_location_arg) noexcept -> filter {
+        return static_cast<filter>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkFilter>>, filter value, source_location_arg) noexcept -> VkFilter {
+        return static_cast<VkFilter>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, filter value, source_location_arg) noexcept -> string_view {
+        switch (value) {
+            case stormkit::gpu::filter::cubic_img: return "filter::cubic_img";
+            case stormkit::gpu::filter::linear: return "filter::linear";
+            case stormkit::gpu::filter::nearest: return "filter::nearest";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, filter value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::filter::cubic_img: return "filter::cubic_img";
+            case stormkit::gpu::filter::linear: return "filter::linear";
+            case stormkit::gpu::filter::nearest: return "filter::nearest";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<format_feature_flag>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::format_feature_flag::blit_dst,
+            stormkit::gpu::format_feature_flag::blit_src,
+            stormkit::gpu::format_feature_flag::color_attachment,
+            stormkit::gpu::format_feature_flag::color_attachment_blend,
+            stormkit::gpu::format_feature_flag::cosited_chroma_samples,
+            stormkit::gpu::format_feature_flag::depth_stencil_attachment,
+            stormkit::gpu::format_feature_flag::disjoint,
+            stormkit::gpu::format_feature_flag::midpoint_chroma_samples,
+            stormkit::gpu::format_feature_flag::sampled_image,
+            stormkit::gpu::format_feature_flag::sampled_image_filter_linear,
+            stormkit::gpu::format_feature_flag::sampled_image_filter_minmax,
+            stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_chroma_reconstruction_explicit,
+            stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_chroma_reconstruction_explicit_forceable,
+            stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_linear_filter,
+            stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_separate_reconstruction_filter,
+            stormkit::gpu::format_feature_flag::storage_image,
+            stormkit::gpu::format_feature_flag::storage_image_atomic,
+            stormkit::gpu::format_feature_flag::storage_texel_buffer,
+            stormkit::gpu::format_feature_flag::storage_texel_buffer_atomic,
+            stormkit::gpu::format_feature_flag::transfer_dst,
+            stormkit::gpu::format_feature_flag::transfer_src,
+            stormkit::gpu::format_feature_flag::uniform_texel_buffer,
+            stormkit::gpu::format_feature_flag::vertex_buffer,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<format_feature_flag>>,
+                              VkFormatFeatureFlagBits value,
+                              source_location_arg) noexcept -> format_feature_flag {
+        return static_cast<format_feature_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkFormatFeatureFlagBits>>,
+                              format_feature_flag value,
+                              source_location_arg) noexcept -> VkFormatFeatureFlagBits {
+        return static_cast<VkFormatFeatureFlagBits>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<format_feature_flag>>, VkFlags value, source_location_arg) noexcept
+      -> format_feature_flag {
+        return static_cast<format_feature_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, format_feature_flag value, source_location_arg) noexcept
+      -> VkFlags {
+        return static_cast<VkFlags>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, format_feature_flag value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::format_feature_flag::blit_dst: return "format_feature_flag::blit_dst";
+            case stormkit::gpu::format_feature_flag::blit_src: return "format_feature_flag::blit_src";
+            case stormkit::gpu::format_feature_flag::color_attachment: return "format_feature_flag::color_attachment";
+            case stormkit::gpu::format_feature_flag::color_attachment_blend: return "format_feature_flag::color_attachment_blend";
+            case stormkit::gpu::format_feature_flag::cosited_chroma_samples: return "format_feature_flag::cosited_chroma_samples";
+            case stormkit::gpu::format_feature_flag::depth_stencil_attachment:
+                return "format_feature_flag::depth_stencil_attachment";
+            case stormkit::gpu::format_feature_flag::disjoint: return "format_feature_flag::disjoint";
+            case stormkit::gpu::format_feature_flag::midpoint_chroma_samples:
+                return "format_feature_flag::midpoint_chroma_samples";
+            case stormkit::gpu::format_feature_flag::sampled_image: return "format_feature_flag::sampled_image";
+            case stormkit::gpu::format_feature_flag::sampled_image_filter_linear:
+                return "format_feature_flag::sampled_image_filter_linear";
+            case stormkit::gpu::format_feature_flag::sampled_image_filter_minmax:
+                return "format_feature_flag::sampled_image_filter_minmax";
+            case stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_chroma_reconstruction_explicit:
+                return "format_feature_flag::sampled_image_ycbcr_conversion_chroma_reconstruction_explicit";
+            case stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_chroma_reconstruction_explicit_forceable:
+                return "format_feature_flag::sampled_image_ycbcr_conversion_chroma_reconstruction_explicit_forceable";
+            case stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_linear_filter:
+                return "format_feature_flag::sampled_image_ycbcr_conversion_linear_filter";
+            case stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_separate_reconstruction_filter:
+                return "format_feature_flag::sampled_image_ycbcr_conversion_separate_reconstruction_filter";
+            case stormkit::gpu::format_feature_flag::storage_image: return "format_feature_flag::storage_image";
+            case stormkit::gpu::format_feature_flag::storage_image_atomic: return "format_feature_flag::storage_image_atomic";
+            case stormkit::gpu::format_feature_flag::storage_texel_buffer: return "format_feature_flag::storage_texel_buffer";
+            case stormkit::gpu::format_feature_flag::storage_texel_buffer_atomic:
+                return "format_feature_flag::storage_texel_buffer_atomic";
+            case stormkit::gpu::format_feature_flag::transfer_dst: return "format_feature_flag::transfer_dst";
+            case stormkit::gpu::format_feature_flag::transfer_src: return "format_feature_flag::transfer_src";
+            case stormkit::gpu::format_feature_flag::uniform_texel_buffer: return "format_feature_flag::uniform_texel_buffer";
+            case stormkit::gpu::format_feature_flag::vertex_buffer: return "format_feature_flag::vertex_buffer";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, format_feature_flag value, source_location_arg) noexcept
+      -> string {
+        switch (value) {
+            case stormkit::gpu::format_feature_flag::blit_dst: return "format_feature_flag::blit_dst";
+            case stormkit::gpu::format_feature_flag::blit_src: return "format_feature_flag::blit_src";
+            case stormkit::gpu::format_feature_flag::color_attachment: return "format_feature_flag::color_attachment";
+            case stormkit::gpu::format_feature_flag::color_attachment_blend: return "format_feature_flag::color_attachment_blend";
+            case stormkit::gpu::format_feature_flag::cosited_chroma_samples: return "format_feature_flag::cosited_chroma_samples";
+            case stormkit::gpu::format_feature_flag::depth_stencil_attachment:
+                return "format_feature_flag::depth_stencil_attachment";
+            case stormkit::gpu::format_feature_flag::disjoint: return "format_feature_flag::disjoint";
+            case stormkit::gpu::format_feature_flag::midpoint_chroma_samples:
+                return "format_feature_flag::midpoint_chroma_samples";
+            case stormkit::gpu::format_feature_flag::sampled_image: return "format_feature_flag::sampled_image";
+            case stormkit::gpu::format_feature_flag::sampled_image_filter_linear:
+                return "format_feature_flag::sampled_image_filter_linear";
+            case stormkit::gpu::format_feature_flag::sampled_image_filter_minmax:
+                return "format_feature_flag::sampled_image_filter_minmax";
+            case stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_chroma_reconstruction_explicit:
+                return "format_feature_flag::sampled_image_ycbcr_conversion_chroma_reconstruction_explicit";
+            case stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_chroma_reconstruction_explicit_forceable:
+                return "format_feature_flag::sampled_image_ycbcr_conversion_chroma_reconstruction_explicit_forceable";
+            case stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_linear_filter:
+                return "format_feature_flag::sampled_image_ycbcr_conversion_linear_filter";
+            case stormkit::gpu::format_feature_flag::sampled_image_ycbcr_conversion_separate_reconstruction_filter:
+                return "format_feature_flag::sampled_image_ycbcr_conversion_separate_reconstruction_filter";
+            case stormkit::gpu::format_feature_flag::storage_image: return "format_feature_flag::storage_image";
+            case stormkit::gpu::format_feature_flag::storage_image_atomic: return "format_feature_flag::storage_image_atomic";
+            case stormkit::gpu::format_feature_flag::storage_texel_buffer: return "format_feature_flag::storage_texel_buffer";
+            case stormkit::gpu::format_feature_flag::storage_texel_buffer_atomic:
+                return "format_feature_flag::storage_texel_buffer_atomic";
+            case stormkit::gpu::format_feature_flag::transfer_dst: return "format_feature_flag::transfer_dst";
+            case stormkit::gpu::format_feature_flag::transfer_src: return "format_feature_flag::transfer_src";
+            case stormkit::gpu::format_feature_flag::uniform_texel_buffer: return "format_feature_flag::uniform_texel_buffer";
+            case stormkit::gpu::format_feature_flag::vertex_buffer: return "format_feature_flag::vertex_buffer";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<front_face>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::front_face::clockwise,
+            stormkit::gpu::front_face::counter_clockwise,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<front_face>>, VkFrontFace value, source_location_arg) noexcept
+      -> front_face {
+        return static_cast<front_face>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkFrontFace>>, front_face value, source_location_arg) noexcept
+      -> VkFrontFace {
+        return static_cast<VkFrontFace>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, front_face value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::front_face::clockwise: return "front_face::clockwise";
+            case stormkit::gpu::front_face::counter_clockwise: return "front_face::counter_clockwise";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, front_face value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::front_face::clockwise: return "front_face::clockwise";
+            case stormkit::gpu::front_face::counter_clockwise: return "front_face::counter_clockwise";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<geometry_flag>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::geometry_flag::no_duplicate_any_hit_invocation,
+            stormkit::gpu::geometry_flag::opaque,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<geometry_flag>>, VkGeometryFlagBitsKHR value, source_location_arg) noexcept
+      -> geometry_flag {
+        return static_cast<geometry_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkGeometryFlagBitsKHR>>, geometry_flag value, source_location_arg) noexcept
+      -> VkGeometryFlagBitsKHR {
+        return static_cast<VkGeometryFlagBitsKHR>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<geometry_flag>>, VkFlags value, source_location_arg) noexcept
+      -> geometry_flag {
+        return static_cast<geometry_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, geometry_flag value, source_location_arg) noexcept -> VkFlags {
+        return static_cast<VkFlags>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, geometry_flag value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::geometry_flag::no_duplicate_any_hit_invocation:
+                return "geometry_flag::no_duplicate_any_hit_invocation";
+            case stormkit::gpu::geometry_flag::opaque: return "geometry_flag::opaque";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, geometry_flag value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::geometry_flag::no_duplicate_any_hit_invocation:
+                return "geometry_flag::no_duplicate_any_hit_invocation";
+            case stormkit::gpu::geometry_flag::opaque: return "geometry_flag::opaque";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<geometry_type>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::geometry_type::aabbs,
+            stormkit::gpu::geometry_type::instances,
+            stormkit::gpu::geometry_type::triangles,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<geometry_type>>, VkGeometryTypeKHR value, source_location_arg) noexcept
+      -> geometry_type {
+        return static_cast<geometry_type>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkGeometryTypeKHR>>, geometry_type value, source_location_arg) noexcept
+      -> VkGeometryTypeKHR {
+        return static_cast<VkGeometryTypeKHR>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, geometry_type value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::geometry_type::aabbs: return "geometry_type::aabbs";
+            case stormkit::gpu::geometry_type::instances: return "geometry_type::instances";
+            case stormkit::gpu::geometry_type::triangles: return "geometry_type::triangles";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, geometry_type value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::geometry_type::aabbs: return "geometry_type::aabbs";
+            case stormkit::gpu::geometry_type::instances: return "geometry_type::instances";
+            case stormkit::gpu::geometry_type::triangles: return "geometry_type::triangles";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<image_aspect_flag>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::image_aspect_flag::color,
+            stormkit::gpu::image_aspect_flag::depth,
+            stormkit::gpu::image_aspect_flag::none,
+            stormkit::gpu::image_aspect_flag::stencil,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<image_aspect_flag>>,
+                              VkImageAspectFlagBits value,
+                              source_location_arg) noexcept -> image_aspect_flag {
+        return static_cast<image_aspect_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkImageAspectFlagBits>>,
+                              image_aspect_flag value,
+                              source_location_arg) noexcept -> VkImageAspectFlagBits {
+        return static_cast<VkImageAspectFlagBits>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<image_aspect_flag>>, VkFlags value, source_location_arg) noexcept
+      -> image_aspect_flag {
+        return static_cast<image_aspect_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, image_aspect_flag value, source_location_arg) noexcept
+      -> VkFlags {
+        return static_cast<VkFlags>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, image_aspect_flag value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::image_aspect_flag::color: return "image_aspect_flag::color";
+            case stormkit::gpu::image_aspect_flag::depth: return "image_aspect_flag::depth";
+            case stormkit::gpu::image_aspect_flag::none: return "image_aspect_flag::none";
+            case stormkit::gpu::image_aspect_flag::stencil: return "image_aspect_flag::stencil";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, image_aspect_flag value, source_location_arg) noexcept
+      -> string {
+        switch (value) {
+            case stormkit::gpu::image_aspect_flag::color: return "image_aspect_flag::color";
+            case stormkit::gpu::image_aspect_flag::depth: return "image_aspect_flag::depth";
+            case stormkit::gpu::image_aspect_flag::none: return "image_aspect_flag::none";
+            case stormkit::gpu::image_aspect_flag::stencil: return "image_aspect_flag::stencil";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<image_create_flag>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::image_create_flag::alias,
+            stormkit::gpu::image_create_flag::array_2d_compatible,
+            stormkit::gpu::image_create_flag::block_texel_view_compatible,
+            stormkit::gpu::image_create_flag::cube_compatible,
+            stormkit::gpu::image_create_flag::disjoint,
+            stormkit::gpu::image_create_flag::extended_usage,
+            stormkit::gpu::image_create_flag::mutable_format,
+            stormkit::gpu::image_create_flag::none,
+            stormkit::gpu::image_create_flag::protected_,
+            stormkit::gpu::image_create_flag::sparse_aliased,
+            stormkit::gpu::image_create_flag::sparse_binding,
+            stormkit::gpu::image_create_flag::sparse_residency,
+            stormkit::gpu::image_create_flag::split_instance_bind_regions,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<image_create_flag>>,
+                              VkImageCreateFlagBits value,
+                              source_location_arg) noexcept -> image_create_flag {
+        return static_cast<image_create_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkImageCreateFlagBits>>,
+                              image_create_flag value,
+                              source_location_arg) noexcept -> VkImageCreateFlagBits {
+        return static_cast<VkImageCreateFlagBits>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<image_create_flag>>, VkFlags value, source_location_arg) noexcept
+      -> image_create_flag {
+        return static_cast<image_create_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, image_create_flag value, source_location_arg) noexcept
+      -> VkFlags {
+        return static_cast<VkFlags>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, image_create_flag value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::image_create_flag::alias: return "image_create_flag::alias";
+            case stormkit::gpu::image_create_flag::array_2d_compatible: return "image_create_flag::array_2d_compatible";
+            case stormkit::gpu::image_create_flag::block_texel_view_compatible:
+                return "image_create_flag::block_texel_view_compatible";
+            case stormkit::gpu::image_create_flag::cube_compatible: return "image_create_flag::cube_compatible";
+            case stormkit::gpu::image_create_flag::disjoint: return "image_create_flag::disjoint";
+            case stormkit::gpu::image_create_flag::extended_usage: return "image_create_flag::extended_usage";
+            case stormkit::gpu::image_create_flag::mutable_format: return "image_create_flag::mutable_format";
+            case stormkit::gpu::image_create_flag::none: return "image_create_flag::none";
+            case stormkit::gpu::image_create_flag::protected_: return "image_create_flag::protected_";
+            case stormkit::gpu::image_create_flag::sparse_aliased: return "image_create_flag::sparse_aliased";
+            case stormkit::gpu::image_create_flag::sparse_binding: return "image_create_flag::sparse_binding";
+            case stormkit::gpu::image_create_flag::sparse_residency: return "image_create_flag::sparse_residency";
+            case stormkit::gpu::image_create_flag::split_instance_bind_regions:
+                return "image_create_flag::split_instance_bind_regions";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, image_create_flag value, source_location_arg) noexcept
+      -> string {
+        switch (value) {
+            case stormkit::gpu::image_create_flag::alias: return "image_create_flag::alias";
+            case stormkit::gpu::image_create_flag::array_2d_compatible: return "image_create_flag::array_2d_compatible";
+            case stormkit::gpu::image_create_flag::block_texel_view_compatible:
+                return "image_create_flag::block_texel_view_compatible";
+            case stormkit::gpu::image_create_flag::cube_compatible: return "image_create_flag::cube_compatible";
+            case stormkit::gpu::image_create_flag::disjoint: return "image_create_flag::disjoint";
+            case stormkit::gpu::image_create_flag::extended_usage: return "image_create_flag::extended_usage";
+            case stormkit::gpu::image_create_flag::mutable_format: return "image_create_flag::mutable_format";
+            case stormkit::gpu::image_create_flag::none: return "image_create_flag::none";
+            case stormkit::gpu::image_create_flag::protected_: return "image_create_flag::protected_";
+            case stormkit::gpu::image_create_flag::sparse_aliased: return "image_create_flag::sparse_aliased";
+            case stormkit::gpu::image_create_flag::sparse_binding: return "image_create_flag::sparse_binding";
+            case stormkit::gpu::image_create_flag::sparse_residency: return "image_create_flag::sparse_residency";
+            case stormkit::gpu::image_create_flag::split_instance_bind_regions:
+                return "image_create_flag::split_instance_bind_regions";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<image_layout>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::image_layout::attachment_optimal,
+            stormkit::gpu::image_layout::color_attachment_optimal,
+            stormkit::gpu::image_layout::depth_attachment_stencil_read_only_optimal,
+            stormkit::gpu::image_layout::depth_read_only_stencil_attachment_optimal,
+            stormkit::gpu::image_layout::depth_stencil_attachment_optimal,
+            stormkit::gpu::image_layout::depth_stencil_read_only_optimal,
+            stormkit::gpu::image_layout::general,
+            stormkit::gpu::image_layout::preinitialized,
+            stormkit::gpu::image_layout::present_src,
+            stormkit::gpu::image_layout::shader_read_only_optimal,
+            stormkit::gpu::image_layout::shared_present,
+            stormkit::gpu::image_layout::transfer_dst_optimal,
+            stormkit::gpu::image_layout::transfer_src_optimal,
+            stormkit::gpu::image_layout::undefined,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<image_layout>>, VkImageLayout value, source_location_arg) noexcept
+      -> image_layout {
+        return static_cast<image_layout>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkImageLayout>>, image_layout value, source_location_arg) noexcept
+      -> VkImageLayout {
+        return static_cast<VkImageLayout>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, image_layout value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::image_layout::attachment_optimal: return "image_layout::attachment_optimal";
+            case stormkit::gpu::image_layout::color_attachment_optimal: return "image_layout::color_attachment_optimal";
+            case stormkit::gpu::image_layout::depth_attachment_stencil_read_only_optimal:
+                return "image_layout::depth_attachment_stencil_read_only_optimal";
+            case stormkit::gpu::image_layout::depth_read_only_stencil_attachment_optimal:
+                return "image_layout::depth_read_only_stencil_attachment_optimal";
+            case stormkit::gpu::image_layout::depth_stencil_attachment_optimal:
+                return "image_layout::depth_stencil_attachment_optimal";
+            case stormkit::gpu::image_layout::depth_stencil_read_only_optimal:
+                return "image_layout::depth_stencil_read_only_optimal";
+            case stormkit::gpu::image_layout::general: return "image_layout::general";
+            case stormkit::gpu::image_layout::preinitialized: return "image_layout::preinitialized";
+            case stormkit::gpu::image_layout::present_src: return "image_layout::present_src";
+            case stormkit::gpu::image_layout::shader_read_only_optimal: return "image_layout::shader_read_only_optimal";
+            case stormkit::gpu::image_layout::shared_present: return "image_layout::shared_present";
+            case stormkit::gpu::image_layout::transfer_dst_optimal: return "image_layout::transfer_dst_optimal";
+            case stormkit::gpu::image_layout::transfer_src_optimal: return "image_layout::transfer_src_optimal";
+            case stormkit::gpu::image_layout::undefined: return "image_layout::undefined";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, image_layout value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::image_layout::attachment_optimal: return "image_layout::attachment_optimal";
+            case stormkit::gpu::image_layout::color_attachment_optimal: return "image_layout::color_attachment_optimal";
+            case stormkit::gpu::image_layout::depth_attachment_stencil_read_only_optimal:
+                return "image_layout::depth_attachment_stencil_read_only_optimal";
+            case stormkit::gpu::image_layout::depth_read_only_stencil_attachment_optimal:
+                return "image_layout::depth_read_only_stencil_attachment_optimal";
+            case stormkit::gpu::image_layout::depth_stencil_attachment_optimal:
+                return "image_layout::depth_stencil_attachment_optimal";
+            case stormkit::gpu::image_layout::depth_stencil_read_only_optimal:
+                return "image_layout::depth_stencil_read_only_optimal";
+            case stormkit::gpu::image_layout::general: return "image_layout::general";
+            case stormkit::gpu::image_layout::preinitialized: return "image_layout::preinitialized";
+            case stormkit::gpu::image_layout::present_src: return "image_layout::present_src";
+            case stormkit::gpu::image_layout::shader_read_only_optimal: return "image_layout::shader_read_only_optimal";
+            case stormkit::gpu::image_layout::shared_present: return "image_layout::shared_present";
+            case stormkit::gpu::image_layout::transfer_dst_optimal: return "image_layout::transfer_dst_optimal";
+            case stormkit::gpu::image_layout::transfer_src_optimal: return "image_layout::transfer_src_optimal";
+            case stormkit::gpu::image_layout::undefined: return "image_layout::undefined";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<image_tiling>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::image_tiling::linear,
+            stormkit::gpu::image_tiling::optimal,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<image_tiling>>, VkImageTiling value, source_location_arg) noexcept
+      -> image_tiling {
+        return static_cast<image_tiling>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkImageTiling>>, image_tiling value, source_location_arg) noexcept
+      -> VkImageTiling {
+        return static_cast<VkImageTiling>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, image_tiling value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::image_tiling::linear: return "image_tiling::linear";
+            case stormkit::gpu::image_tiling::optimal: return "image_tiling::optimal";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, image_tiling value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::image_tiling::linear: return "image_tiling::linear";
+            case stormkit::gpu::image_tiling::optimal: return "image_tiling::optimal";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<image_type>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::image_type::t1d,
+            stormkit::gpu::image_type::t2d,
+            stormkit::gpu::image_type::t3d,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<image_type>>, VkImageType value, source_location_arg) noexcept
+      -> image_type {
+        return static_cast<image_type>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkImageType>>, image_type value, source_location_arg) noexcept
+      -> VkImageType {
+        return static_cast<VkImageType>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, image_type value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::image_type::t1d: return "image_type::t1d";
+            case stormkit::gpu::image_type::t2d: return "image_type::t2d";
+            case stormkit::gpu::image_type::t3d: return "image_type::t3d";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, image_type value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::image_type::t1d: return "image_type::t1d";
+            case stormkit::gpu::image_type::t2d: return "image_type::t2d";
+            case stormkit::gpu::image_type::t3d: return "image_type::t3d";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<image_usage_flag>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::image_usage_flag::color_attachment, stormkit::gpu::image_usage_flag::depth_stencil_attachment,
+            stormkit::gpu::image_usage_flag::input_attachment, stormkit::gpu::image_usage_flag::sampled,
+            stormkit::gpu::image_usage_flag::storage,          stormkit::gpu::image_usage_flag::transfer_dst,
+            stormkit::gpu::image_usage_flag::transfer_src,     stormkit::gpu::image_usage_flag::transient_attachment,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<image_usage_flag>>,
+                              VkImageUsageFlagBits value,
+                              source_location_arg) noexcept -> image_usage_flag {
+        return static_cast<image_usage_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkImageUsageFlagBits>>,
+                              image_usage_flag value,
+                              source_location_arg) noexcept -> VkImageUsageFlagBits {
+        return static_cast<VkImageUsageFlagBits>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<image_usage_flag>>, VkFlags value, source_location_arg) noexcept
+      -> image_usage_flag {
+        return static_cast<image_usage_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, image_usage_flag value, source_location_arg) noexcept
+      -> VkFlags {
+        return static_cast<VkFlags>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, image_usage_flag value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::image_usage_flag::color_attachment: return "image_usage_flag::color_attachment";
+            case stormkit::gpu::image_usage_flag::depth_stencil_attachment: return "image_usage_flag::depth_stencil_attachment";
+            case stormkit::gpu::image_usage_flag::input_attachment: return "image_usage_flag::input_attachment";
+            case stormkit::gpu::image_usage_flag::sampled: return "image_usage_flag::sampled";
+            case stormkit::gpu::image_usage_flag::storage: return "image_usage_flag::storage";
+            case stormkit::gpu::image_usage_flag::transfer_dst: return "image_usage_flag::transfer_dst";
+            case stormkit::gpu::image_usage_flag::transfer_src: return "image_usage_flag::transfer_src";
+            case stormkit::gpu::image_usage_flag::transient_attachment: return "image_usage_flag::transient_attachment";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, image_usage_flag value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::image_usage_flag::color_attachment: return "image_usage_flag::color_attachment";
+            case stormkit::gpu::image_usage_flag::depth_stencil_attachment: return "image_usage_flag::depth_stencil_attachment";
+            case stormkit::gpu::image_usage_flag::input_attachment: return "image_usage_flag::input_attachment";
+            case stormkit::gpu::image_usage_flag::sampled: return "image_usage_flag::sampled";
+            case stormkit::gpu::image_usage_flag::storage: return "image_usage_flag::storage";
+            case stormkit::gpu::image_usage_flag::transfer_dst: return "image_usage_flag::transfer_dst";
+            case stormkit::gpu::image_usage_flag::transfer_src: return "image_usage_flag::transfer_src";
+            case stormkit::gpu::image_usage_flag::transient_attachment: return "image_usage_flag::transient_attachment";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<image_view_type>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::image_view_type::cube, stormkit::gpu::image_view_type::cube_array,
+            stormkit::gpu::image_view_type::t1d,  stormkit::gpu::image_view_type::t1d_array,
+            stormkit::gpu::image_view_type::t2d,  stormkit::gpu::image_view_type::t2d_array,
+            stormkit::gpu::image_view_type::t3d,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<image_view_type>>, VkImageViewType value, source_location_arg) noexcept
+      -> image_view_type {
+        return static_cast<image_view_type>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkImageViewType>>, image_view_type value, source_location_arg) noexcept
+      -> VkImageViewType {
+        return static_cast<VkImageViewType>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, image_view_type value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::image_view_type::cube: return "image_view_type::cube";
+            case stormkit::gpu::image_view_type::cube_array: return "image_view_type::cube_array";
+            case stormkit::gpu::image_view_type::t1d: return "image_view_type::t1d";
+            case stormkit::gpu::image_view_type::t1d_array: return "image_view_type::t1d_array";
+            case stormkit::gpu::image_view_type::t2d: return "image_view_type::t2d";
+            case stormkit::gpu::image_view_type::t2d_array: return "image_view_type::t2d_array";
+            case stormkit::gpu::image_view_type::t3d: return "image_view_type::t3d";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, image_view_type value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::image_view_type::cube: return "image_view_type::cube";
+            case stormkit::gpu::image_view_type::cube_array: return "image_view_type::cube_array";
+            case stormkit::gpu::image_view_type::t1d: return "image_view_type::t1d";
+            case stormkit::gpu::image_view_type::t1d_array: return "image_view_type::t1d_array";
+            case stormkit::gpu::image_view_type::t2d: return "image_view_type::t2d";
+            case stormkit::gpu::image_view_type::t2d_array: return "image_view_type::t2d_array";
+            case stormkit::gpu::image_view_type::t3d: return "image_view_type::t3d";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<logic_operation>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::logic_operation::and_,        stormkit::gpu::logic_operation::and_inverted,
+            stormkit::gpu::logic_operation::and_reverse, stormkit::gpu::logic_operation::clear,
+            stormkit::gpu::logic_operation::copy,        stormkit::gpu::logic_operation::copy_inverted,
+            stormkit::gpu::logic_operation::equivalent,  stormkit::gpu::logic_operation::invert,
+            stormkit::gpu::logic_operation::nand,        stormkit::gpu::logic_operation::no_op,
+            stormkit::gpu::logic_operation::nor,         stormkit::gpu::logic_operation::or_,
+            stormkit::gpu::logic_operation::or_inverted, stormkit::gpu::logic_operation::or_reverse,
+            stormkit::gpu::logic_operation::set,         stormkit::gpu::logic_operation::xor_,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<logic_operation>>, VkLogicOp value, source_location_arg) noexcept
+      -> logic_operation {
+        return static_cast<logic_operation>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkLogicOp>>, logic_operation value, source_location_arg) noexcept
+      -> VkLogicOp {
+        return static_cast<VkLogicOp>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, logic_operation value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::logic_operation::and_: return "logic_operation::and_";
+            case stormkit::gpu::logic_operation::and_inverted: return "logic_operation::and_inverted";
+            case stormkit::gpu::logic_operation::and_reverse: return "logic_operation::and_reverse";
+            case stormkit::gpu::logic_operation::clear: return "logic_operation::clear";
+            case stormkit::gpu::logic_operation::copy: return "logic_operation::copy";
+            case stormkit::gpu::logic_operation::copy_inverted: return "logic_operation::copy_inverted";
+            case stormkit::gpu::logic_operation::equivalent: return "logic_operation::equivalent";
+            case stormkit::gpu::logic_operation::invert: return "logic_operation::invert";
+            case stormkit::gpu::logic_operation::nand: return "logic_operation::nand";
+            case stormkit::gpu::logic_operation::no_op: return "logic_operation::no_op";
+            case stormkit::gpu::logic_operation::nor: return "logic_operation::nor";
+            case stormkit::gpu::logic_operation::or_: return "logic_operation::or_";
+            case stormkit::gpu::logic_operation::or_inverted: return "logic_operation::or_inverted";
+            case stormkit::gpu::logic_operation::or_reverse: return "logic_operation::or_reverse";
+            case stormkit::gpu::logic_operation::set: return "logic_operation::set";
+            case stormkit::gpu::logic_operation::xor_: return "logic_operation::xor_";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, logic_operation value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::logic_operation::and_: return "logic_operation::and_";
+            case stormkit::gpu::logic_operation::and_inverted: return "logic_operation::and_inverted";
+            case stormkit::gpu::logic_operation::and_reverse: return "logic_operation::and_reverse";
+            case stormkit::gpu::logic_operation::clear: return "logic_operation::clear";
+            case stormkit::gpu::logic_operation::copy: return "logic_operation::copy";
+            case stormkit::gpu::logic_operation::copy_inverted: return "logic_operation::copy_inverted";
+            case stormkit::gpu::logic_operation::equivalent: return "logic_operation::equivalent";
+            case stormkit::gpu::logic_operation::invert: return "logic_operation::invert";
+            case stormkit::gpu::logic_operation::nand: return "logic_operation::nand";
+            case stormkit::gpu::logic_operation::no_op: return "logic_operation::no_op";
+            case stormkit::gpu::logic_operation::nor: return "logic_operation::nor";
+            case stormkit::gpu::logic_operation::or_: return "logic_operation::or_";
+            case stormkit::gpu::logic_operation::or_inverted: return "logic_operation::or_inverted";
+            case stormkit::gpu::logic_operation::or_reverse: return "logic_operation::or_reverse";
+            case stormkit::gpu::logic_operation::set: return "logic_operation::set";
+            case stormkit::gpu::logic_operation::xor_: return "logic_operation::xor_";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<memory_property_flag>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::memory_property_flag::device_local,
+            stormkit::gpu::memory_property_flag::host_cached,
+            stormkit::gpu::memory_property_flag::host_coherent,
+            stormkit::gpu::memory_property_flag::host_visible,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<memory_property_flag>>,
+                              VkMemoryPropertyFlagBits value,
+                              source_location_arg) noexcept -> memory_property_flag {
+        return static_cast<memory_property_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkMemoryPropertyFlagBits>>,
+                              memory_property_flag value,
+                              source_location_arg) noexcept -> VkMemoryPropertyFlagBits {
+        return static_cast<VkMemoryPropertyFlagBits>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<memory_property_flag>>, VkFlags value, source_location_arg) noexcept
+      -> memory_property_flag {
+        return static_cast<memory_property_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, memory_property_flag value, source_location_arg) noexcept
+      -> VkFlags {
+        return static_cast<VkFlags>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, memory_property_flag value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::memory_property_flag::device_local: return "memory_property_flag::device_local";
+            case stormkit::gpu::memory_property_flag::host_cached: return "memory_property_flag::host_cached";
+            case stormkit::gpu::memory_property_flag::host_coherent: return "memory_property_flag::host_coherent";
+            case stormkit::gpu::memory_property_flag::host_visible: return "memory_property_flag::host_visible";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, memory_property_flag value, source_location_arg) noexcept
+      -> string {
+        switch (value) {
+            case stormkit::gpu::memory_property_flag::device_local: return "memory_property_flag::device_local";
+            case stormkit::gpu::memory_property_flag::host_cached: return "memory_property_flag::host_cached";
+            case stormkit::gpu::memory_property_flag::host_coherent: return "memory_property_flag::host_coherent";
+            case stormkit::gpu::memory_property_flag::host_visible: return "memory_property_flag::host_visible";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<physical_device_type>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::physical_device_type::cpu,
+            stormkit::gpu::physical_device_type::discrete_gpu,
+            stormkit::gpu::physical_device_type::integrated_gpu,
+            stormkit::gpu::physical_device_type::other,
+            stormkit::gpu::physical_device_type::virtual_gpu,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<physical_device_type>>,
+                              VkPhysicalDeviceType value,
+                              source_location_arg) noexcept -> physical_device_type {
+        return static_cast<physical_device_type>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkPhysicalDeviceType>>,
+                              physical_device_type value,
+                              source_location_arg) noexcept -> VkPhysicalDeviceType {
+        return static_cast<VkPhysicalDeviceType>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, physical_device_type value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::physical_device_type::cpu: return "physical_device_type::cpu";
+            case stormkit::gpu::physical_device_type::discrete_gpu: return "physical_device_type::discrete_gpu";
+            case stormkit::gpu::physical_device_type::integrated_gpu: return "physical_device_type::integrated_gpu";
+            case stormkit::gpu::physical_device_type::other: return "physical_device_type::other";
+            case stormkit::gpu::physical_device_type::virtual_gpu: return "physical_device_type::virtual_gpu";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, physical_device_type value, source_location_arg) noexcept
+      -> string {
+        switch (value) {
+            case stormkit::gpu::physical_device_type::cpu: return "physical_device_type::cpu";
+            case stormkit::gpu::physical_device_type::discrete_gpu: return "physical_device_type::discrete_gpu";
+            case stormkit::gpu::physical_device_type::integrated_gpu: return "physical_device_type::integrated_gpu";
+            case stormkit::gpu::physical_device_type::other: return "physical_device_type::other";
+            case stormkit::gpu::physical_device_type::virtual_gpu: return "physical_device_type::virtual_gpu";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<pipeline_bind_point>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::pipeline_bind_point::compute,
+            stormkit::gpu::pipeline_bind_point::graphics,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<pipeline_bind_point>>,
+                              VkPipelineBindPoint value,
+                              source_location_arg) noexcept -> pipeline_bind_point {
+        return static_cast<pipeline_bind_point>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkPipelineBindPoint>>,
+                              pipeline_bind_point value,
+                              source_location_arg) noexcept -> VkPipelineBindPoint {
+        return static_cast<VkPipelineBindPoint>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, pipeline_bind_point value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::pipeline_bind_point::compute: return "pipeline_bind_point::compute";
+            case stormkit::gpu::pipeline_bind_point::graphics: return "pipeline_bind_point::graphics";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, pipeline_bind_point value, source_location_arg) noexcept
+      -> string {
+        switch (value) {
+            case stormkit::gpu::pipeline_bind_point::compute: return "pipeline_bind_point::compute";
+            case stormkit::gpu::pipeline_bind_point::graphics: return "pipeline_bind_point::graphics";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<pipeline_stage_flag>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::pipeline_stage_flag::all_commands,
+            stormkit::gpu::pipeline_stage_flag::all_graphics,
+            stormkit::gpu::pipeline_stage_flag::bottom_of_pipe,
+            stormkit::gpu::pipeline_stage_flag::color_attachment_output,
+            stormkit::gpu::pipeline_stage_flag::compute_shader,
+            stormkit::gpu::pipeline_stage_flag::draw_indirect,
+            stormkit::gpu::pipeline_stage_flag::early_fragment_tests,
+            stormkit::gpu::pipeline_stage_flag::fragment_shader,
+            stormkit::gpu::pipeline_stage_flag::geometry_shader,
+            stormkit::gpu::pipeline_stage_flag::host,
+            stormkit::gpu::pipeline_stage_flag::late_fragment_tests,
+            stormkit::gpu::pipeline_stage_flag::tessellation_control_shader,
+            stormkit::gpu::pipeline_stage_flag::tessellation_evaluation_shader,
+            stormkit::gpu::pipeline_stage_flag::top_of_pipe,
+            stormkit::gpu::pipeline_stage_flag::transfer,
+            stormkit::gpu::pipeline_stage_flag::vertex_input,
+            stormkit::gpu::pipeline_stage_flag::vertex_shader,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<pipeline_stage_flag>>,
+                              VkPipelineStageFlagBits value,
+                              source_location_arg) noexcept -> pipeline_stage_flag {
+        return static_cast<pipeline_stage_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkPipelineStageFlagBits>>,
+                              pipeline_stage_flag value,
+                              source_location_arg) noexcept -> VkPipelineStageFlagBits {
+        return static_cast<VkPipelineStageFlagBits>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<pipeline_stage_flag>>, VkFlags value, source_location_arg) noexcept
+      -> pipeline_stage_flag {
+        return static_cast<pipeline_stage_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, pipeline_stage_flag value, source_location_arg) noexcept
+      -> VkFlags {
+        return static_cast<VkFlags>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, pipeline_stage_flag value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::pipeline_stage_flag::all_commands: return "pipeline_stage_flag::all_commands";
+            case stormkit::gpu::pipeline_stage_flag::all_graphics: return "pipeline_stage_flag::all_graphics";
+            case stormkit::gpu::pipeline_stage_flag::bottom_of_pipe: return "pipeline_stage_flag::bottom_of_pipe";
+            case stormkit::gpu::pipeline_stage_flag::color_attachment_output:
+                return "pipeline_stage_flag::color_attachment_output";
+            case stormkit::gpu::pipeline_stage_flag::compute_shader: return "pipeline_stage_flag::compute_shader";
+            case stormkit::gpu::pipeline_stage_flag::draw_indirect: return "pipeline_stage_flag::draw_indirect";
+            case stormkit::gpu::pipeline_stage_flag::early_fragment_tests: return "pipeline_stage_flag::early_fragment_tests";
+            case stormkit::gpu::pipeline_stage_flag::fragment_shader: return "pipeline_stage_flag::fragment_shader";
+            case stormkit::gpu::pipeline_stage_flag::geometry_shader: return "pipeline_stage_flag::geometry_shader";
+            case stormkit::gpu::pipeline_stage_flag::host: return "pipeline_stage_flag::host";
+            case stormkit::gpu::pipeline_stage_flag::late_fragment_tests: return "pipeline_stage_flag::late_fragment_tests";
+            case stormkit::gpu::pipeline_stage_flag::tessellation_control_shader:
+                return "pipeline_stage_flag::tessellation_control_shader";
+            case stormkit::gpu::pipeline_stage_flag::tessellation_evaluation_shader:
+                return "pipeline_stage_flag::tessellation_evaluation_shader";
+            case stormkit::gpu::pipeline_stage_flag::top_of_pipe: return "pipeline_stage_flag::top_of_pipe";
+            case stormkit::gpu::pipeline_stage_flag::transfer: return "pipeline_stage_flag::transfer";
+            case stormkit::gpu::pipeline_stage_flag::vertex_input: return "pipeline_stage_flag::vertex_input";
+            case stormkit::gpu::pipeline_stage_flag::vertex_shader: return "pipeline_stage_flag::vertex_shader";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, pipeline_stage_flag value, source_location_arg) noexcept
+      -> string {
+        switch (value) {
+            case stormkit::gpu::pipeline_stage_flag::all_commands: return "pipeline_stage_flag::all_commands";
+            case stormkit::gpu::pipeline_stage_flag::all_graphics: return "pipeline_stage_flag::all_graphics";
+            case stormkit::gpu::pipeline_stage_flag::bottom_of_pipe: return "pipeline_stage_flag::bottom_of_pipe";
+            case stormkit::gpu::pipeline_stage_flag::color_attachment_output:
+                return "pipeline_stage_flag::color_attachment_output";
+            case stormkit::gpu::pipeline_stage_flag::compute_shader: return "pipeline_stage_flag::compute_shader";
+            case stormkit::gpu::pipeline_stage_flag::draw_indirect: return "pipeline_stage_flag::draw_indirect";
+            case stormkit::gpu::pipeline_stage_flag::early_fragment_tests: return "pipeline_stage_flag::early_fragment_tests";
+            case stormkit::gpu::pipeline_stage_flag::fragment_shader: return "pipeline_stage_flag::fragment_shader";
+            case stormkit::gpu::pipeline_stage_flag::geometry_shader: return "pipeline_stage_flag::geometry_shader";
+            case stormkit::gpu::pipeline_stage_flag::host: return "pipeline_stage_flag::host";
+            case stormkit::gpu::pipeline_stage_flag::late_fragment_tests: return "pipeline_stage_flag::late_fragment_tests";
+            case stormkit::gpu::pipeline_stage_flag::tessellation_control_shader:
+                return "pipeline_stage_flag::tessellation_control_shader";
+            case stormkit::gpu::pipeline_stage_flag::tessellation_evaluation_shader:
+                return "pipeline_stage_flag::tessellation_evaluation_shader";
+            case stormkit::gpu::pipeline_stage_flag::top_of_pipe: return "pipeline_stage_flag::top_of_pipe";
+            case stormkit::gpu::pipeline_stage_flag::transfer: return "pipeline_stage_flag::transfer";
+            case stormkit::gpu::pipeline_stage_flag::vertex_input: return "pipeline_stage_flag::vertex_input";
+            case stormkit::gpu::pipeline_stage_flag::vertex_shader: return "pipeline_stage_flag::vertex_shader";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<pixel_format>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::pixel_format::a1_rgb5_unorm_pack16,
+            stormkit::gpu::pixel_format::a2_rgb10_snorm_pack32,
+            stormkit::gpu::pixel_format::a2_rgb10_unorm_pack32,
+            stormkit::gpu::pixel_format::a2_rgb10i_pack32,
+            stormkit::gpu::pixel_format::a2_rgb10u_pack32,
+            stormkit::gpu::pixel_format::b10_gr11uf_pack32,
+            stormkit::gpu::pixel_format::bgr8_unorm,
+            stormkit::gpu::pixel_format::bgra8_unorm,
+            stormkit::gpu::pixel_format::depth16_unorm,
+            stormkit::gpu::pixel_format::depth16_unorm_stencil8u,
+            stormkit::gpu::pixel_format::depth24_unorm_pack32,
+            stormkit::gpu::pixel_format::depth24_unorm_stencil8u,
+            stormkit::gpu::pixel_format::depth32f,
+            stormkit::gpu::pixel_format::depth32f_stencil8u,
+            stormkit::gpu::pixel_format::r16_snorm,
+            stormkit::gpu::pixel_format::r16_unorm,
+            stormkit::gpu::pixel_format::r16f,
+            stormkit::gpu::pixel_format::r16i,
+            stormkit::gpu::pixel_format::r16u,
+            stormkit::gpu::pixel_format::r32f,
+            stormkit::gpu::pixel_format::r32i,
+            stormkit::gpu::pixel_format::r32u,
+            stormkit::gpu::pixel_format::r5_g6_b5_unorm_pack16,
+            stormkit::gpu::pixel_format::r8_snorm,
+            stormkit::gpu::pixel_format::r8_unorm,
+            stormkit::gpu::pixel_format::r8i,
+            stormkit::gpu::pixel_format::r8u,
+            stormkit::gpu::pixel_format::rg16_snorm,
+            stormkit::gpu::pixel_format::rg16_unorm,
+            stormkit::gpu::pixel_format::rg16f,
+            stormkit::gpu::pixel_format::rg16i,
+            stormkit::gpu::pixel_format::rg16u,
+            stormkit::gpu::pixel_format::rg32f,
+            stormkit::gpu::pixel_format::rg32i,
+            stormkit::gpu::pixel_format::rg32u,
+            stormkit::gpu::pixel_format::rg8_snorm,
+            stormkit::gpu::pixel_format::rg8_unorm,
+            stormkit::gpu::pixel_format::rg8i,
+            stormkit::gpu::pixel_format::rg8u,
+            stormkit::gpu::pixel_format::rgb16_snorm,
+            stormkit::gpu::pixel_format::rgb16_unorm,
+            stormkit::gpu::pixel_format::rgb16f,
+            stormkit::gpu::pixel_format::rgb16i,
+            stormkit::gpu::pixel_format::rgb16u,
+            stormkit::gpu::pixel_format::rgb32f,
+            stormkit::gpu::pixel_format::rgb32i,
+            stormkit::gpu::pixel_format::rgb32u,
+            stormkit::gpu::pixel_format::rgb8_snorm,
+            stormkit::gpu::pixel_format::rgb8_unorm,
+            stormkit::gpu::pixel_format::rgb8i,
+            stormkit::gpu::pixel_format::rgb8u,
+            stormkit::gpu::pixel_format::rgba16_snorm,
+            stormkit::gpu::pixel_format::rgba16_unorm,
+            stormkit::gpu::pixel_format::rgba16f,
+            stormkit::gpu::pixel_format::rgba16i,
+            stormkit::gpu::pixel_format::rgba16u,
+            stormkit::gpu::pixel_format::rgba32f,
+            stormkit::gpu::pixel_format::rgba32i,
+            stormkit::gpu::pixel_format::rgba32u,
+            stormkit::gpu::pixel_format::rgba4_unorm_pack16,
+            stormkit::gpu::pixel_format::rgba8_snorm,
+            stormkit::gpu::pixel_format::rgba8_unorm,
+            stormkit::gpu::pixel_format::rgba8i,
+            stormkit::gpu::pixel_format::rgba8u,
+            stormkit::gpu::pixel_format::s8u,
+            stormkit::gpu::pixel_format::sbgr8,
+            stormkit::gpu::pixel_format::sbgra8,
+            stormkit::gpu::pixel_format::sr8,
+            stormkit::gpu::pixel_format::srg8,
+            stormkit::gpu::pixel_format::srgb8,
+            stormkit::gpu::pixel_format::srgba8,
+            stormkit::gpu::pixel_format::undefined,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<pixel_format>>, VkFormat value, source_location_arg) noexcept
+      -> pixel_format {
+        return static_cast<pixel_format>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkFormat>>, pixel_format value, source_location_arg) noexcept -> VkFormat {
+        return static_cast<VkFormat>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, pixel_format value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::pixel_format::a1_rgb5_unorm_pack16: return "pixel_format::a1_rgb5_unorm_pack16";
+            case stormkit::gpu::pixel_format::a2_rgb10_snorm_pack32: return "pixel_format::a2_rgb10_snorm_pack32";
+            case stormkit::gpu::pixel_format::a2_rgb10_unorm_pack32: return "pixel_format::a2_rgb10_unorm_pack32";
+            case stormkit::gpu::pixel_format::a2_rgb10i_pack32: return "pixel_format::a2_rgb10i_pack32";
+            case stormkit::gpu::pixel_format::a2_rgb10u_pack32: return "pixel_format::a2_rgb10u_pack32";
+            case stormkit::gpu::pixel_format::b10_gr11uf_pack32: return "pixel_format::b10_gr11uf_pack32";
+            case stormkit::gpu::pixel_format::bgr8_unorm: return "pixel_format::bgr8_unorm";
+            case stormkit::gpu::pixel_format::bgra8_unorm: return "pixel_format::bgra8_unorm";
+            case stormkit::gpu::pixel_format::depth16_unorm: return "pixel_format::depth16_unorm";
+            case stormkit::gpu::pixel_format::depth16_unorm_stencil8u: return "pixel_format::depth16_unorm_stencil8u";
+            case stormkit::gpu::pixel_format::depth24_unorm_pack32: return "pixel_format::depth24_unorm_pack32";
+            case stormkit::gpu::pixel_format::depth24_unorm_stencil8u: return "pixel_format::depth24_unorm_stencil8u";
+            case stormkit::gpu::pixel_format::depth32f: return "pixel_format::depth32f";
+            case stormkit::gpu::pixel_format::depth32f_stencil8u: return "pixel_format::depth32f_stencil8u";
+            case stormkit::gpu::pixel_format::r16_snorm: return "pixel_format::r16_snorm";
+            case stormkit::gpu::pixel_format::r16_unorm: return "pixel_format::r16_unorm";
+            case stormkit::gpu::pixel_format::r16f: return "pixel_format::r16f";
+            case stormkit::gpu::pixel_format::r16i: return "pixel_format::r16i";
+            case stormkit::gpu::pixel_format::r16u: return "pixel_format::r16u";
+            case stormkit::gpu::pixel_format::r32f: return "pixel_format::r32f";
+            case stormkit::gpu::pixel_format::r32i: return "pixel_format::r32i";
+            case stormkit::gpu::pixel_format::r32u: return "pixel_format::r32u";
+            case stormkit::gpu::pixel_format::r5_g6_b5_unorm_pack16: return "pixel_format::r5_g6_b5_unorm_pack16";
+            case stormkit::gpu::pixel_format::r8_snorm: return "pixel_format::r8_snorm";
+            case stormkit::gpu::pixel_format::r8_unorm: return "pixel_format::r8_unorm";
+            case stormkit::gpu::pixel_format::r8i: return "pixel_format::r8i";
+            case stormkit::gpu::pixel_format::r8u: return "pixel_format::r8u";
+            case stormkit::gpu::pixel_format::rg16_snorm: return "pixel_format::rg16_snorm";
+            case stormkit::gpu::pixel_format::rg16_unorm: return "pixel_format::rg16_unorm";
+            case stormkit::gpu::pixel_format::rg16f: return "pixel_format::rg16f";
+            case stormkit::gpu::pixel_format::rg16i: return "pixel_format::rg16i";
+            case stormkit::gpu::pixel_format::rg16u: return "pixel_format::rg16u";
+            case stormkit::gpu::pixel_format::rg32f: return "pixel_format::rg32f";
+            case stormkit::gpu::pixel_format::rg32i: return "pixel_format::rg32i";
+            case stormkit::gpu::pixel_format::rg32u: return "pixel_format::rg32u";
+            case stormkit::gpu::pixel_format::rg8_snorm: return "pixel_format::rg8_snorm";
+            case stormkit::gpu::pixel_format::rg8_unorm: return "pixel_format::rg8_unorm";
+            case stormkit::gpu::pixel_format::rg8i: return "pixel_format::rg8i";
+            case stormkit::gpu::pixel_format::rg8u: return "pixel_format::rg8u";
+            case stormkit::gpu::pixel_format::rgb16_snorm: return "pixel_format::rgb16_snorm";
+            case stormkit::gpu::pixel_format::rgb16_unorm: return "pixel_format::rgb16_unorm";
+            case stormkit::gpu::pixel_format::rgb16f: return "pixel_format::rgb16f";
+            case stormkit::gpu::pixel_format::rgb16i: return "pixel_format::rgb16i";
+            case stormkit::gpu::pixel_format::rgb16u: return "pixel_format::rgb16u";
+            case stormkit::gpu::pixel_format::rgb32f: return "pixel_format::rgb32f";
+            case stormkit::gpu::pixel_format::rgb32i: return "pixel_format::rgb32i";
+            case stormkit::gpu::pixel_format::rgb32u: return "pixel_format::rgb32u";
+            case stormkit::gpu::pixel_format::rgb8_snorm: return "pixel_format::rgb8_snorm";
+            case stormkit::gpu::pixel_format::rgb8_unorm: return "pixel_format::rgb8_unorm";
+            case stormkit::gpu::pixel_format::rgb8i: return "pixel_format::rgb8i";
+            case stormkit::gpu::pixel_format::rgb8u: return "pixel_format::rgb8u";
+            case stormkit::gpu::pixel_format::rgba16_snorm: return "pixel_format::rgba16_snorm";
+            case stormkit::gpu::pixel_format::rgba16_unorm: return "pixel_format::rgba16_unorm";
+            case stormkit::gpu::pixel_format::rgba16f: return "pixel_format::rgba16f";
+            case stormkit::gpu::pixel_format::rgba16i: return "pixel_format::rgba16i";
+            case stormkit::gpu::pixel_format::rgba16u: return "pixel_format::rgba16u";
+            case stormkit::gpu::pixel_format::rgba32f: return "pixel_format::rgba32f";
+            case stormkit::gpu::pixel_format::rgba32i: return "pixel_format::rgba32i";
+            case stormkit::gpu::pixel_format::rgba32u: return "pixel_format::rgba32u";
+            case stormkit::gpu::pixel_format::rgba4_unorm_pack16: return "pixel_format::rgba4_unorm_pack16";
+            case stormkit::gpu::pixel_format::rgba8_snorm: return "pixel_format::rgba8_snorm";
+            case stormkit::gpu::pixel_format::rgba8_unorm: return "pixel_format::rgba8_unorm";
+            case stormkit::gpu::pixel_format::rgba8i: return "pixel_format::rgba8i";
+            case stormkit::gpu::pixel_format::rgba8u: return "pixel_format::rgba8u";
+            case stormkit::gpu::pixel_format::s8u: return "pixel_format::s8u";
+            case stormkit::gpu::pixel_format::sbgr8: return "pixel_format::sbgr8";
+            case stormkit::gpu::pixel_format::sbgra8: return "pixel_format::sbgra8";
+            case stormkit::gpu::pixel_format::sr8: return "pixel_format::sr8";
+            case stormkit::gpu::pixel_format::srg8: return "pixel_format::srg8";
+            case stormkit::gpu::pixel_format::srgb8: return "pixel_format::srgb8";
+            case stormkit::gpu::pixel_format::srgba8: return "pixel_format::srgba8";
+            case stormkit::gpu::pixel_format::undefined: return "pixel_format::undefined";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, pixel_format value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::pixel_format::a1_rgb5_unorm_pack16: return "pixel_format::a1_rgb5_unorm_pack16";
+            case stormkit::gpu::pixel_format::a2_rgb10_snorm_pack32: return "pixel_format::a2_rgb10_snorm_pack32";
+            case stormkit::gpu::pixel_format::a2_rgb10_unorm_pack32: return "pixel_format::a2_rgb10_unorm_pack32";
+            case stormkit::gpu::pixel_format::a2_rgb10i_pack32: return "pixel_format::a2_rgb10i_pack32";
+            case stormkit::gpu::pixel_format::a2_rgb10u_pack32: return "pixel_format::a2_rgb10u_pack32";
+            case stormkit::gpu::pixel_format::b10_gr11uf_pack32: return "pixel_format::b10_gr11uf_pack32";
+            case stormkit::gpu::pixel_format::bgr8_unorm: return "pixel_format::bgr8_unorm";
+            case stormkit::gpu::pixel_format::bgra8_unorm: return "pixel_format::bgra8_unorm";
+            case stormkit::gpu::pixel_format::depth16_unorm: return "pixel_format::depth16_unorm";
+            case stormkit::gpu::pixel_format::depth16_unorm_stencil8u: return "pixel_format::depth16_unorm_stencil8u";
+            case stormkit::gpu::pixel_format::depth24_unorm_pack32: return "pixel_format::depth24_unorm_pack32";
+            case stormkit::gpu::pixel_format::depth24_unorm_stencil8u: return "pixel_format::depth24_unorm_stencil8u";
+            case stormkit::gpu::pixel_format::depth32f: return "pixel_format::depth32f";
+            case stormkit::gpu::pixel_format::depth32f_stencil8u: return "pixel_format::depth32f_stencil8u";
+            case stormkit::gpu::pixel_format::r16_snorm: return "pixel_format::r16_snorm";
+            case stormkit::gpu::pixel_format::r16_unorm: return "pixel_format::r16_unorm";
+            case stormkit::gpu::pixel_format::r16f: return "pixel_format::r16f";
+            case stormkit::gpu::pixel_format::r16i: return "pixel_format::r16i";
+            case stormkit::gpu::pixel_format::r16u: return "pixel_format::r16u";
+            case stormkit::gpu::pixel_format::r32f: return "pixel_format::r32f";
+            case stormkit::gpu::pixel_format::r32i: return "pixel_format::r32i";
+            case stormkit::gpu::pixel_format::r32u: return "pixel_format::r32u";
+            case stormkit::gpu::pixel_format::r5_g6_b5_unorm_pack16: return "pixel_format::r5_g6_b5_unorm_pack16";
+            case stormkit::gpu::pixel_format::r8_snorm: return "pixel_format::r8_snorm";
+            case stormkit::gpu::pixel_format::r8_unorm: return "pixel_format::r8_unorm";
+            case stormkit::gpu::pixel_format::r8i: return "pixel_format::r8i";
+            case stormkit::gpu::pixel_format::r8u: return "pixel_format::r8u";
+            case stormkit::gpu::pixel_format::rg16_snorm: return "pixel_format::rg16_snorm";
+            case stormkit::gpu::pixel_format::rg16_unorm: return "pixel_format::rg16_unorm";
+            case stormkit::gpu::pixel_format::rg16f: return "pixel_format::rg16f";
+            case stormkit::gpu::pixel_format::rg16i: return "pixel_format::rg16i";
+            case stormkit::gpu::pixel_format::rg16u: return "pixel_format::rg16u";
+            case stormkit::gpu::pixel_format::rg32f: return "pixel_format::rg32f";
+            case stormkit::gpu::pixel_format::rg32i: return "pixel_format::rg32i";
+            case stormkit::gpu::pixel_format::rg32u: return "pixel_format::rg32u";
+            case stormkit::gpu::pixel_format::rg8_snorm: return "pixel_format::rg8_snorm";
+            case stormkit::gpu::pixel_format::rg8_unorm: return "pixel_format::rg8_unorm";
+            case stormkit::gpu::pixel_format::rg8i: return "pixel_format::rg8i";
+            case stormkit::gpu::pixel_format::rg8u: return "pixel_format::rg8u";
+            case stormkit::gpu::pixel_format::rgb16_snorm: return "pixel_format::rgb16_snorm";
+            case stormkit::gpu::pixel_format::rgb16_unorm: return "pixel_format::rgb16_unorm";
+            case stormkit::gpu::pixel_format::rgb16f: return "pixel_format::rgb16f";
+            case stormkit::gpu::pixel_format::rgb16i: return "pixel_format::rgb16i";
+            case stormkit::gpu::pixel_format::rgb16u: return "pixel_format::rgb16u";
+            case stormkit::gpu::pixel_format::rgb32f: return "pixel_format::rgb32f";
+            case stormkit::gpu::pixel_format::rgb32i: return "pixel_format::rgb32i";
+            case stormkit::gpu::pixel_format::rgb32u: return "pixel_format::rgb32u";
+            case stormkit::gpu::pixel_format::rgb8_snorm: return "pixel_format::rgb8_snorm";
+            case stormkit::gpu::pixel_format::rgb8_unorm: return "pixel_format::rgb8_unorm";
+            case stormkit::gpu::pixel_format::rgb8i: return "pixel_format::rgb8i";
+            case stormkit::gpu::pixel_format::rgb8u: return "pixel_format::rgb8u";
+            case stormkit::gpu::pixel_format::rgba16_snorm: return "pixel_format::rgba16_snorm";
+            case stormkit::gpu::pixel_format::rgba16_unorm: return "pixel_format::rgba16_unorm";
+            case stormkit::gpu::pixel_format::rgba16f: return "pixel_format::rgba16f";
+            case stormkit::gpu::pixel_format::rgba16i: return "pixel_format::rgba16i";
+            case stormkit::gpu::pixel_format::rgba16u: return "pixel_format::rgba16u";
+            case stormkit::gpu::pixel_format::rgba32f: return "pixel_format::rgba32f";
+            case stormkit::gpu::pixel_format::rgba32i: return "pixel_format::rgba32i";
+            case stormkit::gpu::pixel_format::rgba32u: return "pixel_format::rgba32u";
+            case stormkit::gpu::pixel_format::rgba4_unorm_pack16: return "pixel_format::rgba4_unorm_pack16";
+            case stormkit::gpu::pixel_format::rgba8_snorm: return "pixel_format::rgba8_snorm";
+            case stormkit::gpu::pixel_format::rgba8_unorm: return "pixel_format::rgba8_unorm";
+            case stormkit::gpu::pixel_format::rgba8i: return "pixel_format::rgba8i";
+            case stormkit::gpu::pixel_format::rgba8u: return "pixel_format::rgba8u";
+            case stormkit::gpu::pixel_format::s8u: return "pixel_format::s8u";
+            case stormkit::gpu::pixel_format::sbgr8: return "pixel_format::sbgr8";
+            case stormkit::gpu::pixel_format::sbgra8: return "pixel_format::sbgra8";
+            case stormkit::gpu::pixel_format::sr8: return "pixel_format::sr8";
+            case stormkit::gpu::pixel_format::srg8: return "pixel_format::srg8";
+            case stormkit::gpu::pixel_format::srgb8: return "pixel_format::srgb8";
+            case stormkit::gpu::pixel_format::srgba8: return "pixel_format::srgba8";
+            case stormkit::gpu::pixel_format::undefined: return "pixel_format::undefined";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<polygon_mode>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::polygon_mode::fill,
+            stormkit::gpu::polygon_mode::line,
+            stormkit::gpu::polygon_mode::point,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<polygon_mode>>, VkPolygonMode value, source_location_arg) noexcept
+      -> polygon_mode {
+        return static_cast<polygon_mode>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkPolygonMode>>, polygon_mode value, source_location_arg) noexcept
+      -> VkPolygonMode {
+        return static_cast<VkPolygonMode>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, polygon_mode value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::polygon_mode::fill: return "polygon_mode::fill";
+            case stormkit::gpu::polygon_mode::line: return "polygon_mode::line";
+            case stormkit::gpu::polygon_mode::point: return "polygon_mode::point";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, polygon_mode value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::polygon_mode::fill: return "polygon_mode::fill";
+            case stormkit::gpu::polygon_mode::line: return "polygon_mode::line";
+            case stormkit::gpu::polygon_mode::point: return "polygon_mode::point";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<present_mode>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::present_mode::fifo,
+            stormkit::gpu::present_mode::fifo_relaxed,
+            stormkit::gpu::present_mode::immediate,
+            stormkit::gpu::present_mode::mailbox,
+            stormkit::gpu::present_mode::shared_continuous_refresh,
+            stormkit::gpu::present_mode::shared_demand_refresh,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<present_mode>>, VkPresentModeKHR value, source_location_arg) noexcept
+      -> present_mode {
+        return static_cast<present_mode>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkPresentModeKHR>>, present_mode value, source_location_arg) noexcept
+      -> VkPresentModeKHR {
+        return static_cast<VkPresentModeKHR>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, present_mode value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::present_mode::fifo: return "present_mode::fifo";
+            case stormkit::gpu::present_mode::fifo_relaxed: return "present_mode::fifo_relaxed";
+            case stormkit::gpu::present_mode::immediate: return "present_mode::immediate";
+            case stormkit::gpu::present_mode::mailbox: return "present_mode::mailbox";
+            case stormkit::gpu::present_mode::shared_continuous_refresh: return "present_mode::shared_continuous_refresh";
+            case stormkit::gpu::present_mode::shared_demand_refresh: return "present_mode::shared_demand_refresh";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, present_mode value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::present_mode::fifo: return "present_mode::fifo";
+            case stormkit::gpu::present_mode::fifo_relaxed: return "present_mode::fifo_relaxed";
+            case stormkit::gpu::present_mode::immediate: return "present_mode::immediate";
+            case stormkit::gpu::present_mode::mailbox: return "present_mode::mailbox";
+            case stormkit::gpu::present_mode::shared_continuous_refresh: return "present_mode::shared_continuous_refresh";
+            case stormkit::gpu::present_mode::shared_demand_refresh: return "present_mode::shared_demand_refresh";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<primitive_topology>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::primitive_topology::line_list,     stormkit::gpu::primitive_topology::line_strip,
+            stormkit::gpu::primitive_topology::point_list,    stormkit::gpu::primitive_topology::triangle_fan,
+            stormkit::gpu::primitive_topology::triangle_list, stormkit::gpu::primitive_topology::triangle_strip,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<primitive_topology>>,
+                              VkPrimitiveTopology value,
+                              source_location_arg) noexcept -> primitive_topology {
+        return static_cast<primitive_topology>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkPrimitiveTopology>>,
+                              primitive_topology value,
+                              source_location_arg) noexcept -> VkPrimitiveTopology {
+        return static_cast<VkPrimitiveTopology>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, primitive_topology value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::primitive_topology::line_list: return "primitive_topology::line_list";
+            case stormkit::gpu::primitive_topology::line_strip: return "primitive_topology::line_strip";
+            case stormkit::gpu::primitive_topology::point_list: return "primitive_topology::point_list";
+            case stormkit::gpu::primitive_topology::triangle_fan: return "primitive_topology::triangle_fan";
+            case stormkit::gpu::primitive_topology::triangle_list: return "primitive_topology::triangle_list";
+            case stormkit::gpu::primitive_topology::triangle_strip: return "primitive_topology::triangle_strip";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, primitive_topology value, source_location_arg) noexcept
+      -> string {
+        switch (value) {
+            case stormkit::gpu::primitive_topology::line_list: return "primitive_topology::line_list";
+            case stormkit::gpu::primitive_topology::line_strip: return "primitive_topology::line_strip";
+            case stormkit::gpu::primitive_topology::point_list: return "primitive_topology::point_list";
+            case stormkit::gpu::primitive_topology::triangle_fan: return "primitive_topology::triangle_fan";
+            case stormkit::gpu::primitive_topology::triangle_list: return "primitive_topology::triangle_list";
+            case stormkit::gpu::primitive_topology::triangle_strip: return "primitive_topology::triangle_strip";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<queue_flag>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::queue_flag::compute,    stormkit::gpu::queue_flag::graphics,       stormkit::gpu::queue_flag::none,
+            stormkit::gpu::queue_flag::protected_, stormkit::gpu::queue_flag::sparse_binding, stormkit::gpu::queue_flag::transfer,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<queue_flag>>, VkQueueFlagBits value, source_location_arg) noexcept
+      -> queue_flag {
+        return static_cast<queue_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkQueueFlagBits>>, queue_flag value, source_location_arg) noexcept
+      -> VkQueueFlagBits {
+        return static_cast<VkQueueFlagBits>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<queue_flag>>, VkFlags value, source_location_arg) noexcept -> queue_flag {
+        return static_cast<queue_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, queue_flag value, source_location_arg) noexcept -> VkFlags {
+        return static_cast<VkFlags>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, queue_flag value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::queue_flag::compute: return "queue_flag::compute";
+            case stormkit::gpu::queue_flag::graphics: return "queue_flag::graphics";
+            case stormkit::gpu::queue_flag::none: return "queue_flag::none";
+            case stormkit::gpu::queue_flag::protected_: return "queue_flag::protected_";
+            case stormkit::gpu::queue_flag::sparse_binding: return "queue_flag::sparse_binding";
+            case stormkit::gpu::queue_flag::transfer: return "queue_flag::transfer";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, queue_flag value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::queue_flag::compute: return "queue_flag::compute";
+            case stormkit::gpu::queue_flag::graphics: return "queue_flag::graphics";
+            case stormkit::gpu::queue_flag::none: return "queue_flag::none";
+            case stormkit::gpu::queue_flag::protected_: return "queue_flag::protected_";
+            case stormkit::gpu::queue_flag::sparse_binding: return "queue_flag::sparse_binding";
+            case stormkit::gpu::queue_flag::transfer: return "queue_flag::transfer";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<resolve_mode_flag>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::resolve_mode_flag::average, stormkit::gpu::resolve_mode_flag::external_format_downsample_android,
+            stormkit::gpu::resolve_mode_flag::max,     stormkit::gpu::resolve_mode_flag::min,
+            stormkit::gpu::resolve_mode_flag::none,    stormkit::gpu::resolve_mode_flag::sample_zero,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<resolve_mode_flag>>,
+                              VkResolveModeFlagBits value,
+                              source_location_arg) noexcept -> resolve_mode_flag {
+        return static_cast<resolve_mode_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkResolveModeFlagBits>>,
+                              resolve_mode_flag value,
+                              source_location_arg) noexcept -> VkResolveModeFlagBits {
+        return static_cast<VkResolveModeFlagBits>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<resolve_mode_flag>>, VkFlags value, source_location_arg) noexcept
+      -> resolve_mode_flag {
+        return static_cast<resolve_mode_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, resolve_mode_flag value, source_location_arg) noexcept
+      -> VkFlags {
+        return static_cast<VkFlags>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, resolve_mode_flag value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::resolve_mode_flag::average: return "resolve_mode_flag::average";
+            case stormkit::gpu::resolve_mode_flag::external_format_downsample_android:
+                return "resolve_mode_flag::external_format_downsample_android";
+            case stormkit::gpu::resolve_mode_flag::max: return "resolve_mode_flag::max";
+            case stormkit::gpu::resolve_mode_flag::min: return "resolve_mode_flag::min";
+            case stormkit::gpu::resolve_mode_flag::none: return "resolve_mode_flag::none";
+            case stormkit::gpu::resolve_mode_flag::sample_zero: return "resolve_mode_flag::sample_zero";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, resolve_mode_flag value, source_location_arg) noexcept
+      -> string {
+        switch (value) {
+            case stormkit::gpu::resolve_mode_flag::average: return "resolve_mode_flag::average";
+            case stormkit::gpu::resolve_mode_flag::external_format_downsample_android:
+                return "resolve_mode_flag::external_format_downsample_android";
+            case stormkit::gpu::resolve_mode_flag::max: return "resolve_mode_flag::max";
+            case stormkit::gpu::resolve_mode_flag::min: return "resolve_mode_flag::min";
+            case stormkit::gpu::resolve_mode_flag::none: return "resolve_mode_flag::none";
+            case stormkit::gpu::resolve_mode_flag::sample_zero: return "resolve_mode_flag::sample_zero";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<result>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::result::error_device_lost,
+            stormkit::gpu::result::error_extension_not_present,
+            stormkit::gpu::result::error_feature_not_present,
+            stormkit::gpu::result::error_format_not_supported,
+            stormkit::gpu::result::error_fragmentation,
+            stormkit::gpu::result::error_fragmented_pool,
+            stormkit::gpu::result::error_fullscreen_exclusive_mode_lost,
+            stormkit::gpu::result::error_incompatible_display,
+            stormkit::gpu::result::error_incompatible_driver,
+            stormkit::gpu::result::error_initialization_failed,
+            stormkit::gpu::result::error_invalid_external_handle,
+            stormkit::gpu::result::error_invalid_opaque_capture_address,
+            stormkit::gpu::result::error_layer_not_present,
+            stormkit::gpu::result::error_memory_map_failed,
+            stormkit::gpu::result::error_native_window_in_use,
+            stormkit::gpu::result::error_not_permitted,
+            stormkit::gpu::result::error_out_of_date,
+            stormkit::gpu::result::error_out_of_device_memory,
+            stormkit::gpu::result::error_out_of_host_memory,
+            stormkit::gpu::result::error_out_of_pool_memory,
+            stormkit::gpu::result::error_surface_lost,
+            stormkit::gpu::result::error_too_many_objects,
+            stormkit::gpu::result::error_unknown,
+            stormkit::gpu::result::error_validation_failed,
+            stormkit::gpu::result::event_reset,
+            stormkit::gpu::result::event_set,
+            stormkit::gpu::result::incomplete,
+            stormkit::gpu::result::not_ready,
+            stormkit::gpu::result::operation_deferred,
+            stormkit::gpu::result::operation_not_deferred,
+            stormkit::gpu::result::pipeline_compile_required,
+            stormkit::gpu::result::suboptimal,
+            stormkit::gpu::result::success,
+            stormkit::gpu::result::thread_done,
+            stormkit::gpu::result::thread_idle,
+            stormkit::gpu::result::timeout,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<result>>, VkResult value, source_location_arg) noexcept -> result {
+        return static_cast<result>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkResult>>, result value, source_location_arg) noexcept -> VkResult {
+        return static_cast<VkResult>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, result value, source_location_arg) noexcept -> string_view {
+        switch (value) {
+            case stormkit::gpu::result::error_device_lost: return "result::error_device_lost";
+            case stormkit::gpu::result::error_extension_not_present: return "result::error_extension_not_present";
+            case stormkit::gpu::result::error_feature_not_present: return "result::error_feature_not_present";
+            case stormkit::gpu::result::error_format_not_supported: return "result::error_format_not_supported";
+            case stormkit::gpu::result::error_fragmentation: return "result::error_fragmentation";
+            case stormkit::gpu::result::error_fragmented_pool: return "result::error_fragmented_pool";
+            case stormkit::gpu::result::error_fullscreen_exclusive_mode_lost:
+                return "result::error_fullscreen_exclusive_mode_lost";
+            case stormkit::gpu::result::error_incompatible_display: return "result::error_incompatible_display";
+            case stormkit::gpu::result::error_incompatible_driver: return "result::error_incompatible_driver";
+            case stormkit::gpu::result::error_initialization_failed: return "result::error_initialization_failed";
+            case stormkit::gpu::result::error_invalid_external_handle: return "result::error_invalid_external_handle";
+            case stormkit::gpu::result::error_invalid_opaque_capture_address:
+                return "result::error_invalid_opaque_capture_address";
+            case stormkit::gpu::result::error_layer_not_present: return "result::error_layer_not_present";
+            case stormkit::gpu::result::error_memory_map_failed: return "result::error_memory_map_failed";
+            case stormkit::gpu::result::error_native_window_in_use: return "result::error_native_window_in_use";
+            case stormkit::gpu::result::error_not_permitted: return "result::error_not_permitted";
+            case stormkit::gpu::result::error_out_of_date: return "result::error_out_of_date";
+            case stormkit::gpu::result::error_out_of_device_memory: return "result::error_out_of_device_memory";
+            case stormkit::gpu::result::error_out_of_host_memory: return "result::error_out_of_host_memory";
+            case stormkit::gpu::result::error_out_of_pool_memory: return "result::error_out_of_pool_memory";
+            case stormkit::gpu::result::error_surface_lost: return "result::error_surface_lost";
+            case stormkit::gpu::result::error_too_many_objects: return "result::error_too_many_objects";
+            case stormkit::gpu::result::error_unknown: return "result::error_unknown";
+            case stormkit::gpu::result::error_validation_failed: return "result::error_validation_failed";
+            case stormkit::gpu::result::event_reset: return "result::event_reset";
+            case stormkit::gpu::result::event_set: return "result::event_set";
+            case stormkit::gpu::result::incomplete: return "result::incomplete";
+            case stormkit::gpu::result::not_ready: return "result::not_ready";
+            case stormkit::gpu::result::operation_deferred: return "result::operation_deferred";
+            case stormkit::gpu::result::operation_not_deferred: return "result::operation_not_deferred";
+            case stormkit::gpu::result::pipeline_compile_required: return "result::pipeline_compile_required";
+            case stormkit::gpu::result::suboptimal: return "result::suboptimal";
+            case stormkit::gpu::result::success: return "result::success";
+            case stormkit::gpu::result::thread_done: return "result::thread_done";
+            case stormkit::gpu::result::thread_idle: return "result::thread_idle";
+            case stormkit::gpu::result::timeout: return "result::timeout";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, result value, source_location_arg) noexcept -> string {
+        switch (value) {
+            case stormkit::gpu::result::error_device_lost: return "result::error_device_lost";
+            case stormkit::gpu::result::error_extension_not_present: return "result::error_extension_not_present";
+            case stormkit::gpu::result::error_feature_not_present: return "result::error_feature_not_present";
+            case stormkit::gpu::result::error_format_not_supported: return "result::error_format_not_supported";
+            case stormkit::gpu::result::error_fragmentation: return "result::error_fragmentation";
+            case stormkit::gpu::result::error_fragmented_pool: return "result::error_fragmented_pool";
+            case stormkit::gpu::result::error_fullscreen_exclusive_mode_lost:
+                return "result::error_fullscreen_exclusive_mode_lost";
+            case stormkit::gpu::result::error_incompatible_display: return "result::error_incompatible_display";
+            case stormkit::gpu::result::error_incompatible_driver: return "result::error_incompatible_driver";
+            case stormkit::gpu::result::error_initialization_failed: return "result::error_initialization_failed";
+            case stormkit::gpu::result::error_invalid_external_handle: return "result::error_invalid_external_handle";
+            case stormkit::gpu::result::error_invalid_opaque_capture_address:
+                return "result::error_invalid_opaque_capture_address";
+            case stormkit::gpu::result::error_layer_not_present: return "result::error_layer_not_present";
+            case stormkit::gpu::result::error_memory_map_failed: return "result::error_memory_map_failed";
+            case stormkit::gpu::result::error_native_window_in_use: return "result::error_native_window_in_use";
+            case stormkit::gpu::result::error_not_permitted: return "result::error_not_permitted";
+            case stormkit::gpu::result::error_out_of_date: return "result::error_out_of_date";
+            case stormkit::gpu::result::error_out_of_device_memory: return "result::error_out_of_device_memory";
+            case stormkit::gpu::result::error_out_of_host_memory: return "result::error_out_of_host_memory";
+            case stormkit::gpu::result::error_out_of_pool_memory: return "result::error_out_of_pool_memory";
+            case stormkit::gpu::result::error_surface_lost: return "result::error_surface_lost";
+            case stormkit::gpu::result::error_too_many_objects: return "result::error_too_many_objects";
+            case stormkit::gpu::result::error_unknown: return "result::error_unknown";
+            case stormkit::gpu::result::error_validation_failed: return "result::error_validation_failed";
+            case stormkit::gpu::result::event_reset: return "result::event_reset";
+            case stormkit::gpu::result::event_set: return "result::event_set";
+            case stormkit::gpu::result::incomplete: return "result::incomplete";
+            case stormkit::gpu::result::not_ready: return "result::not_ready";
+            case stormkit::gpu::result::operation_deferred: return "result::operation_deferred";
+            case stormkit::gpu::result::operation_not_deferred: return "result::operation_not_deferred";
+            case stormkit::gpu::result::pipeline_compile_required: return "result::pipeline_compile_required";
+            case stormkit::gpu::result::suboptimal: return "result::suboptimal";
+            case stormkit::gpu::result::success: return "result::success";
+            case stormkit::gpu::result::thread_done: return "result::thread_done";
+            case stormkit::gpu::result::thread_idle: return "result::thread_idle";
+            case stormkit::gpu::result::timeout: return "result::timeout";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<sample_count_flag>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::sample_count_flag::c1,  stormkit::gpu::sample_count_flag::c16, stormkit::gpu::sample_count_flag::c2,
+            stormkit::gpu::sample_count_flag::c32, stormkit::gpu::sample_count_flag::c4,  stormkit::gpu::sample_count_flag::c64,
+            stormkit::gpu::sample_count_flag::c8,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<sample_count_flag>>,
+                              VkSampleCountFlagBits value,
+                              source_location_arg) noexcept -> sample_count_flag {
+        return static_cast<sample_count_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkSampleCountFlagBits>>,
+                              sample_count_flag value,
+                              source_location_arg) noexcept -> VkSampleCountFlagBits {
+        return static_cast<VkSampleCountFlagBits>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<sample_count_flag>>, VkFlags value, source_location_arg) noexcept
+      -> sample_count_flag {
+        return static_cast<sample_count_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, sample_count_flag value, source_location_arg) noexcept
+      -> VkFlags {
+        return static_cast<VkFlags>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, sample_count_flag value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::sample_count_flag::c1: return "sample_count_flag::c1";
+            case stormkit::gpu::sample_count_flag::c16: return "sample_count_flag::c16";
+            case stormkit::gpu::sample_count_flag::c2: return "sample_count_flag::c2";
+            case stormkit::gpu::sample_count_flag::c32: return "sample_count_flag::c32";
+            case stormkit::gpu::sample_count_flag::c4: return "sample_count_flag::c4";
+            case stormkit::gpu::sample_count_flag::c64: return "sample_count_flag::c64";
+            case stormkit::gpu::sample_count_flag::c8: return "sample_count_flag::c8";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, sample_count_flag value, source_location_arg) noexcept
+      -> string {
+        switch (value) {
+            case stormkit::gpu::sample_count_flag::c1: return "sample_count_flag::c1";
+            case stormkit::gpu::sample_count_flag::c16: return "sample_count_flag::c16";
+            case stormkit::gpu::sample_count_flag::c2: return "sample_count_flag::c2";
+            case stormkit::gpu::sample_count_flag::c32: return "sample_count_flag::c32";
+            case stormkit::gpu::sample_count_flag::c4: return "sample_count_flag::c4";
+            case stormkit::gpu::sample_count_flag::c64: return "sample_count_flag::c64";
+            case stormkit::gpu::sample_count_flag::c8: return "sample_count_flag::c8";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<sampler_address_mode>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::sampler_address_mode::clamp_to_border,
+            stormkit::gpu::sampler_address_mode::clamp_to_edge,
+            stormkit::gpu::sampler_address_mode::mirror_clamp_to_edge,
+            stormkit::gpu::sampler_address_mode::mirrored_repeat,
+            stormkit::gpu::sampler_address_mode::repeat,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<sampler_address_mode>>,
+                              VkSamplerAddressMode value,
+                              source_location_arg) noexcept -> sampler_address_mode {
+        return static_cast<sampler_address_mode>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkSamplerAddressMode>>,
+                              sampler_address_mode value,
+                              source_location_arg) noexcept -> VkSamplerAddressMode {
+        return static_cast<VkSamplerAddressMode>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, sampler_address_mode value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::sampler_address_mode::clamp_to_border: return "sampler_address_mode::clamp_to_border";
+            case stormkit::gpu::sampler_address_mode::clamp_to_edge: return "sampler_address_mode::clamp_to_edge";
+            case stormkit::gpu::sampler_address_mode::mirror_clamp_to_edge: return "sampler_address_mode::mirror_clamp_to_edge";
+            case stormkit::gpu::sampler_address_mode::mirrored_repeat: return "sampler_address_mode::mirrored_repeat";
+            case stormkit::gpu::sampler_address_mode::repeat: return "sampler_address_mode::repeat";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, sampler_address_mode value, source_location_arg) noexcept
+      -> string {
+        switch (value) {
+            case stormkit::gpu::sampler_address_mode::clamp_to_border: return "sampler_address_mode::clamp_to_border";
+            case stormkit::gpu::sampler_address_mode::clamp_to_edge: return "sampler_address_mode::clamp_to_edge";
+            case stormkit::gpu::sampler_address_mode::mirror_clamp_to_edge: return "sampler_address_mode::mirror_clamp_to_edge";
+            case stormkit::gpu::sampler_address_mode::mirrored_repeat: return "sampler_address_mode::mirrored_repeat";
+            case stormkit::gpu::sampler_address_mode::repeat: return "sampler_address_mode::repeat";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<sampler_mipmap_mode>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::sampler_mipmap_mode::linear,
+            stormkit::gpu::sampler_mipmap_mode::nearest,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<sampler_mipmap_mode>>,
+                              VkSamplerMipmapMode value,
+                              source_location_arg) noexcept -> sampler_mipmap_mode {
+        return static_cast<sampler_mipmap_mode>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkSamplerMipmapMode>>,
+                              sampler_mipmap_mode value,
+                              source_location_arg) noexcept -> VkSamplerMipmapMode {
+        return static_cast<VkSamplerMipmapMode>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, sampler_mipmap_mode value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::sampler_mipmap_mode::linear: return "sampler_mipmap_mode::linear";
+            case stormkit::gpu::sampler_mipmap_mode::nearest: return "sampler_mipmap_mode::nearest";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, sampler_mipmap_mode value, source_location_arg) noexcept
+      -> string {
+        switch (value) {
+            case stormkit::gpu::sampler_mipmap_mode::linear: return "sampler_mipmap_mode::linear";
+            case stormkit::gpu::sampler_mipmap_mode::nearest: return "sampler_mipmap_mode::nearest";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<shader_stage_flag>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::shader_stage_flag::compute,  stormkit::gpu::shader_stage_flag::fragment,
+            stormkit::gpu::shader_stage_flag::geometry, stormkit::gpu::shader_stage_flag::none,
+            stormkit::gpu::shader_stage_flag::vertex,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<shader_stage_flag>>,
+                              VkShaderStageFlagBits value,
+                              source_location_arg) noexcept -> shader_stage_flag {
+        return static_cast<shader_stage_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkShaderStageFlagBits>>,
+                              shader_stage_flag value,
+                              source_location_arg) noexcept -> VkShaderStageFlagBits {
+        return static_cast<VkShaderStageFlagBits>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<shader_stage_flag>>, VkFlags value, source_location_arg) noexcept
+      -> shader_stage_flag {
+        return static_cast<shader_stage_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, shader_stage_flag value, source_location_arg) noexcept
+      -> VkFlags {
+        return static_cast<VkFlags>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, shader_stage_flag value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::shader_stage_flag::compute: return "shader_stage_flag::compute";
+            case stormkit::gpu::shader_stage_flag::fragment: return "shader_stage_flag::fragment";
+            case stormkit::gpu::shader_stage_flag::geometry: return "shader_stage_flag::geometry";
+            case stormkit::gpu::shader_stage_flag::none: return "shader_stage_flag::none";
+            case stormkit::gpu::shader_stage_flag::vertex: return "shader_stage_flag::vertex";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, shader_stage_flag value, source_location_arg) noexcept
+      -> string {
+        switch (value) {
+            case stormkit::gpu::shader_stage_flag::compute: return "shader_stage_flag::compute";
+            case stormkit::gpu::shader_stage_flag::fragment: return "shader_stage_flag::fragment";
+            case stormkit::gpu::shader_stage_flag::geometry: return "shader_stage_flag::geometry";
+            case stormkit::gpu::shader_stage_flag::none: return "shader_stage_flag::none";
+            case stormkit::gpu::shader_stage_flag::vertex: return "shader_stage_flag::vertex";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<stencil_face_flag>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::stencil_face_flag::back,
+            stormkit::gpu::stencil_face_flag::front,
+            stormkit::gpu::stencil_face_flag::front_and_back,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<stencil_face_flag>>,
+                              VkStencilFaceFlagBits value,
+                              source_location_arg) noexcept -> stencil_face_flag {
+        return static_cast<stencil_face_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkStencilFaceFlagBits>>,
+                              stencil_face_flag value,
+                              source_location_arg) noexcept -> VkStencilFaceFlagBits {
+        return static_cast<VkStencilFaceFlagBits>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<stencil_face_flag>>, VkFlags value, source_location_arg) noexcept
+      -> stencil_face_flag {
+        return static_cast<stencil_face_flag>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, stencil_face_flag value, source_location_arg) noexcept
+      -> VkFlags {
+        return static_cast<VkFlags>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, stencil_face_flag value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::stencil_face_flag::back: return "stencil_face_flag::back";
+            case stormkit::gpu::stencil_face_flag::front: return "stencil_face_flag::front";
+            case stormkit::gpu::stencil_face_flag::front_and_back: return "stencil_face_flag::front_and_back";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, stencil_face_flag value, source_location_arg) noexcept
+      -> string {
+        switch (value) {
+            case stormkit::gpu::stencil_face_flag::back: return "stencil_face_flag::back";
+            case stormkit::gpu::stencil_face_flag::front: return "stencil_face_flag::front";
+            case stormkit::gpu::stencil_face_flag::front_and_back: return "stencil_face_flag::front_and_back";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<vertex_input_rate>>) noexcept -> decltype(auto) {
+        return array {
+            stormkit::gpu::vertex_input_rate::instance,
+            stormkit::gpu::vertex_input_rate::vertex,
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<vertex_input_rate>>, VkVertexInputRate value, source_location_arg) noexcept
+      -> vertex_input_rate {
+        return static_cast<vertex_input_rate>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkVertexInputRate>>, vertex_input_rate value, source_location_arg) noexcept
+      -> VkVertexInputRate {
+        return static_cast<VkVertexInputRate>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, vertex_input_rate value, source_location_arg) noexcept
+      -> string_view {
+        switch (value) {
+            case stormkit::gpu::vertex_input_rate::instance: return "vertex_input_rate::instance";
+            case stormkit::gpu::vertex_input_rate::vertex: return "vertex_input_rate::vertex";
+        }
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, vertex_input_rate value, source_location_arg) noexcept
+      -> string {
+        switch (value) {
+            case stormkit::gpu::vertex_input_rate::instance: return "vertex_input_rate::instance";
+            case stormkit::gpu::vertex_input_rate::vertex: return "vertex_input_rate::vertex";
+        }
+        std::unreachable();
+    }
+
 } // namespace stormkit::gpu

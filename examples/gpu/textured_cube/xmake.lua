@@ -1,7 +1,9 @@
 target("textured_cube", function()
     add_rules("stormkit::example")
 
-    add_files("src/*.cpp", "src/*.cppm", "../common/app.cppm")
+    add_files("src/*.cpp", "src/*.cppm", "../common/app.cppm", "../common/app_impl.cpp")
+    add_files("shaders/*.slang", {rules = "stormkit.slang"})
+    add_packages("slang")
 
     if get_config("devmode") then
         add_defines(format('RESOURCE_DIR="%s"', path.unix(path.join(os.projectdir(), "examples/gpu/textured_cube"))))

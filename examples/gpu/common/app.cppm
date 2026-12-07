@@ -17,11 +17,11 @@ import stormkit;
 export import :logger;
 
 using namespace stormkit;
+using namespace stormkit::literals;
 
 namespace stdr = std::ranges;
-namespace stdv = std::views;
 
-NAMED_LOGGER(vulkan_logger, "vulkan")
+constexpr auto vulkan_logger = log::module { "vulkan" };
 
 extern "C" auto debug_callback(VkDebugUtilsMessageSeverityFlagBitsEXT severity,
                                VkDebugUtilsMessageTypeFlagsEXT,
@@ -30,18 +30,16 @@ extern "C" auto debug_callback(VkDebugUtilsMessageSeverityFlagBitsEXT severity,
     EXPECTS(callback_data);
     auto message = std::format("{}", callback_data->pMessage);
 
-    if (has_flag_bit(severity, VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT)) vulkan_logger.ilog("{}", message);
-    else if (has_flag_bit(severity, VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT))
+    if (severity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT) vulkan_logger.ilog("{}", message);
+    else if (severity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT)
         vulkan_logger.dlog("{}", message);
-    else if (has_flag_bit(severity, VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT))
+    else if (severity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT)
         vulkan_logger.elog("{}", message);
-    else if (has_flag_bit(severity, VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT))
+    else if (severity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT)
         vulkan_logger.wlog("{}", message);
 
     return 0;
 }
-
-static constexpr auto ENABLE_VALIDATION_LAYERS = false;
 
 export namespace base {
     class Application {
@@ -59,90 +57,39 @@ export namespace base {
 
             self.init_example();
 
-            self.m_window->event_loop([&self] noexcept { self.run_example(); });
+            self.m_title_timer = std::chrono::steady_clock::now();
 
-            DiscardTryXAssert(self.m_raster_queue->wait_idle(), "Failed to wait for raster queue");
-            self.m_device->wait_idle();
+            self.m_window->event_loop([&self] noexcept {
+                self.run_example();
+                self.update_title();
+            });
+
+            TryAssert(self.m_raster_queue->wait_idle(), "Failed to wait for raster queue");
+            TryAssert(self.m_device->wait_idle(), "Failed to wait for device");
 
             if constexpr (requires { self.deinit(); }) self.deinit();
         }
 
       protected:
-        defer_init<wsi::window>               m_window;
-        defer_init<gpu::Instance>             m_instance;
-        defer_init<gpu::DebugCallback>        m_debug_callback;
-        defer_init<gpu::Surface>              surface_;
-        defer_init<gpu::view::PhysicalDevice> m_physical_device;
-        defer_init<gpu::Device>               m_device;
-        defer_init<gpu::SwapChain>            m_swapchain;
-        defer_init<gpu::Queue>                m_raster_queue;
-        defer_init<gpu::CommandPool>          m_command_pool;
+        defer_init<wsi::window>                m_window;
+        defer_init<gpu::instance>              m_instance;
+        defer_init<gpu::debug_callback>        m_debug_callback;
+        defer_init<gpu::surface>               surface_;
+        defer_init<gpu::view::physical_device> m_physical_device;
+        defer_init<gpu::device>                m_device;
+        defer_init<gpu::swapchain>             m_swapchain;
+        defer_init<gpu::queue>                 m_raster_queue;
+        defer_init<gpu::command_pool>          m_command_pool;
 
       private:
-        auto init_window(string_view example_name) noexcept -> void {
-            m_window = wsi::window::open(std::format("Stormkit GPU {} example", example_name),
-                                         { 800_u32, 600_u32 },
-                                         wsi::window_flag::default | wsi::window_flag::external_context);
-            m_window->on<wsi::event_type::key_down>([this](u8 /*id*/, wsi::key key, char /*c*/) mutable noexcept {
-                if (key == wsi::key::escape) m_window->close();
-            });
-        }
+        auto init_window(string_view example_name) noexcept -> void;
 
-        auto init_gpu(string_view example_name) noexcept -> void {
-            // initialize gpu backend (vulkan or webgpu depending the platform)
-            DiscardTryXAssert(gpu::initialize_backend(), "Failed to initialize gpu backend");
+        auto init_gpu(string_view example_name) noexcept -> void;
 
-            // create gpu instance and attach surface to window
-            m_instance = TryXAssert(gpu::Instance::create({ .application_name         = string { example_name },
-                                                            .enable_validation_layers = ENABLE_VALIDATION_LAYERS }),
-                                    "Failed to initialize gpu instance");
+        auto update_title() noexcept -> void;
 
-            if (ENABLE_VALIDATION_LAYERS) {
-                m_debug_callback = TryXAssert(gpu::DebugCallback::create(m_instance, { .messenger_closure = debug_callback }),
-                                              "Failed to initialize gpu instance");
-            }
-
-            surface_ = TryXAssert(gpu::Surface::create_from_window(m_instance, m_window),
-                                   "Failed to initialize window gpu surface");
-
-            // pick the best physical device
-            const auto& physical_devices = m_instance->physical_devices();
-            if (stdr::empty(physical_devices)) {
-                elog("No render physical device found!");
-                return;
-            }
-            ilog("Physical devices: {}", physical_devices);
-
-            m_physical_device = physical_devices.front();
-            auto score        = gpu::score_physical_device(*m_physical_device);
-            for (auto i : range(1_u32, stdr::size(physical_devices))) {
-                const auto& d       = physical_devices[i];
-                const auto  d_score = gpu::score_physical_device(d);
-                if (d_score > score) {
-                    m_physical_device = d;
-                    score             = d_score;
-                }
-            }
-
-            ilog("Picked gpu: {}", *m_physical_device);
-
-            // create gpu device
-            m_device = TryXAssert(gpu::Device::create(m_physical_device, {}), "Failed to initialize gpu device");
-
-            // create swapchain
-            const auto window_extent = m_window->extent();
-            m_swapchain              = TryXAssert(gpu::SwapChain::create(m_device, { gpu::as_view(surface_), window_extent }),
-                                                  "Failed to create swapchain");
-
-            const auto queue_entries = m_device->queue_entries();
-            const auto it            = stdr::find_if(queue_entries, gpu::monadic::find_queue<gpu::queue_flag::GRAPHICS>());
-            ensures(it != stdr::cend(queue_entries), "No raster queue found!");
-
-            m_raster_queue = gpu::Queue::create(m_device, *it);
-
-            m_command_pool = TryXAssert(gpu::CommandPool::create(m_device, { .queue = m_raster_queue }),
-                                        "Failed to create command pool "
-                                        "command pool");
-        }
+        string                                m_title;
+        u32                                   m_frame_count = 0_u32;
+        std::chrono::steady_clock::time_point m_title_timer {};
     };
 } // namespace base

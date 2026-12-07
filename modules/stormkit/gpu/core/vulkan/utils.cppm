@@ -14,6 +14,7 @@ import std;
 
 import stormkit.core;
 import stormkit.log;
+import stormkit.math;
 
 import :vulkan.enums;
 import :vulkan.structs;
@@ -49,6 +50,26 @@ export namespace stormkit::gpu::vk {
     constexpr auto version_minor(cmeta::integral auto version) noexcept -> u32;
     [[nodiscard]]
     constexpr auto version_patch(cmeta::integral auto version) noexcept -> u32;
+
+    template<typename VkType, typename GpuType>
+        requires(cmeta::enumeration<GpuType> and (cmeta::enumeration<VkType> or cmeta::arithmetic<VkType>))
+    [[nodiscard]]
+    constexpr auto to_vk(const GpuType& value) noexcept -> VkType;
+
+    [[nodiscard]]
+    constexpr auto to_vk(const math::irect& rect) noexcept -> VkRect2D;
+
+    [[nodiscard]]
+    constexpr auto to_vk(const math::ivec3& offset) noexcept -> VkOffset3D;
+
+    [[nodiscard]]
+    constexpr auto to_vk(const math::iextent3& extent) noexcept -> VkExtent3D;
+
+    [[nodiscard]]
+    constexpr auto to_vk(const math::uextent3& extent) noexcept -> VkExtent3D;
+
+    [[nodiscard]]
+    constexpr auto to_vk(const math::uextent2& extent) noexcept -> VkExtent2D;
 
     template<typename... Ts, meta::vulkan_fn<Ts...> Func>
         requires meta::return_void<Func, Ts...>
@@ -113,53 +134,6 @@ export namespace stormkit::gpu::vk {
         requires(meta::return_result<Func, Ts..., u32*, Out*> and not cmeta::same_as<Out, void>)
     [[nodiscard]]
     auto enumerate_unchecked(const Func& func, Ts&&... args) noexcept -> dynarray<Out>;
-
-    template<typename T>
-    class owned {
-      public:
-        using deleter_type = std::function<void(T)>;
-
-        owned(deleter_type deleter) noexcept;
-        ~owned() noexcept;
-
-        owned(const owned&)                    = delete;
-        auto operator=(const owned&) -> owned& = delete;
-
-        owned(owned&& other) noexcept;
-        auto operator=(owned&& other) noexcept -> owned&;
-
-        auto operator=(T&& value) noexcept -> void;
-
-        auto value() const noexcept -> T;
-
-        operator T() const noexcept;
-
-      private:
-        T            m_value = VK_NULL_HANDLE;
-        deleter_type m_deleter;
-    };
-
-    template<typename T>
-    class view {
-      public:
-        view(T value) noexcept;
-        view(const owned<T>& value) noexcept;
-
-        ~view() noexcept;
-
-        view(const view&) noexcept;
-        auto operator=(const view&) noexcept -> view&;
-
-        view(view&&) noexcept;
-        auto operator=(view&&) noexcept -> view&;
-
-        auto value() const noexcept -> T;
-
-        operator T() const noexcept;
-
-      private:
-        T m_value;
-    };
 } // namespace stormkit::gpu::vk
 
 ////////////////////////////////////////////////////////////////////
@@ -195,6 +169,59 @@ namespace stormkit::gpu::vk {
     STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
     constexpr auto version_patch(cmeta::integral auto version) noexcept -> u32 {
         return as<u32>(version) & 0xfffu;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    template<typename VkType, typename GpuType>
+        requires(cmeta::enumeration<GpuType> and (cmeta::enumeration<VkType> or cmeta::arithmetic<VkType>))
+    STORMKIT_FORCE_INLINE
+    STORMKIT_CONST
+    STORMKIT_INTRINSIC
+    constexpr auto to_vk(const GpuType& value) noexcept -> VkType {
+        return as<VkType>(as<u32>(value));
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto to_vk(const math::irect& rect) noexcept -> VkRect2D {
+        return VkRect2D {
+            .offset = { rect->x,              rect->y               },
+            .extent = { as<u32>(rect->width), as<u32>(rect->height) },
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto to_vk(const math::ivec3& offset) noexcept -> VkOffset3D {
+        return VkOffset3D { .x = offset->x, .y = offset->y, .z = offset->z };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto to_vk(const math::iextent3& extent) noexcept -> VkExtent3D {
+        return VkExtent3D {
+            .width  = as<u32>(extent->width),
+            .height = as<u32>(extent->height),
+            .depth  = as<u32>(extent->depth),
+        };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto to_vk(const math::uextent3& extent) noexcept -> VkExtent3D {
+        return VkExtent3D { .width = extent->width, .height = extent->height, .depth = extent->depth };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE STORMKIT_CONST STORMKIT_INTRINSIC
+    constexpr auto to_vk(const math::uextent2& extent) noexcept -> VkExtent2D {
+        return VkExtent2D { .width = extent->width, .height = extent->height };
     }
 
     /////////////////////////////////////
@@ -403,134 +430,5 @@ namespace stormkit::gpu::vk {
         const auto _ = std::invoke(func, std::forward<Ts>(args)..., &size, stdr::data(out));
 
         return out;
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename T>
-    STORMKIT_FORCE_INLINE
-    inline owned<T>::owned(deleter_type deleter) noexcept
-        : m_deleter { std::move(deleter) } {
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename T>
-    STORMKIT_FORCE_INLINE
-    inline owned<T>::~owned() noexcept {
-        if (m_value != VK_NULL_HANDLE) {
-            m_deleter(m_value);
-            m_value = VK_NULL_HANDLE;
-        }
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename T>
-    STORMKIT_FORCE_INLINE
-    inline owned<T>::owned(owned&& other) noexcept
-        : m_value { std::exchange(other.m_value, VK_NULL_HANDLE) }, m_deleter { std::move(other.m_deleter) } {
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename T>
-    STORMKIT_FORCE_INLINE
-    inline auto owned<T>::operator=(owned&& other) noexcept -> owned& {
-        if (this == &other) [[unlikely]]
-            return *this;
-
-        m_value   = std::exchange(other.m_value, VK_NULL_HANDLE);
-        m_deleter = std::move(other.m_deleter);
-
-        return *this;
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename T>
-    STORMKIT_FORCE_INLINE
-    inline auto owned<T>::operator=(T&& value) noexcept -> void {
-        if (m_value == value) return;
-        if (m_value) m_deleter(m_value);
-        m_value = std::move(value);
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename T>
-    STORMKIT_FORCE_INLINE
-    inline auto owned<T>::value() const noexcept -> T {
-        return m_value;
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename T>
-    STORMKIT_FORCE_INLINE
-    inline owned<T>::operator T() const noexcept {
-        return value();
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename T>
-    STORMKIT_FORCE_INLINE
-    inline view<T>::view(T value) noexcept
-        : m_value { value } {
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename T>
-    STORMKIT_FORCE_INLINE
-    inline view<T>::view(const owned<T>& value) noexcept
-        : m_value { value.value() } {
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename T>
-    STORMKIT_FORCE_INLINE
-    inline view<T>::~view() noexcept = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename T>
-    STORMKIT_FORCE_INLINE
-    inline view<T>::view(const view&) noexcept = default;
-    /////////////////////////////////////
-    /////////////////////////////////////
-
-    template<typename T>
-    STORMKIT_FORCE_INLINE
-    inline auto view<T>::operator=(const view&) noexcept -> view& = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename T>
-    STORMKIT_FORCE_INLINE
-    inline view<T>::view(view&&) noexcept = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename T>
-    STORMKIT_FORCE_INLINE
-    inline auto view<T>::operator=(view&&) noexcept -> view& = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename T>
-    STORMKIT_FORCE_INLINE
-    inline auto view<T>::value() const noexcept -> T {
-        return m_value;
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename T>
-    STORMKIT_FORCE_INLINE
-    inline view<T>::operator T() const noexcept {
-        return value();
     }
 } // namespace stormkit::gpu::vk

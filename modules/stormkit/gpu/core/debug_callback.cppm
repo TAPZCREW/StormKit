@@ -5,6 +5,7 @@
 module;
 
 #include <stormkit/core/platform_macro.hpp>
+#include <stormkit/core/private_tag_macro.hpp>
 
 #include <stormkit/gpu/api.hpp>
 #include <stormkit/gpu/vulkan.hpp>
@@ -15,55 +16,64 @@ import std;
 
 import stormkit.core;
 
-import :base;
 import :vulkan;
+import :base;
 import :structs;
 import :instance;
 
+namespace cmeta = stormkit::core::meta;
+
 namespace stormkit::gpu {
-    // export {
-    //     struct DebugCallbackInterfaceBase {
-    //         struct CreateInfo {
-    //             using Closure = PFN_vkDebugUtilsMessengerCallbackEXT;
+    export {
+        struct debug_callback_interface: gpu_object_interface {};
 
-    //             Closure   messenger_closure;
-    //             ptr<void> user_data = nullptr;
-    //         };
-    //     };
+        /////////////////////////////////////
+        /////////////////////////////////////
+        inline constexpr auto destroy_debug_callback = +[](const instance_handle<VkDebugUtilsMessengerEXT>& handle) noexcept {
+            if (handle.handle != VK_NULL_HANDLE) vkDestroyDebugUtilsMessengerEXT(handle.instance, handle.handle, nullptr);
+        };
 
-    //     template<typename Base>
-    //     class DebugCallbackInterface final: public InstanceObject<Base>, public DebugCallbackInterfaceBase {
-    //       public:
-    //         using InstanceObject<Base>::InstanceObject;
-    //         using InstanceObject<Base>::operator=;
-    //         using TagType = DebugCallbackTag;
-    //     };
-    // }
+        using debug_callback_trait = gpu_object_trait<instance_handle<VkDebugUtilsMessengerEXT>,
+                                                      destroy_debug_callback,
+                                                      debug_callback_interface>;
 
-    // class STORMKIT_GPU_API DebugCallbackImplementation
-    //     : public GpuObjectImplementation<DebugCallbackTag, const DebugCallbackInterfaceBase::CreateInfo&> {
-    //   public:
-    //     using CreateInfo = DebugCallbackInterfaceBase::CreateInfo;
+        /////////////////////////////////////
+        /////////////////////////////////////
+        class STORMKIT_GPU_API debug_callback: public owned<debug_callback_trait> {
+          public:
+            struct create_info {
+                using closure_type = PFN_vkDebugUtilsMessengerCallbackEXT;
 
-    //     DebugCallbackImplementation(PrivateTag, view::Instance&&) noexcept;
-    //     ~DebugCallbackImplementation() noexcept;
+                closure_type messenger_closure = nullptr;
+                void*        user_data         = nullptr;
+            };
 
-    //     DebugCallbackImplementation(const DebugCallbackImplementation&) noexcept                    = delete;
-    //     auto operator=(const DebugCallbackImplementation&) noexcept -> DebugCallbackImplementation& = delete;
+            [[nodiscard]]
+            static auto create_from_instance(view::instance instance, const create_info& info) noexcept
+              -> expected<debug_callback>;
 
-    //     DebugCallbackImplementation(DebugCallbackImplementation&&) noexcept;
-    //     auto operator=(DebugCallbackImplementation&&) noexcept -> DebugCallbackImplementation&;
+            [[nodiscard]]
+            static auto allocate_from_instance(view::instance instance, const create_info& info) noexcept
+              -> expected<heap_ptr<debug_callback>>;
 
-    //     auto do_init(PrivateTag, const CreateInfo&) noexcept -> expected<void>;
-    // };
+          private:
+            debug_callback(instance_handle<VkDebugUtilsMessengerEXT> handle) noexcept;
 
-    // namespace view {
-    //     class DebugCallbackImplementation: public GpuObjectViewImplementation<DebugCallbackTag> {
-    //       public:
-    //         using GpuObjectViewImplementation<DebugCallbackTag>::GpuObjectViewImplementation;
-    //         using GpuObjectViewImplementation<DebugCallbackTag>::operator=;
-    //     };
-    // } // namespace view
+            STORMKIT_PRIVATE_ALLOCATABLE;
+        };
+
+        namespace view {
+            using debug_callback = core::view<debug_callback_trait>;
+        } // namespace view
+
+        /////////////////////////////////////
+        /////////////////////////////////////
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const debug_callback& value) noexcept -> view::debug_callback;
+
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const view::debug_callback& value) noexcept -> view::debug_callback;
+    }
 } // namespace stormkit::gpu
 
 ////////////////////////////////////////////////////////////////////
@@ -71,26 +81,17 @@ namespace stormkit::gpu {
 ////////////////////////////////////////////////////////////////////
 
 namespace stormkit::gpu {
-    // /////////////////////////////////////
-    // /////////////////////////////////////
-    // STORMKIT_FORCE_INLINE
-    // inline DebugCallbackImplementation::DebugCallbackImplementation(PrivateTag, view::Instance&& instance) noexcept
-    //     : GpuObjectImplementation { std::move(instance), auto(vkDestroyDebugUtilsMessengerEXT) } {
-    // }
+    /////////////////////////////////////
+    /////////////////////////////////////
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const debug_callback& value) noexcept -> view::debug_callback {
+        return view::debug_callback { value };
+    }
 
-    // /////////////////////////////////////
-    // /////////////////////////////////////
-    // STORMKIT_FORCE_INLINE
-    // inline DebugCallbackImplementation::~DebugCallbackImplementation() noexcept = default;
-
-    // /////////////////////////////////////
-    // /////////////////////////////////////
-    // STORMKIT_FORCE_INLINE
-    // inline DebugCallbackImplementation::DebugCallbackImplementation(DebugCallbackImplementation&&) noexcept = default;
-
-    // /////////////////////////////////////
-    // /////////////////////////////////////
-    // STORMKIT_FORCE_INLINE
-    // inline auto DebugCallbackImplementation::operator=(DebugCallbackImplementation&&) noexcept
-    //   -> DebugCallbackImplementation& = default;
+    /////////////////////////////////////
+    /////////////////////////////////////
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const view::debug_callback& value) noexcept -> view::debug_callback {
+        return value;
+    }
 } // namespace stormkit::gpu

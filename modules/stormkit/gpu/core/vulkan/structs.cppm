@@ -71,6 +71,10 @@ export namespace stormkit::gpu {
     constexpr auto tag_invoke(cmeta::tag<core::as<Out>>, const VkExtent3D& viewport, core::source_location_arg) noexcept -> Out;
 } // namespace stormkit::gpu
 
+////////////////////////////////////////////////////////////////////
+///                      IMPLEMENTATION                          ///
+////////////////////////////////////////////////////////////////////
+
 namespace stormkit::gpu {
     /////////////////////////////////////
     /////////////////////////////////////
@@ -91,8 +95,8 @@ namespace stormkit::gpu {
         return VkViewport {
             .x        = viewport.position->x,
             .y        = viewport.position->y,
-            .width    = viewport.extent.width,
-            .height   = viewport.extent.height,
+            .width    = viewport.extent->width,
+            .height   = viewport.extent->height,
             .minDepth = viewport.depth->x,
             .maxDepth = viewport.depth->y,
         };
@@ -104,8 +108,8 @@ namespace stormkit::gpu {
     constexpr auto tag_invoke(cmeta::tag<core::as<VkRect2D>>, const scissor& scissor, core::source_location_arg) noexcept
       -> VkRect2D {
         return VkRect2D {
-            .offset = { scissor.offset->x,    scissor.offset->y     },
-            .extent = { scissor.extent.width, scissor.extent.height }
+            .offset = { scissor.offset->x,     scissor.offset->y      },
+            .extent = { scissor.extent->width, scissor.extent->height }
         };
     }
 
@@ -115,9 +119,9 @@ namespace stormkit::gpu {
     constexpr auto tag_invoke(cmeta::tag<core::as<viewport>>, const VkViewport& viewport, core::source_location_arg) noexcept
       -> gpu::viewport {
         return gpu::viewport {
-            .position = { viewport.x,              viewport.y                },
-            .extent   = { .width = viewport.width, .height = viewport.height },
-            .depth    = { viewport.minDepth,       viewport.maxDepth         },
+            .position = { viewport.x,        viewport.y        },
+            .extent   = math::fextent2 { viewport.width,    viewport.height   },
+            .depth    = { viewport.minDepth, viewport.maxDepth },
         };
     }
 
@@ -175,9 +179,9 @@ namespace stormkit::gpu {
         STORMKIT_PURE
     constexpr auto tag_invoke(cmeta::tag<core::as<Out>>, const Extent& extent, core::source_location_arg) noexcept -> Out {
         if constexpr (stormkit::meta::is<Out, VkExtent2D>)
-            return VkExtent2D { .width = as<u32>(extent.width), .height = as<u32>(extent.height) };
+            return VkExtent2D { .width = as<u32>(extent->width), .height = as<u32>(extent->height) };
         else
-            return Out { .x = extent.width, .y = extent.height };
+            return Out { .x = extent->width, .y = extent->height };
     }
 
     /////////////////////////////////////
@@ -187,11 +191,11 @@ namespace stormkit::gpu {
         STORMKIT_PURE
     constexpr auto tag_invoke(cmeta::tag<core::as<Out>>, const Extent& extent, core::source_location_arg) noexcept -> Out {
         if constexpr (stormkit::meta::is<Out, VkExtent3D>)
-            return VkExtent3D { .width  = as<u32>(extent.width),
-                                .height = as<u32>(extent.height),
-                                .depth  = as<u32>(extent.depth) };
+            return VkExtent3D { .width  = as<u32>(extent->width),
+                                .height = as<u32>(extent->height),
+                                .depth  = as<u32>(extent->depth) };
         else
-            return Out { .x = extent.width, .y = extent.height, .z = extent.depth };
+            return Out { .x = extent->width, .y = extent->height, .z = extent->depth };
     }
 
     /////////////////////////////////////
@@ -201,7 +205,7 @@ namespace stormkit::gpu {
         STORMKIT_PURE
     constexpr auto tag_invoke(cmeta::tag<core::as<Out>>, const VkExtent2D& extent, core::source_location_arg) noexcept -> Out {
         using T = typename Out::value_type;
-        return Out { .width = as<T>(extent.width), .height = as<T>(extent.height) };
+        return Out { as<T>(extent.width), as<T>(extent.height) };
     }
 
     /////////////////////////////////////
@@ -211,6 +215,6 @@ namespace stormkit::gpu {
         STORMKIT_PURE
     constexpr auto tag_invoke(cmeta::tag<core::as<Out>>, const VkExtent3D& extent, core::source_location_arg) noexcept -> Out {
         using T = typename Out::value_type;
-        return Out { .width = as<T>(extent.width), .height = as<T>(extent.height) };
+        return Out { as<T>(extent.width), as<T>(extent.height), as<T>(extent.depth) };
     }
 } // namespace stormkit::gpu

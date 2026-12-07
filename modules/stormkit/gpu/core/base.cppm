@@ -20,27 +20,72 @@ import :meta;
 import :structs;
 import :vulkan;
 
-namespace stdr = std::ranges;
-namespace stdv = std::views;
-
 namespace cmeta = stormkit::core::meta;
 
 export namespace stormkit::gpu {
-    STORMKIT_GPU_API
-    auto initialize_backend() -> expected<void>;
+    template<typename T>
+    struct instance_handle final {
+        VkInstance instance = VK_NULL_HANDLE;
+        T          handle   = VK_NULL_HANDLE;
 
-    template<typename T, typename Interface>
+        constexpr auto operator==(const instance_handle& other) const noexcept -> bool;
+        constexpr auto operator<=>(const instance_handle& other) const noexcept -> std::strong_ordering;
+
+        constexpr operator T() const noexcept;
+    };
+
+    template<typename T>
+    struct device_handle final {
+        VkDevice               device = VK_NULL_HANDLE;
+        const VolkDeviceTable* table  = nullptr;
+        T                      handle = VK_NULL_HANDLE;
+
+        constexpr auto operator==(const device_handle& other) const noexcept -> bool;
+        constexpr auto operator<=>(const device_handle& other) const noexcept -> std::strong_ordering;
+
+        constexpr operator T() const noexcept;
+    };
+
+    template<typename T, typename Payload>
+    struct payload_device_handle final {
+        VkDevice               device = VK_NULL_HANDLE;
+        const VolkDeviceTable* table  = nullptr;
+        T                      handle = VK_NULL_HANDLE;
+        Payload                payload {};
+
+        constexpr auto operator==(const payload_device_handle& other) const noexcept -> bool;
+        constexpr auto operator<=>(const payload_device_handle& other) const noexcept -> std::strong_ordering;
+
+        constexpr operator T() const noexcept;
+    };
+
+    template<typename T, typename Payload>
+    constexpr auto native_handle_of(const payload_device_handle<T, Payload>& handle) noexcept -> T;
+
+    template<typename T>
+    constexpr auto native_handle_of(const instance_handle<T>& handle) noexcept -> T;
+
+    template<typename T>
+    constexpr auto native_handle_of(const device_handle<T>& handle) noexcept -> T;
+
+    template<typename T>
+    constexpr auto native_handle_of(const T& handle) noexcept -> T;
+
+    template<typename T>
+    inline constexpr auto noop_deleter = +[](const T&) noexcept {};
+
+    template<typename T, auto Deleter, typename Interface = void>
     struct gpu_object_trait {
         using element_type   = T;
         using interface_type = Interface;
 
-        static constexpr auto null_handle = VK_NULL_HANDLE;
-        static constexpr auto deleter     = monadic::discard();
+        static constexpr auto null_handle = T {};
+        static constexpr auto deleter     = Deleter;
     };
 
     struct gpu_object_interface {
         [[nodiscard]]
-        auto native_handle(this const auto& self) noexcept -> decltype(auto);
+        constexpr auto native_handle(this const auto& self) noexcept -> decltype(auto);
     };
 } // namespace stormkit::gpu
 
@@ -49,4 +94,115 @@ export namespace stormkit::gpu {
 ////////////////////////////////////////////////////////////////////
 
 namespace stormkit::gpu {
+    /////////////////////////////////////
+    /////////////////////////////////////
+    template<typename T>
+    STORMKIT_FORCE_INLINE
+    constexpr auto instance_handle<T>::operator==(const instance_handle& other) const noexcept -> bool {
+        return instance == other.instance and handle == other.handle;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    template<typename T>
+    STORMKIT_FORCE_INLINE
+    constexpr auto instance_handle<T>::operator<=>(const instance_handle& other) const noexcept -> std::strong_ordering {
+        return std::tie(instance, handle) <=> std::tie(other.instance, other.handle);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    template<typename T>
+    STORMKIT_FORCE_INLINE
+    constexpr instance_handle<T>::operator T() const noexcept {
+        return handle;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    template<typename T>
+    STORMKIT_FORCE_INLINE
+    constexpr auto device_handle<T>::operator==(const device_handle& other) const noexcept -> bool {
+        return handle == other.handle and device == other.device;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    template<typename T>
+    STORMKIT_FORCE_INLINE
+    constexpr auto device_handle<T>::operator<=>(const device_handle& other) const noexcept -> std::strong_ordering {
+        return std::tie(handle, device) <=> std::tie(other.handle, other.device);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    template<typename T>
+    STORMKIT_FORCE_INLINE
+    constexpr device_handle<T>::operator T() const noexcept {
+        return handle;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    template<typename T, typename Payload>
+    STORMKIT_FORCE_INLINE
+    constexpr auto payload_device_handle<T, Payload>::operator==(const payload_device_handle& other) const noexcept -> bool {
+        return handle == other.handle and device == other.device;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    template<typename T, typename Payload>
+    STORMKIT_FORCE_INLINE
+    constexpr auto payload_device_handle<T, Payload>::operator<=>(const payload_device_handle& other) const noexcept
+      -> std::strong_ordering {
+        return std::tie(handle, device) <=> std::tie(other.handle, other.device);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    template<typename T, typename Payload>
+    STORMKIT_FORCE_INLINE
+    constexpr payload_device_handle<T, Payload>::operator T() const noexcept {
+        return handle;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    template<typename T, typename Payload>
+    STORMKIT_FORCE_INLINE
+    constexpr auto native_handle_of(const payload_device_handle<T, Payload>& handle) noexcept -> T {
+        return handle.handle;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    template<typename T>
+    STORMKIT_FORCE_INLINE
+    constexpr auto native_handle_of(const instance_handle<T>& handle) noexcept -> T {
+        return handle.handle;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    template<typename T>
+    STORMKIT_FORCE_INLINE
+    constexpr auto native_handle_of(const device_handle<T>& handle) noexcept -> T {
+        return handle.handle;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    template<typename T>
+    STORMKIT_FORCE_INLINE
+    constexpr auto native_handle_of(const T& handle) noexcept -> T {
+        return handle;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE
+    constexpr auto gpu_object_interface::native_handle(this const auto& self) noexcept -> decltype(auto) {
+        return native_handle_of(self.handle());
+    }
 } // namespace stormkit::gpu

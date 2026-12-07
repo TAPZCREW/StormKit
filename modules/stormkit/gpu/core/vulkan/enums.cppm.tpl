@@ -65,59 +65,37 @@ export {
         {% for name, enumeration in table.orderpairs(json_data) do %}
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<{% outfile:write(name) %}>>) noexcept -> decltype(auto) {
-            return array {
-            {% for val_name, value in table.orderpairs(enumeration["values"]) do %}stormkit::gpu::{% outfile:write(name) %}::{% outfile:write(val_name) %},
-            {% end %}};
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<{% outfile:write(name) %}>>) noexcept -> decltype(auto);
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
-        constexpr auto tag_invoke(core::meta::tag<core::as<{% outfile:write(name) %}>>, {% outfile:write(enumeration["vktype"]) %} value, source_location_arg) noexcept -> {% outfile:write(name) %}{
-            return static_cast<{% outfile:write(name) %}>(value);
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<{% outfile:write(name) %}>>, {% outfile:write(enumeration["vktype"]) %} value, source_location_arg) noexcept -> {% outfile:write(name) %};
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
-        constexpr auto tag_invoke(core::meta::tag<core::as<{% outfile:write(enumeration["vktype"]) %}>>, {% outfile:write(name) %} value, source_location_arg) noexcept -> {% outfile:write(enumeration["type"]) %}{
-            return static_cast<{% outfile:write(enumeration["vktype"]) %}>(value);
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<{% outfile:write(enumeration["vktype"]) %}>>, {% outfile:write(name) %} value, source_location_arg) noexcept -> {% outfile:write(enumeration["vktype"]) %};
 
         {% if enumeration["flag"] then %}
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
-        constexpr auto tag_invoke(core::meta::tag<core::as<{% outfile:write(name) %}>>, VkFlags value, source_location_arg) noexcept -> {% outfile:write(name) %}{
-            return static_cast<{% outfile:write(name) %}>(value);
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<{% outfile:write(name) %}>>, VkFlags value, source_location_arg) noexcept -> {% outfile:write(name) %};
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
         STORMKIT_INTRINSIC
-        constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, {% outfile:write(name) %} value, source_location_arg) noexcept -> VkFlags{
-            return static_cast<VkFlags>(value);
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, {% outfile:write(name) %} value, source_location_arg) noexcept -> VkFlags;
         {% end %}
-        
-        STORMKIT_FORCE_INLINE
-        STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, {% outfile:write(name) %} value, source_location_arg) noexcept -> string_view {
-            switch(value) {
-            {% for val_name, value in table.orderpairs(enumeration["values"]) do %}case stormkit::gpu::{% outfile:write(name) %}::{% outfile:write(val_name) %}: return "{%  outfile:write(name) %}::{% outfile:write(val_name) %}";
-            {% end %}}
-            std::unreachable();
-        }
 
         STORMKIT_FORCE_INLINE
         STORMKIT_CONST
-        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, {% outfile:write(name) %} value, source_location_arg) noexcept -> string {
-            switch(value) {
-            {% for val_name, value in table.orderpairs(enumeration["values"]) do %}case stormkit::gpu::{% outfile:write(name) %}::{% outfile:write(val_name) %}: return "{%  outfile:write(name) %}::{% outfile:write(val_name) %}";
-            {% end %}}
-            std::unreachable();
-        }
+        constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, {% outfile:write(name) %} value, source_location_arg) noexcept -> string_view;
+
+        STORMKIT_FORCE_INLINE
+        STORMKIT_CONST
+        constexpr auto tag_invoke(core::meta::tag<core::as<string>>, {% outfile:write(name) %} value, source_location_arg) noexcept -> string;
         {% end %}
     }
 
@@ -388,4 +366,76 @@ namespace stormkit::gpu {
 
         std::unreachable();
     }
+
+    {% for name, enumeration in table.orderpairs(json_data) do %}
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE
+    STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::meta::enumerate<{% outfile:write(name) %}>>) noexcept -> decltype(auto) {
+        return array {
+        {% for val_name, value in table.orderpairs(enumeration["values"]) do %}stormkit::gpu::{% outfile:write(name) %}::{% outfile:write(val_name) %},
+        {% end %}};
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE
+    STORMKIT_CONST
+    STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<{% outfile:write(name) %}>>, {% outfile:write(enumeration["vktype"]) %} value, source_location_arg) noexcept -> {% outfile:write(name) %}{
+        return static_cast<{% outfile:write(name) %}>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE
+    STORMKIT_CONST
+    STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<{% outfile:write(enumeration["vktype"]) %}>>, {% outfile:write(name) %} value, source_location_arg) noexcept -> {% outfile:write(enumeration["vktype"]) %}{
+        return static_cast<{% outfile:write(enumeration["vktype"]) %}>(value);
+    }
+
+    {% if enumeration["flag"] then %}
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE
+    STORMKIT_CONST
+    STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<{% outfile:write(name) %}>>, VkFlags value, source_location_arg) noexcept -> {% outfile:write(name) %}{
+        return static_cast<{% outfile:write(name) %}>(value);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE
+    STORMKIT_CONST
+    STORMKIT_INTRINSIC
+    constexpr auto tag_invoke(core::meta::tag<core::as<VkFlags>>, {% outfile:write(name) %} value, source_location_arg) noexcept -> VkFlags{
+        return static_cast<VkFlags>(value);
+    }
+    {% end %}
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE
+    STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string_view>>, {% outfile:write(name) %} value, source_location_arg) noexcept -> string_view {
+        switch(value) {
+        {% for val_name, value in table.orderpairs(enumeration["values"]) do %}case stormkit::gpu::{% outfile:write(name) %}::{% outfile:write(val_name) %}: return "{%  outfile:write(name) %}::{% outfile:write(val_name) %}";
+        {% end %}}
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE
+    STORMKIT_CONST
+    constexpr auto tag_invoke(core::meta::tag<core::as<string>>, {% outfile:write(name) %} value, source_location_arg) noexcept -> string {
+        switch(value) {
+        {% for val_name, value in table.orderpairs(enumeration["values"]) do %}case stormkit::gpu::{% outfile:write(name) %}::{% outfile:write(val_name) %}: return "{%  outfile:write(name) %}::{% outfile:write(val_name) %}";
+        {% end %}}
+        std::unreachable();
+    }
+    {% end %}
 }
