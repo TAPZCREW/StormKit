@@ -61,7 +61,7 @@ namespace base {
                     "Failed to initialize window gpu surface");
 
         // pick the best physical device
-        const auto physical_devices = m_instance->physical_devices();
+        TryToAssert(physical_devices, m_instance->physical_devices(), "Failed to enumerate the physical devices");
         if (stdr::empty(physical_devices)) {
             log::logger::elog("No render physical device found!");
             return;

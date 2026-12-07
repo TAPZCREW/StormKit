@@ -59,14 +59,15 @@ namespace stormkit::gpu {
 
         auto color_attachment_refs   = dynarray<dynarray<VkAttachmentReference>> {};
         auto resolve_attachment_refs = dynarray<dynarray<VkAttachmentReference>> {};
-        auto depth_attachment_ref    = std::optional<VkAttachmentReference> {};
+        auto depth_attachment_refs   = dynarray<std::optional<VkAttachmentReference>> {};
         auto subpasses               = dynarray<VkSubpassDescription> {};
         auto subpasses_deps          = dynarray<VkSubpassDependency> {};
 
         color_attachment_refs.reserve(description.subpasses.size());
         resolve_attachment_refs.reserve(description.subpasses.size());
+        depth_attachment_refs.reserve(description.subpasses.size());
         subpasses.reserve(description.subpasses.size());
-        subpasses_deps.reserve(description.subpasses.size());
+        subpasses_deps.reserve(description.subpasses.size() + 1);
 
         for (const auto& current : description.subpasses) {
             auto& color_attachment_ref = color_attachment_refs.emplace_back(transform(current.color_attachment_refs,
@@ -79,7 +80,12 @@ namespace stormkit::gpu {
                                                                                               return to_vk_attachment_ref(ref);
                                                                                           }));
 
-            if (current.depth_attachment_ref) depth_attachment_ref = to_vk_attachment_ref(*current.depth_attachment_ref);
+            depth_attachment_refs.emplace_back(
+              current.depth_attachment_ref
+                ? std::optional<VkAttachmentReference> { to_vk_attachment_ref(*current.depth_attachment_ref) }
+                : std::nullopt);
+
+            const auto& depth_attachment_ref = depth_attachment_refs.back();
 
             subpasses.emplace_back(VkSubpassDescription {
               .flags                   = 0,
@@ -93,7 +99,9 @@ namespace stormkit::gpu {
               .preserveAttachmentCount = 0u,
               .pPreserveAttachments    = nullptr,
             });
+        }
 
+        if (not description.subpasses.empty()) {
             subpasses_deps.emplace_back(VkSubpassDependency {
               .srcSubpass      = VK_SUBPASS_EXTERNAL,
               .dstSubpass      = 0u,
@@ -103,6 +111,28 @@ namespace stormkit::gpu {
               .dstAccessMask   = VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
               .dependencyFlags = 0,
             });
+
+            for (auto i = usize { 1u }; i < description.subpasses.size(); ++i)
+                subpasses_deps.emplace_back(VkSubpassDependency {
+                  .srcSubpass      = as<u32>(i - 1),
+                  .dstSubpass      = as<u32>(i),
+                  .srcStageMask    = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+                  .dstStageMask    = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+                  .srcAccessMask   = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT,
+                  .dstAccessMask   = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT,
+                  .dependencyFlags = 0,
+                });
+
+            if (description.subpasses.size() > 1)
+                subpasses_deps.emplace_back(VkSubpassDependency {
+                  .srcSubpass      = as<u32>(description.subpasses.size() - 1),
+                  .dstSubpass      = VK_SUBPASS_EXTERNAL,
+                  .srcStageMask    = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+                  .dstStageMask    = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+                  .srcAccessMask   = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT,
+                  .dstAccessMask   = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT,
+                  .dependencyFlags = 0,
+                });
         }
 
         const auto vk_create_info = VkRenderPassCreateInfo {

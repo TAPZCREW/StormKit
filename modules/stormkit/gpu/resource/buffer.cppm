@@ -248,6 +248,10 @@ namespace stormkit::gpu {
     STORMKIT_FORCE_INLINE
     inline auto buffer_interface::map(this const auto& self, ioffset offset, usize size) noexcept
       -> expected<array_view<std::byte>> {
+        const auto handle = self.handle();
+
+        EXPECTS(offset >= 0 and size <= handle.payload.size and as<usize>(offset) <= handle.payload.size - size);
+
         TryTo(ptr, self.map(offset));
 
         return {
@@ -272,7 +276,7 @@ namespace stormkit::gpu {
         const auto handle = self.handle();
 
         EXPECTS(handle.payload.allocation != nullptr and handle.handle != VK_NULL_HANDLE);
-        EXPECTS(offset <= as<ioffset>(handle.payload.size));
+        EXPECTS(offset >= 0 and size <= handle.payload.size - as<usize>(offset));
 
         Try(vk::call_checked(vmaFlushAllocation, handle.payload.allocator, handle.payload.allocation, offset, size));
         return {};
@@ -293,7 +297,9 @@ namespace stormkit::gpu {
     /////////////////////////////////////
     auto buffer_interface::upload(this const auto& self, array_view<const std::byte> data, ioffset offset) noexcept
       -> expected<void> {
-        EXPECTS(stdr::size(data) <= self.size());
+        const auto buffer_size = self.size();
+
+        EXPECTS(offset >= 0 and stdr::size(data) <= buffer_size and as<usize>(offset) <= buffer_size - stdr::size(data));
 
         if (self.is_persistently_mapped()) {
             stdr::copy(data, self.data() + offset);

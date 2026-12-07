@@ -51,6 +51,13 @@ namespace stormkit::gpu {
             TryTo(handle, vk::call_checked<VkImage>(element.table->vkCreateImage, element.device, &vk_create_info, nullptr));
             out.handle = handle;
 
+            auto       image_owned      = true;
+            auto       allocation_owned = false;
+            const auto handle_guard     = core::at_scope_exit_do([&] noexcept {
+                if (image_owned) element.table->vkDestroyImage(element.device, out.handle, nullptr);
+                if (allocation_owned) vmaFreeMemory(device.allocator(), out.payload.allocation);
+            });
+
             const auto vma_create_info = VmaAllocationCreateInfo {
                 .flags          = 0,
                 .usage          = VMA_MEMORY_USAGE_UNKNOWN,
@@ -68,8 +75,12 @@ namespace stormkit::gpu {
                                  &vma_create_info,
                                  &out.payload.allocation,
                                  nullptr));
+            allocation_owned = true;
 
             Try(vk::call_checked(vmaBindImageMemory, device.allocator(), out.payload.allocation, out.handle));
+
+            image_owned      = false;
+            allocation_owned = false;
 
             out.device = element.device;
             out.table  = element.table;

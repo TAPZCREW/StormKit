@@ -217,12 +217,14 @@ namespace stormkit::gpu {
       -> expected<void> {
         if (not vkSetDebugUtilsObjectNameEXT) return {};
 
+        const auto name_buf = string { name };
+
         const auto info = VkDebugUtilsObjectNameInfoEXT {
             .sType        = VK_STRUCTURE_TYPE_DEBUG_UTILS_OBJECT_NAME_INFO_EXT,
             .pNext        = nullptr,
             .objectType   = as<VkObjectType>(as<u32>(type)),
             .objectHandle = object,
-            .pObjectName  = stdr::data(name),
+            .pObjectName  = name_buf.c_str(),
         };
 
         Try(vk::call_checked(vkSetDebugUtilsObjectNameEXT, self.handle().device, &info));

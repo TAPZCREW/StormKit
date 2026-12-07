@@ -30,14 +30,15 @@ namespace cmonadic = stormkit::core::monadic;
 export namespace stormkit::gpu {
     struct physical_device_interface: gpu_object_interface {
         [[nodiscard]]
-        auto check_extension_support(this const auto& self, string_view extension) noexcept -> bool;
+        auto check_extension_support(this const auto& self, string_view extension) noexcept -> expected<bool>;
 
         [[nodiscard]]
         auto missing_extensions(this const auto& self, array_view<const string_view> extensions) noexcept
-          -> hash_set<string_view>;
+          -> expected<hash_set<string_view>>;
 
         [[nodiscard]]
-        auto missing_extensions(this const auto& self, array_view<const czstring> extensions) noexcept -> hash_set<string_view>;
+        auto missing_extensions(this const auto& self, array_view<const czstring> extensions) noexcept
+          -> expected<hash_set<string_view>>;
 
         [[nodiscard]]
         auto score(this const auto& self) noexcept -> u64;
@@ -58,7 +59,7 @@ export namespace stormkit::gpu {
         auto queue_families(this const auto& self) noexcept -> dynarray<queue_family>;
 
         [[nodiscard]]
-        auto extensions(this const auto& self) noexcept -> dynarray<string>;
+        auto extensions(this const auto& self) noexcept -> expected<dynarray<string>>;
 
         [[nodiscard]]
         constexpr auto instance(this const auto& self) noexcept -> VkInstance;
@@ -74,13 +75,13 @@ export namespace stormkit::gpu {
 
     struct instance_interface: gpu_object_interface {
         [[nodiscard]]
-        auto supported_extensions(this const auto& self) noexcept -> dynarray<string>;
+        auto supported_extensions(this const auto& self) noexcept -> expected<dynarray<string>>;
 
         [[nodiscard]]
-        auto supported_layers(this const auto& self) noexcept -> dynarray<string>;
+        auto supported_layers(this const auto& self) noexcept -> expected<dynarray<string>>;
 
         [[nodiscard]]
-        auto physical_devices(this const auto& self) noexcept -> dynarray<view::physical_device>;
+        auto physical_devices(this const auto& self) noexcept -> expected<dynarray<view::physical_device>>;
     };
 
     inline constexpr auto destroy_instance = +[](VkInstance handle) noexcept {
@@ -142,18 +143,22 @@ namespace stormkit::gpu {
     /////////////////////////////////////
     /////////////////////////////////////
     inline auto physical_device_interface::check_extension_support(this const auto& self, string_view extension) noexcept
-      -> bool {
-        return stdr::any_of(self.extensions(), [&extension](const auto& e) noexcept { return e == extension; });
+      -> expected<bool> {
+        TryTo(extensions, self.extensions());
+
+        return stdr::any_of(extensions, [&extension](const auto& e) noexcept { return e == extension; });
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     inline auto physical_device_interface::missing_extensions(this const auto&              self,
                                                               array_view<const string_view> extensions) noexcept
-      -> hash_set<string_view> {
+      -> expected<hash_set<string_view>> {
         auto required_extensions = hash_set<string_view> { stdr::begin(extensions), stdr::end(extensions) };
 
-        for (const auto& extension : self.extensions()) required_extensions.erase(extension);
+        TryTo(available_extensions, self.extensions());
+
+        for (const auto& extension : available_extensions) required_extensions.erase(extension);
 
         return required_extensions;
     }
@@ -162,7 +167,7 @@ namespace stormkit::gpu {
     /////////////////////////////////////
     inline auto physical_device_interface::missing_extensions(this const auto&           self,
                                                               array_view<const czstring> extensions) noexcept
-      -> hash_set<string_view> {
+      -> expected<hash_set<string_view>> {
         const auto exts = transform(extensions, cmonadic::init<string_view>());
         return self.missing_extensions(exts);
     }
@@ -198,7 +203,7 @@ namespace stormkit::gpu {
         score += device_info.api_minor_version * 10'000u;
         score += device_info.api_patch_version * 100u;
 
-        if (self.missing_extensions(raytracing_extensions).empty()) score += 10'000'000u;
+        if (auto missing = self.missing_extensions(raytracing_extensions); missing and missing->empty()) score += 10'000'000u;
 
         return score;
     }
@@ -463,13 +468,12 @@ namespace stormkit::gpu {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    inline auto physical_device_interface::extensions(this const auto& self) noexcept -> dynarray<string> {
+    inline auto physical_device_interface::extensions(this const auto& self) noexcept -> expected<dynarray<string>> {
         const auto handle = self.handle().handle;
-        const auto out    = vk::enumerate_checked<VkExtensionProperties>(vkEnumerateDeviceExtensionProperties, handle, nullptr);
 
-        ensures(out.has_value(), "failed to enumerate the physical device extensions");
+        TryTo(out, vk::enumerate_checked<VkExtensionProperties>(vkEnumerateDeviceExtensionProperties, handle, nullptr));
 
-        return transform(out.value(), [](const auto& extension) static noexcept {
+        return transform(out, [](const auto& extension) static noexcept {
             const auto size = std::char_traits<char>::length(extension.extensionName);
             return string { extension.extensionName, size };
         });
@@ -484,12 +488,10 @@ namespace stormkit::gpu {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    inline auto instance_interface::supported_extensions(this const auto& self) noexcept -> dynarray<string> {
-        const auto out = vk::enumerate_checked<VkExtensionProperties>(vkEnumerateInstanceExtensionProperties, nullptr);
+    inline auto instance_interface::supported_extensions(this const auto& self) noexcept -> expected<dynarray<string>> {
+        TryTo(out, vk::enumerate_checked<VkExtensionProperties>(vkEnumerateInstanceExtensionProperties, nullptr));
 
-        ensures(out.has_value(), "failed to enumerate the instance extensions");
-
-        return transform(out.value(), [](const auto& extension) static noexcept {
+        return transform(out, [](const auto& extension) static noexcept {
             const auto size = std::char_traits<char>::length(extension.extensionName);
             return string { extension.extensionName, size };
         });
@@ -497,12 +499,10 @@ namespace stormkit::gpu {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    inline auto instance_interface::supported_layers(this const auto& self) noexcept -> dynarray<string> {
-        const auto out = vk::enumerate_checked<VkLayerProperties>(vkEnumerateInstanceLayerProperties);
+    inline auto instance_interface::supported_layers(this const auto& self) noexcept -> expected<dynarray<string>> {
+        TryTo(out, vk::enumerate_checked<VkLayerProperties>(vkEnumerateInstanceLayerProperties));
 
-        ensures(out.has_value(), "failed to enumerate the instance layers");
-
-        return transform(out.value(), [](const auto& layer) static noexcept {
+        return transform(out, [](const auto& layer) static noexcept {
             const auto size = std::char_traits<char>::length(layer.layerName);
             return string { layer.layerName, size };
         });
@@ -510,14 +510,14 @@ namespace stormkit::gpu {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    inline auto instance_interface::physical_devices(this const auto& self) noexcept -> dynarray<view::physical_device> {
-        const auto handle  = self.handle();
-        const auto devices = vk::enumerate_checked<VkPhysicalDevice>(vkEnumeratePhysicalDevices, handle);
+    inline auto instance_interface::physical_devices(this const auto& self) noexcept
+      -> expected<dynarray<view::physical_device>> {
+        const auto handle = self.handle();
 
-        ensures(devices.has_value(), "failed to enumerate the physical devices");
+        TryTo(devices, vk::enumerate_checked<VkPhysicalDevice>(vkEnumeratePhysicalDevices, handle));
 
         auto out = dynarray<view::physical_device> {};
-        for (const auto& device : devices.value())
+        for (const auto& device : devices)
             out.emplace_back(view::physical_device {
               instance_handle<VkPhysicalDevice> { .instance = handle, .handle = device }
             });

@@ -191,27 +191,38 @@ namespace stormkit::gpu {
     inline auto render_pass_description::is_compatible(const render_pass_description& other) const noexcept -> bool {
         if (stdr::size(subpasses) != stdr::size(other.subpasses)) return false;
 
+        const auto compatible_ref = [this, &other](const subpass::ref& ref_1, const subpass::ref& ref_2) noexcept -> bool {
+            if (ref_1.attachment_id >= stdr::size(attachments) or ref_2.attachment_id >= stdr::size(other.attachments))
+                return false;
+
+            if (ref_1.layout != ref_2.layout) return false;
+
+            const auto& attachment_1 = attachments[ref_1.attachment_id];
+            const auto& attachment_2 = other.attachments[ref_2.attachment_id];
+
+            return attachment_1.format == attachment_2.format and attachment_1.samples == attachment_2.samples;
+        };
+
         for (auto i = usize { 0u }; i < stdr::size(subpasses); ++i) {
             const auto& subpass_1 = subpasses[i];
             const auto& subpass_2 = other.subpasses[i];
 
             if (subpass_1.bind_point != subpass_2.bind_point) return false;
 
-            const auto color_attachment_refs_count = std::min(stdr::size(subpass_1.color_attachment_refs),
-                                                              stdr::size(subpass_2.color_attachment_refs));
+            if (stdr::size(subpass_1.color_attachment_refs) != stdr::size(subpass_2.color_attachment_refs)) return false;
+            if (stdr::size(subpass_1.resolve_attachment_refs) != stdr::size(subpass_2.resolve_attachment_refs)) return false;
 
-            for (auto j = 0u; j < color_attachment_refs_count; ++j) {
-                const auto& attachment_ref_1 = subpass_1.color_attachment_refs[j];
-                const auto& attachment_ref_2 = subpass_2.color_attachment_refs[j];
+            for (auto j = 0u; j < stdr::size(subpass_1.color_attachment_refs); ++j)
+                if (not compatible_ref(subpass_1.color_attachment_refs[j], subpass_2.color_attachment_refs[j])) return false;
 
-                if (attachment_ref_1.layout != attachment_ref_2.layout) return false;
+            for (auto j = 0u; j < stdr::size(subpass_1.resolve_attachment_refs); ++j)
+                if (not compatible_ref(subpass_1.resolve_attachment_refs[j], subpass_2.resolve_attachment_refs[j])) return false;
 
-                const auto& attachment_1 = attachments[attachment_ref_1.attachment_id];
-                const auto& attachment_2 = other.attachments[attachment_ref_2.attachment_id];
+            if (subpass_1.depth_attachment_ref.has_value() != subpass_2.depth_attachment_ref.has_value()) return false;
 
-                if (attachment_1.format != attachment_2.format) return false;
-                if (attachment_1.samples != attachment_2.samples) return false;
-            }
+            if (subpass_1.depth_attachment_ref
+                and not compatible_ref(*subpass_1.depth_attachment_ref, *subpass_2.depth_attachment_ref))
+                return false;
         }
 
         return true;

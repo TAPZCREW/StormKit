@@ -411,43 +411,63 @@ namespace stormkit::gpu {
     namespace {
         constexpr auto
           OLD_LAYOUT_ACCESS_MAP = make_static_hash_map<VkImageLayout, std::pair<VkAccessFlags, VkPipelineStageFlags>>({
-            { VK_IMAGE_LAYOUT_UNDEFINED,                        { VK_ACCESS_NONE, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT }            },
-            { VK_IMAGE_LAYOUT_PREINITIALIZED,                   { VK_ACCESS_NONE, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT }            },
+            { VK_IMAGE_LAYOUT_UNDEFINED,                                  { VK_ACCESS_NONE, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT }            },
+            { VK_IMAGE_LAYOUT_PREINITIALIZED,                             { VK_ACCESS_NONE, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT }            },
             { VK_IMAGE_LAYOUT_GENERAL,
              { VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_COLOR_ATTACHMENT_READ_BIT,
-                VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT }                                                                  },
+                VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT }                                                                            },
+            { VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL,
+             { VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_COLOR_ATTACHMENT_READ_BIT,
+                VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT }                                                                            },
             { VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
              { VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_COLOR_ATTACHMENT_READ_BIT,
-                VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT }                                                                  },
+                VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT }                                                                            },
+            { VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_STENCIL_READ_ONLY_OPTIMAL,
+             { VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
+                VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT }                                                                                },
+            { VK_IMAGE_LAYOUT_DEPTH_READ_ONLY_STENCIL_ATTACHMENT_OPTIMAL,
+             { VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
+                VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT }                                                                                },
             { VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL,
              { VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
-                VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT }                                                                      },
+                VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT }                                                                                },
             { VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL,
-             { VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT, VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT }                          },
+             { VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT, VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT }                                    },
             { VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
-             { VK_ACCESS_INPUT_ATTACHMENT_READ_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT }                                      },
-            { VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,             { VK_ACCESS_TRANSFER_READ_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT }  },
-            { VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,             { VK_ACCESS_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT } },
-            { VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,                  { VK_ACCESS_MEMORY_READ_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT }    },
+             { VK_ACCESS_INPUT_ATTACHMENT_READ_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT }                                                },
+            { VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,                       { VK_ACCESS_TRANSFER_READ_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT }  },
+            { VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,                       { VK_ACCESS_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT } },
+            { VK_IMAGE_LAYOUT_SHARED_PRESENT_KHR,                         { VK_ACCESS_MEMORY_READ_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT }    },
+            { VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,                            { VK_ACCESS_MEMORY_READ_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT }    },
         });
 
         constexpr auto NEW_LAYOUT_ACCESS_MAP = make_static_hash_map<VkImageLayout,
                                                                     std::pair<VkAccessFlags, VkPipelineStageFlags>>({
-          { VK_IMAGE_LAYOUT_UNDEFINED,                        { VK_ACCESS_NONE, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT }                },
-          { VK_IMAGE_LAYOUT_PREINITIALIZED,                   { VK_ACCESS_NONE, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT }                },
+          { VK_IMAGE_LAYOUT_UNDEFINED,                                  { VK_ACCESS_NONE, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT }                },
+          { VK_IMAGE_LAYOUT_PREINITIALIZED,                             { VK_ACCESS_NONE, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT }                },
           { VK_IMAGE_LAYOUT_GENERAL,
-           { VK_ACCESS_SHADER_WRITE_BIT | VK_ACCESS_SHADER_READ_BIT, VK_PIPELINE_STAGE_VERTEX_SHADER_BIT }                         },
+           { VK_ACCESS_SHADER_WRITE_BIT | VK_ACCESS_SHADER_READ_BIT, VK_PIPELINE_STAGE_VERTEX_SHADER_BIT }                                   },
+          { VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL,
+           { VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_COLOR_ATTACHMENT_READ_BIT,
+              VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT }                                                                                },
           { VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
            { VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_COLOR_ATTACHMENT_READ_BIT,
-              VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT }                                                                      },
+              VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT }                                                                                },
+          { VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_STENCIL_READ_ONLY_OPTIMAL,
+           { VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT,
+              VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT }                                                                                   },
+          { VK_IMAGE_LAYOUT_DEPTH_READ_ONLY_STENCIL_ATTACHMENT_OPTIMAL,
+           { VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT,
+              VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT }                                                                                   },
           { VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL,
            { VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT,
-              VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT }                                                                         },
-          { VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL,  { VK_ACCESS_SHADER_READ_BIT, VK_PIPELINE_STAGE_VERTEX_INPUT_BIT }    },
-          { VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,         { VK_ACCESS_SHADER_READ_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT } },
-          { VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,             { VK_ACCESS_TRANSFER_READ_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT }      },
-          { VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,             { VK_ACCESS_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT }     },
-          { VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,                  { VK_ACCESS_MEMORY_READ_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT }        },
+              VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT }                                                                                   },
+          { VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL,            { VK_ACCESS_SHADER_READ_BIT, VK_PIPELINE_STAGE_VERTEX_INPUT_BIT }    },
+          { VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,                   { VK_ACCESS_SHADER_READ_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT } },
+          { VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,                       { VK_ACCESS_TRANSFER_READ_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT }      },
+          { VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,                       { VK_ACCESS_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT }     },
+          { VK_IMAGE_LAYOUT_SHARED_PRESENT_KHR,                         { VK_ACCESS_MEMORY_READ_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT }        },
+          { VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,                            { VK_ACCESS_MEMORY_READ_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT }        },
         });
     } // namespace
 
@@ -632,10 +652,12 @@ namespace stormkit::gpu {
 
         if (not vkCmdBeginDebugUtilsLabelEXT) return;
 
+        const auto label = string { name };
+
         const auto info = VkDebugUtilsLabelEXT {
             .sType      = VK_STRUCTURE_TYPE_DEBUG_UTILS_LABEL_EXT,
             .pNext      = nullptr,
-            .pLabelName = stdr::data(name),
+            .pLabelName = label.c_str(),
             .color      = { color.r, color.g, color.b, 1.f },
         };
 
@@ -652,10 +674,12 @@ namespace stormkit::gpu {
 
         if (not vkCmdInsertDebugUtilsLabelEXT) return;
 
+        const auto label = string { name };
+
         const auto info = VkDebugUtilsLabelEXT {
             .sType      = VK_STRUCTURE_TYPE_DEBUG_UTILS_LABEL_EXT,
             .pNext      = nullptr,
-            .pLabelName = stdr::data(name),
+            .pLabelName = label.c_str(),
             .color      = { color.r, color.g, color.b, 1.f },
         };
 
@@ -879,6 +903,8 @@ namespace stormkit::gpu {
 
         EXPECTS(handle.payload.state->status == command_buffer_status::recording);
 
+        EXPECTS(stdr::size(constants) >= 4);
+
         const auto data = array<f32, 4> { constants[0], constants[1], constants[2], constants[3] };
 
         vk::call(handle.table->vkCmdSetBlendConstants, handle.handle, stdr::data(data));
@@ -1044,7 +1070,7 @@ namespace stormkit::gpu {
                  handle.handle,
                  buffer.native_handle(),
                  offset,
-                 large_indices ? VK_INDEX_TYPE_UINT16 : VK_INDEX_TYPE_UINT32);
+                 large_indices ? VK_INDEX_TYPE_UINT32 : VK_INDEX_TYPE_UINT16);
     }
 
     /////////////////////////////////////
@@ -1300,8 +1326,11 @@ namespace stormkit::gpu {
         const auto vk_src_layout = vk::to_vk<VkImageLayout>(src_layout);
         const auto vk_dst_layout = vk::to_vk<VkImageLayout>(dst_layout);
 
-        const auto& src_access = OLD_LAYOUT_ACCESS_MAP.find(vk_src_layout);
-        const auto& dst_access = NEW_LAYOUT_ACCESS_MAP.find(vk_dst_layout);
+        const auto src_access = OLD_LAYOUT_ACCESS_MAP.find(vk_src_layout);
+        EXPECTS(src_access != OLD_LAYOUT_ACCESS_MAP.end());
+
+        const auto dst_access = NEW_LAYOUT_ACCESS_MAP.find(vk_dst_layout);
+        EXPECTS(dst_access != NEW_LAYOUT_ACCESS_MAP.end());
 
         const auto barriers = array<VkImageMemoryBarrier, 1> {
             VkImageMemoryBarrier {
@@ -1507,35 +1536,45 @@ namespace stormkit::gpu {
         auto vk_submit_infos = dynarray<VkSubmitInfo> {};
         vk_submit_infos.reserve(submit_infos.size());
 
+        auto vk_wait_semaphores   = dynarray<dynarray<VkSemaphore>> {};
+        auto vk_wait_dst_stages   = dynarray<dynarray<VkPipelineStageFlags>> {};
+        auto vk_command_buffers   = dynarray<dynarray<VkCommandBuffer>> {};
+        auto vk_signal_semaphores = dynarray<dynarray<VkSemaphore>> {};
+
+        vk_wait_semaphores.reserve(submit_infos.size());
+        vk_wait_dst_stages.reserve(submit_infos.size());
+        vk_command_buffers.reserve(submit_infos.size());
+        vk_signal_semaphores.reserve(submit_infos.size());
+
         for (const auto& info : submit_infos) {
-            const auto wait_semaphores = transform(info.wait_semaphores, [](const auto& semaphore) noexcept {
+            vk_wait_semaphores.push_back(transform(info.wait_semaphores, [](const auto& semaphore) noexcept {
                 return semaphore.native_handle();
-            });
+            }));
 
-            const auto wait_dst_stages = transform(info.wait_dst_stages, [](const auto& stage) static noexcept {
+            vk_wait_dst_stages.push_back(transform(info.wait_dst_stages, [](const auto& stage) static noexcept {
                 return vk::to_vk<VkPipelineStageFlags>(stage);
-            });
+            }));
 
-            const auto command_buffers = transform(info.command_buffers, [](const auto& cmb) noexcept {
+            vk_command_buffers.push_back(transform(info.command_buffers, [](const auto& cmb) noexcept {
                 return cmb.native_handle();
-            });
+            }));
 
-            const auto signal_semaphores = transform(info.signal_semaphores, [](const auto& semaphore) noexcept {
+            vk_signal_semaphores.push_back(transform(info.signal_semaphores, [](const auto& semaphore) noexcept {
                 return semaphore.native_handle();
-            });
+            }));
 
-            EXPECTS(stdr::size(wait_semaphores) == stdr::size(wait_dst_stages));
+            EXPECTS(stdr::size(vk_wait_semaphores.back()) == stdr::size(vk_wait_dst_stages.back()));
 
             vk_submit_infos.emplace_back(VkSubmitInfo {
               .sType                = VK_STRUCTURE_TYPE_SUBMIT_INFO,
               .pNext                = nullptr,
-              .waitSemaphoreCount   = as<u32>(wait_semaphores.size()),
-              .pWaitSemaphores      = stdr::data(wait_semaphores),
-              .pWaitDstStageMask    = stdr::data(wait_dst_stages),
-              .commandBufferCount   = as<u32>(command_buffers.size()),
-              .pCommandBuffers      = stdr::data(command_buffers),
-              .signalSemaphoreCount = as<u32>(signal_semaphores.size()),
-              .pSignalSemaphores    = stdr::data(signal_semaphores),
+              .waitSemaphoreCount   = as<u32>(stdr::size(vk_wait_semaphores.back())),
+              .pWaitSemaphores      = stdr::data(vk_wait_semaphores.back()),
+              .pWaitDstStageMask    = stdr::data(vk_wait_dst_stages.back()),
+              .commandBufferCount   = as<u32>(stdr::size(vk_command_buffers.back())),
+              .pCommandBuffers      = stdr::data(vk_command_buffers.back()),
+              .signalSemaphoreCount = as<u32>(stdr::size(vk_signal_semaphores.back())),
+              .pSignalSemaphores    = stdr::data(vk_signal_semaphores.back()),
             });
         }
 
@@ -1563,6 +1602,7 @@ namespace stormkit::gpu {
                                   array_view<const view::semaphore> wait_semaphores,
                                   array_view<const u32>             image_indices) noexcept -> expected<result> {
         EXPECTS(stdr::size(wait_semaphores) >= 1 and stdr::size(image_indices) >= 1);
+        EXPECTS(stdr::size(swapchains) == stdr::size(image_indices));
 
         const auto handle = self.handle();
 

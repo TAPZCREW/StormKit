@@ -140,26 +140,45 @@ namespace stormkit::gpu {
             };
         });
 
+        const auto device_api = physical_device.info();
+
         const auto enabled_1_0_features = init_by<VkPhysicalDeviceFeatures>([](auto& out) static noexcept {
             out.multiDrawIndirect = true;
             out.samplerAnisotropy = true;
         });
-        const auto enabled_1_2_features = init_by<VkPhysicalDeviceVulkan12Features>([](auto& out) static noexcept {
-            out.sType                                    = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
-            out.pNext                                    = nullptr;
-            out.descriptorIndexing                       = true;
-            out.descriptorBindingVariableDescriptorCount = true;
-            out.runtimeDescriptorArray                   = true;
-            out.bufferDeviceAddress                      = true;
-        });
-        const auto enabled_1_3_features = init_by<VkPhysicalDeviceVulkan13Features>([&enabled_1_2_features](auto& out) noexcept {
-            out.sType            = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES;
-            out.pNext            = std::bit_cast<void*>(&enabled_1_2_features);
-            out.synchronization2 = true;
-            out.dynamicRendering = true;
-        });
 
-        const auto device_extensions = physical_device.extensions();
+        const auto supports_1_2 = (device_api.api_major_version > 1u)
+                                  or (device_api.api_major_version == 1u and device_api.api_minor_version >= 2u);
+        const auto supports_1_3 = (device_api.api_major_version > 1u)
+                                  or (device_api.api_major_version == 1u and device_api.api_minor_version >= 3u);
+
+        auto enabled_1_2_features = std::optional<VkPhysicalDeviceVulkan12Features> {};
+        auto enabled_1_3_features = std::optional<VkPhysicalDeviceVulkan13Features> {};
+
+        if (supports_1_2)
+            enabled_1_2_features = init_by<VkPhysicalDeviceVulkan12Features>([](auto& out) static noexcept {
+                out.sType                                    = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
+                out.pNext                                    = nullptr;
+                out.descriptorIndexing                       = true;
+                out.descriptorBindingVariableDescriptorCount = true;
+                out.runtimeDescriptorArray                   = true;
+                out.bufferDeviceAddress                      = true;
+            });
+
+        if (supports_1_3)
+            enabled_1_3_features = init_by<VkPhysicalDeviceVulkan13Features>([&enabled_1_2_features](auto& out) noexcept {
+                out.sType            = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES;
+                out.pNext            = enabled_1_2_features ? std::bit_cast<void*>(&*enabled_1_2_features) : nullptr;
+                out.synchronization2 = true;
+                out.dynamicRendering = true;
+            });
+
+        void* features_pnext = nullptr;
+        if (enabled_1_3_features) features_pnext = std::bit_cast<void*>(&*enabled_1_3_features);
+        else if (enabled_1_2_features)
+            features_pnext = std::bit_cast<void*>(&*enabled_1_2_features);
+
+        TryTo(device_extensions, physical_device.extensions());
 
         const auto available = [&device_extensions](const auto& extensions) noexcept {
             for (const auto& extension : extensions)
@@ -185,7 +204,7 @@ namespace stormkit::gpu {
 
         const auto vk_create_info = VkDeviceCreateInfo {
             .sType                   = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
-            .pNext                   = std::bit_cast<void*>(&enabled_1_3_features),
+            .pNext                   = features_pnext,
             .flags                   = 0,
             .queueCreateInfoCount    = as<u32>(stdr::size(queue_create_infos)),
             .pQueueCreateInfos       = stdr::data(queue_create_infos),
@@ -204,6 +223,11 @@ namespace stormkit::gpu {
         result.table         = allocate_unsafe<VolkDeviceTable>();
         result.handle.table  = result.table.get();
         volkLoadDeviceTable(result.table.get(), result.handle.device);
+
+        auto       device_owned = true;
+        const auto device_guard = core::at_scope_exit_do([&] noexcept {
+            if (device_owned) result.handle.table->vkDestroyDevice(result.handle.device, nullptr);
+        });
 
         auto allocator_create_info = VmaAllocatorCreateInfo {
             .flags                          = 0,
@@ -227,6 +251,7 @@ namespace stormkit::gpu {
         TryTo(allocator, vk::call_checked<VmaAllocator>(vmaCreateAllocator, &allocator_create_info));
         result.handle.payload.allocator = allocator;
         result.entries                  = std::move(entries);
+        device_owned                    = false;
 
         return result;
     }

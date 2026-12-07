@@ -4,7 +4,6 @@
 
 module;
 
-#include <stormkit/core/contract_macro.hpp>
 #include <stormkit/core/platform_macro.hpp>
 #include <stormkit/core/try_expected.hpp>
 
@@ -88,7 +87,7 @@ namespace stormkit::gpu {
                 return required_extensions;
             }();
 
-            ensures(missing_extensions.empty(), "missing instance extensions!");
+            if (not missing_extensions.empty()) return std::unexpected { result::error_extension_not_present };
 
             const auto app_info = VkApplicationInfo {
                 .sType              = VK_STRUCTURE_TYPE_APPLICATION_INFO,
