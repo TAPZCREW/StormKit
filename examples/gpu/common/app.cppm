@@ -19,8 +19,6 @@ export import :logger;
 using namespace stormkit;
 using namespace stormkit::literals;
 
-namespace stdr = std::ranges;
-
 constexpr auto vulkan_logger = log::module { "vulkan" };
 
 extern "C" auto debug_callback(VkDebugUtilsMessageSeverityFlagBitsEXT severity,
@@ -74,7 +72,7 @@ export namespace base {
         defer_init<wsi::window>                m_window;
         defer_init<gpu::instance>              m_instance;
         defer_init<gpu::debug_callback>        m_debug_callback;
-        defer_init<gpu::surface>               surface_;
+        defer_init<gpu::surface>               m_surface;
         defer_init<gpu::view::physical_device> m_physical_device;
         defer_init<gpu::device>                m_device;
         defer_init<gpu::swapchain>             m_swapchain;

@@ -1,4 +1,4 @@
-﻿// Copyright (C) 2026 Arthur LAURENT <arthur.laurent4@gmail.com>
+// Copyright (C) 2026 Arthur LAURENT <arthur.laurent4@gmail.com>
 // This file is subject to the license terms in the LICENSE file
 // found in the top-level of this distribution
 
@@ -35,11 +35,11 @@ struct SwapchainImageResource {
 };
 
 namespace {
-    constexpr auto BUFFERING_COUNT      = 2_u32;
-    constexpr auto DESCRIPTOR_SET_COUNT = 16_u32;
-    constexpr auto POOL_SIZES           = std::to_array<gpu::descriptor_pool_size>({
+    constexpr auto buffering_count      = 2_u32;
+    constexpr auto descriptor_set_count = 16_u32;
+    constexpr auto pool_sizes           = std::to_array<gpu::descriptor_pool_size>({
       gpu::descriptor_pool_size { .type             = gpu::descriptor_type::combined_image_sampler,
-                                 .descriptor_count = DESCRIPTOR_SET_COUNT }
+                                 .descriptor_count = descriptor_set_count }
     });
 } // namespace
 
@@ -53,13 +53,13 @@ class Application: public base::Application {
     auto init_resources() -> void {
         // initialize descriptor pool
         TryInAssert(m_descriptor_pool,
-                    gpu::descriptor_pool::create(*m_device, POOL_SIZES, DESCRIPTOR_SET_COUNT),
+                    gpu::descriptor_pool::create(*m_device, pool_sizes, descriptor_set_count),
                     "Failed to create descriptor pool!");
 
         // create present engine resources
         m_submission_resources = init_by<dynarray<SubmissionResource>>([&](auto& out) noexcept {
-            out.reserve(BUFFERING_COUNT);
-            for (auto _ : range(BUFFERING_COUNT)) {
+            out.reserve(buffering_count);
+            for (auto _ : range(buffering_count)) {
                 TryToAssert(in_flight,
                             gpu::fence::create_signaled(*m_device),
                             "Failed to create swapchain image in flight fence!");
@@ -114,7 +114,7 @@ class Application: public base::Application {
                   "Failed to submit texture transition command buffers!");
 
         // wait for transition to be done
-        TryAssert(fence.wait(), "");
+        TryAssert(fence.wait(), "Failed to wait for transition command buffers!");
     }
 
     auto init_imgui() -> void {
@@ -135,8 +135,8 @@ class Application: public base::Application {
             .Queue                       = m_raster_queue->native_handle(),
             .DescriptorPool              = m_descriptor_pool->native_handle(),
             .DescriptorPoolSize          = 0,
-            .MinImageCount               = BUFFERING_COUNT,
-            .ImageCount                  = BUFFERING_COUNT,
+            .MinImageCount               = buffering_count,
+            .ImageCount                  = buffering_count,
             .PipelineCache               = nullptr,
             .PipelineInfoMain = {
                 .RenderPass                  = nullptr,
@@ -200,7 +200,7 @@ class Application: public base::Application {
     }
 
     auto run_example() {
-        LOG_MODULE.flush();
+        log_module.flush();
 
         ImGui_ImplVulkan_NewFrame();
         ImGui::NewFrame();
@@ -223,7 +223,7 @@ class Application: public base::Application {
         const auto& signal                   = swapchain_image_resource.render_finished;
 
         static constexpr auto
-          PIPELINE_FLAGS = std::to_array<gpu::pipeline_stage_flag>({ gpu::pipeline_stage_flag::color_attachment_output });
+          pipeline_flags = std::to_array<gpu::pipeline_stage_flag>({ gpu::pipeline_stage_flag::color_attachment_output });
 
         const auto swapchain_extent = as<math::iextent2>(m_swapchain->extent());
         const auto rendering_info   = gpu::rendering_info {
@@ -253,7 +253,7 @@ class Application: public base::Application {
 
         TryAssert(render_cmb.submit(*m_raster_queue,
                                     std::array<gpu::view::semaphore, 1> { view_of(wait) },
-                                    PIPELINE_FLAGS,
+                                    pipeline_flags,
                                     std::array<gpu::view::semaphore, 1> { view_of(signal) },
                                     in_flight),
                   "Failed to submit render command buffer");
@@ -264,7 +264,7 @@ class Application: public base::Application {
                                           std::array<u32, 1> { image_index }),
                   "Failed to present swapchain image");
 
-        if (++m_current_frame >= BUFFERING_COUNT) m_current_frame = 0;
+        if (++m_current_frame >= buffering_count) m_current_frame = 0;
     }
 
     auto deinit() {

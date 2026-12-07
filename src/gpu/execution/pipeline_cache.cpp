@@ -17,6 +17,7 @@ module stormkit.gpu.execution;
 import std;
 
 import stormkit.core;
+import stormkit.core.hash.crc;
 import stormkit.log;
 
 namespace stdr  = std::ranges;
@@ -103,6 +104,11 @@ namespace stormkit::gpu {
                 ensures(raw.size() == sizeof(guard) + sizeof(infos) + sizeof(uuid) + data_size,
                         "pipeline cache file is corrupted!");
 
+                const auto data = array_view<const std::byte> { raw.data() + sizeof(guard) + sizeof(infos) + sizeof(uuid),
+                                                                data_size };
+
+                ensures(guard.data_hash == as<u64>(core::hash::crc64(data)), "pipeline cache data hash mismatch!");
+
                 TryTo(handle,
                       create_pipeline_cache(device, raw.data() + sizeof(guard) + sizeof(infos) + sizeof(uuid), data_size));
                 out.handle = handle;
@@ -161,7 +167,7 @@ namespace stormkit::gpu {
         auto guard = cache_guard {
             .magic     = MAGIC,
             .data_size = data.size(),
-            .data_hash = 0u,
+            .data_hash = as<u64>(core::hash::crc64(data)),
         };
 
         auto infos = cache_infos {

@@ -1,4 +1,4 @@
-﻿// Copyright (C) 2026 Arthur LAURENT <arthur.laurent4@gmail.com>
+// Copyright (C) 2026 Arthur LAURENT <arthur.laurent4@gmail.com>
 // This file is subject to the license terms in the LICENSE file
 // found in the top-level of this distribution
 
@@ -77,10 +77,10 @@ struct ViewerData {
 };
 
 namespace {
-    const auto SHADER  = stdfs::path { SHADER_DIR } / "textured_cube.spv";
-    const auto TEXTURE = stdfs::path { RESOURCE_DIR } / "textures/cube.png";
+    const auto shader_path  = stdfs::path { SHADER_DIR } / "textured_cube.spv";
+    const auto texture_path = stdfs::path { RESOURCE_DIR } / "textures/cube.png";
 
-    constexpr auto VERTICES = std::array<Vertex, 36> {
+    constexpr auto vertices = std::array<Vertex, 36> {
         Vertex { { -1.f, -1.f, -1.f }, { 2.f / 3.f, 3.f / 4.f } }, // -X side
         { { -1.f, -1.f, 1.f },  { 1.f / 3.f, 3.f / 4.f } },
         { { -1.f, 1.f, 1.f },   { 1.f / 3.f, 1.f }       },
@@ -124,15 +124,15 @@ namespace {
         { { 1.f, 1.f, 1.f },    { 1.f, 1.f / 4.f }       },
     };
 
-    constexpr auto VERTICES_SIZE   = sizeof(Vertex) * VERTICES.size();
-    constexpr auto BUFFERING_COUNT = 2_u32;
+    constexpr auto vertices_size   = sizeof(Vertex) * vertices.size();
+    constexpr auto buffering_count = 2_u32;
 
-    constexpr auto POOL_SIZES = std::to_array<gpu::descriptor_pool_size>({
-      gpu::descriptor_pool_size { .type = gpu::descriptor_type::uniform_buffer,         .descriptor_count = BUFFERING_COUNT },
-      gpu::descriptor_pool_size { .type = gpu::descriptor_type::combined_image_sampler, .descriptor_count = BUFFERING_COUNT },
+    constexpr auto pool_sizes = std::to_array<gpu::descriptor_pool_size>({
+      gpu::descriptor_pool_size { .type = gpu::descriptor_type::uniform_buffer,         .descriptor_count = buffering_count },
+      gpu::descriptor_pool_size { .type = gpu::descriptor_type::combined_image_sampler, .descriptor_count = buffering_count },
     });
 
-    constexpr auto LAYOUT_BINDINGS = std::to_array<gpu::descriptor_set_layout_binding>({
+    constexpr auto layout_bindings = std::to_array<gpu::descriptor_set_layout_binding>({
       ViewerData::layout_binding(),
       gpu::descriptor_set_layout_binding {
                                           .binding          = 1,
@@ -141,7 +141,7 @@ namespace {
                                           .descriptor_count = 1 },
     });
 
-    constexpr auto OFFSETS = std::array<u64, 1> { 0_u64 };
+    constexpr auto offsets = std::array<u64, 1> { 0_u64 };
     constexpr auto
       PIPELINE_FLAGS = std::to_array<gpu::pipeline_stage_flag>({ gpu::pipeline_stage_flag::color_attachment_output });
 } // namespace
@@ -150,20 +150,20 @@ class Application: public base::Application {
   public:
     auto init_example() {
         TryInAssert(m_descriptor_pool,
-                    gpu::descriptor_pool::create(*m_device, POOL_SIZES, BUFFERING_COUNT * 2),
+                    gpu::descriptor_pool::create(*m_device, pool_sizes, buffering_count * 2),
                     "Failed to create descriptor pool!");
 
         // load shaders
         TryInAssert(m_vertex_shader,
-                    gpu::shader::create_from_file(*m_device, SHADER, gpu::shader_stage_flag::vertex),
-                    std::format("Failed to load vertex shader {}!", SHADER.string()));
+                    gpu::shader::create_from_file(*m_device, shader_path, gpu::shader_stage_flag::vertex),
+                    std::format("Failed to load vertex shader {}!", shader_path.string()));
 
         TryInAssert(m_fragment_shader,
-                    gpu::shader::create_from_file(*m_device, SHADER, gpu::shader_stage_flag::fragment),
-                    std::format("Failed to load fragment shader {}!", SHADER.string()));
+                    gpu::shader::create_from_file(*m_device, shader_path, gpu::shader_stage_flag::fragment),
+                    std::format("Failed to load fragment shader {}!", shader_path.string()));
 
         TryInAssert(m_descriptor_set_layout,
-                    gpu::descriptor_set_layout::create(*m_device, LAYOUT_BINDINGS),
+                    gpu::descriptor_set_layout::create(*m_device, layout_bindings),
                     "Failed to create descriptor set layout!");
 
         TryInAssert(m_pipeline_layout,
@@ -244,7 +244,8 @@ class Application: public base::Application {
 
         // load texture
         auto texture_data = image::image {};
-        TryAssert(texture_data.load_from_file(TEXTURE), std::format("Failed to load texture file {}!", TEXTURE.string()));
+        TryAssert(texture_data.load_from_file(texture_path),
+                  std::format("Failed to load texture file {}!", texture_path.string()));
 
         TryInAssert(m_texture,
                     gpu::image::create(*m_device,
@@ -297,9 +298,9 @@ class Application: public base::Application {
         TryInAssert(m_sampler, gpu::sampler::create(*m_device, {}), "Failed to create sampler!");
 
         m_submission_resources = dynarray<SubmissionResource> {};
-        m_submission_resources.reserve(BUFFERING_COUNT);
+        m_submission_resources.reserve(buffering_count);
 
-        for (auto _ : range(BUFFERING_COUNT)) {
+        for (auto _ : range(buffering_count)) {
             TryToAssert(in_flight, gpu::fence::create_signaled(*m_device), "Failed to create swapchain image!");
             TryToAssert(image_available, gpu::semaphore::create(*m_device), "Failed to create present image!");
             TryToAssert(render_cmb, m_command_pool->create_command_buffer(), "Failed to create buffers!");
@@ -405,16 +406,16 @@ class Application: public base::Application {
         TryInAssert(m_vertex_buffer,
                     gpu::buffer::create(*m_device,
                                         { .usages     = gpu::buffer_usage_flag::vertex | gpu::buffer_usage_flag::transfer_dst,
-                                          .size       = VERTICES_SIZE,
+                                          .size       = vertices_size,
                                           .properties = gpu::memory_property_flag::device_local }),
                     "Failed to allocate gpu vertex buffer!");
 
         {
             TryToAssert(staging_buffer,
-                        gpu::buffer::create(*m_device, { .usages = gpu::buffer_usage_flag::transfer_src, .size = VERTICES_SIZE }),
+                        gpu::buffer::create(*m_device, { .usages = gpu::buffer_usage_flag::transfer_src, .size = vertices_size }),
                         "Failed to allocate gpu vertex staging buffer!");
 
-            const auto vertex_bytes = std::as_bytes(std::span<const Vertex> { VERTICES.data(), VERTICES.size() });
+            const auto vertex_bytes = std::as_bytes(std::span<const Vertex> { vertices.data(), vertices.size() });
             TryAssert(staging_buffer.upload(vertex_bytes), "Failed to upload vertex data to staging buffer!");
 
             TryToAssert(cpy_fence, gpu::fence::create(*m_device), "Failed to create copy vertex buffer fence!");
@@ -423,7 +424,7 @@ class Application: public base::Application {
             TryAssert(copy_cmb.begin(), "Failed to begin vertices upload command buffer");
 
             copy_cmb.begin_debug_region("Upload vertex data to vertex buffer");
-            copy_cmb.copy_buffer(staging_buffer, *m_vertex_buffer, VERTICES_SIZE);
+            copy_cmb.copy_buffer(staging_buffer, *m_vertex_buffer, vertices_size);
             copy_cmb.end_debug_region();
 
             TryAssert(copy_cmb.end(), "Failed to end vertices upload command buffer");
@@ -436,7 +437,7 @@ class Application: public base::Application {
     }
 
     auto run_example() {
-        LOG_MODULE.flush();
+        log_module.flush();
 
         const auto current_time = clock::now();
 
@@ -507,12 +508,12 @@ class Application: public base::Application {
             cmb.bind_pipeline(*m_pipeline);
             cmb.set_viewport(0, std::array<gpu::viewport, 1> { frame_viewport });
             cmb.set_scissor(0, std::array<gpu::scissor, 1> { frame_scissor });
-            cmb.bind_vertex_buffers(std::array<gpu::view::buffer, 1> { view_of(*m_vertex_buffer) }, OFFSETS);
+            cmb.bind_vertex_buffers(std::array<gpu::view::buffer, 1> { view_of(*m_vertex_buffer) }, offsets);
             cmb.bind_descriptor_sets(*m_pipeline,
                                      *m_pipeline_layout,
                                      std::array<gpu::view::descriptor_set, 1> { view_of(descriptor_set) },
                                      {});
-            cmb.draw(as<u32>(VERTICES.size()));
+            cmb.draw(as<u32>(vertices.size()));
             cmb.end_rendering();
             cmb.end_debug_region();
             cmb.transition_image_layout(image, gpu::image_layout::attachment_optimal, gpu::image_layout::present_src);
@@ -532,7 +533,7 @@ class Application: public base::Application {
                                           std::array<u32, 1> { image_index }),
                   "Failed to present swapchain image!");
 
-        if (++m_current_frame >= BUFFERING_COUNT) m_current_frame = 0;
+        if (++m_current_frame >= buffering_count) m_current_frame = 0;
     }
 
     constexpr auto example_name() const noexcept -> string_view { return "Textured Cube"; }

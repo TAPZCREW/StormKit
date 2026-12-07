@@ -61,7 +61,7 @@ Note the nested namespaces: examples live under `stormkit::examples::`, the per-
 
 ## Shaders
 
-GPU example shaders are Slang sources under `examples/gpu/*/shaders/*.slang`, compiled at build time by the `stormkit.slang` rule (`xmake/rules/slang.xmake.lua`), which runs `slangc -target spirv -profile glsl_450+spirv_1_5 -fvk-use-entrypoint-name -fvk-invert-y` into `build/shaders/<basename>.spv` (extra per-file flags via the `slang_flags` file extraconf). Example targets opt in with `add_files("shaders/*.slang", {rules = "stormkit.slang"})` + `add_packages("slang")`, and embed the output dir with `add_embeddirs("$(builddir)/shaders")`; in devmode they also get `RESOURCE_DIR` / `SHADER_DIR` defines. The root `xmake.lua` only does `add_requires("slang")` when both `examples` and `gpu` are enabled.
+GPU example shaders are Slang sources under `examples/gpu/*/shaders/*.slang`, compiled at build time by the `stormkit.slang` rule (`xmake/rules/slang.xmake.lua`), which runs `slangc -target spirv -profile glsl_450+spirv_1_5 -fvk-use-entrypoint-name` into `build/shaders/<basename>.spv` (extra per-file flags via the `slang_flags` file extraconf). Example targets opt in with `add_files("shaders/*.slang", {rules = "stormkit.slang"})` + `add_packages("slang")`, and embed the output dir with `add_embeddirs("$(builddir)/shaders")`; in devmode they also get the `RESOURCE_DIR` / `SHADER_DIR` defines they need. The root `xmake.lua` only does `add_requires("slang")` when both `examples` and `gpu` are enabled.
 
 ## GPU Examples
 
@@ -85,7 +85,6 @@ GPU example shaders are Slang sources under `examples/gpu/*/shaders/*.slang`, co
 | `xmake/repo/packages/` | Local xmake repo (`stormkit-repo`); currently only the `slang` binary recipe |
 | `luals/` | Lua language-server addon submodule; Lua config in `.luarc.json`, `.emmyrc.json`, `.stylua.toml` |
 | `build/`, `.xmake/`, `tests_generated/` | Generated; never edit |
-| `src/gpu_backup/` | Dead copy of the pre-refactor GPU implementation; referenced by no target — do not edit or learn from it |
 
 `stormkit::application` and `stormkit::library` (in `xmake/rules/`) are not used inside this repo: they are shipped for downstream consumers who `add_packages("stormkit", {components = ...})` from `tapzcrew-repo` and declare `set_values("stormkit.components", ...)`.
 
@@ -221,7 +220,6 @@ namespace {
 ## Gotchas
 
 - `modules/stormkit/gpu/core/vulkan/enums.cppm` is **generated** from `enums.cppm.tpl` + `mapping.json` (both adjacent). Never hand-edit the generated file — change the template/mapping instead. (`vulkan/structs.cppm` is hand-written now, despite the older note claiming otherwise.) The root `foo.lua` is a one-off generator script full of hex-escaped strings with a hardcoded absolute Linux path — leave it alone.
-- `src/gpu_backup/` is a stale copy of the old GPU implementation, wired into no target. Grep results from it are misleading; ignore it.
 - The imgui example must build imgui with `-D_CRT_STDIO_ISO_WIDE_SPECIFIERS=1` in its cxxflags to match the `stormkit::flags` define, otherwise lld-link fails (see the comment in `examples/gpu/imgui/xmake.lua`).
 - Platform-specific code lives under `src/<lib>/{win32,posix,linux,darwin,macos,ios}`.
 - The clangd configuration (`.clangd`) expects `-std=c++26 -Iinclude` and `build/compile_commands.json`; configure with `--compile_commands=y` to keep LSP working.

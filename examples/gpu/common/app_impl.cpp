@@ -19,7 +19,7 @@ using namespace stormkit::literals;
 
 namespace stdr = std::ranges;
 
-static constexpr auto ENABLE_VALIDATION_LAYERS = false;
+static constexpr auto enable_validation_layers = false;
 
 namespace base {
     ////////////////////////////////////////
@@ -45,18 +45,18 @@ namespace base {
         // create gpu instance and attach surface to window
         TryInAssert(m_instance,
                     gpu::instance::create({ .application_name         = example_name,
-                                            .enable_validation_layers = ENABLE_VALIDATION_LAYERS }),
+                                            .enable_validation_layers = enable_validation_layers }),
                     "Failed to initialize gpu instance");
 
         volkLoadInstanceOnly(gpu::native_handle_of(m_instance->handle()));
 
-        if (ENABLE_VALIDATION_LAYERS) {
+        if (enable_validation_layers) {
             TryInAssert(m_debug_callback,
                         gpu::debug_callback::create_from_instance(*m_instance, { .messenger_closure = debug_callback }),
                         "Failed to initialize gpu debug callback");
         }
 
-        TryInAssert(surface_,
+        TryInAssert(m_surface,
                     gpu::surface::create_from_window(*m_instance, *m_window),
                     "Failed to initialize window gpu surface");
 
@@ -93,7 +93,7 @@ namespace base {
         TryInAssert(m_swapchain,
                     gpu::swapchain::create(*m_device,
                                            { .physical_device = *m_physical_device,
-                                             .surface         = *surface_,
+                                             .surface         = *m_surface,
                                              .extent          = m_window->extent() }),
                     "Failed to create swapchain");
 

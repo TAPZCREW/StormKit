@@ -17,12 +17,6 @@ target("imgui", function()
 
     add_files("src/*.cpp", "src/*.cppm", "../common/app.cppm", "../common/app_impl.cpp")
 
-    if get_config("devmode") then
-        add_defines(format('RESOURCE_DIR="%s"', path.unix(path.join(os.projectdir(), "examples/gpu/imgui"))))
-        add_defines(format('SHADER_DIR="%s"', path.unix("$(builddir)/shaders")))
-    end
-    add_embeddirs("$(builddir)/shaders")
-
     if get_config("devmode") then set_rundir("$(projectdir)") end
 
     add_packages("imgui", "volk", "vulkan-headers")

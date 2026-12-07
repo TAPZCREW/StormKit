@@ -82,6 +82,7 @@ namespace stormkit::gpu {
             payload.format     = format;
             payload.type       = image_type::t2d;
             payload.samples    = sample_count_flag::c1;
+            payload.usages     = image_usage_flag::color_attachment | image_usage_flag::transfer_dst;
             payload.layers     = 1u;
             payload.faces      = 1u;
             payload.mip_levels = 1u;
@@ -119,6 +120,8 @@ namespace stormkit::gpu {
                                                       physical_device.handle,
                                                       info.surface.native_handle()));
 
+        if (formats.empty()) return expected<creation_result> { std::unexpect, result::error_format_not_supported };
+
         const auto surface_format = choose_surface_format(formats);
         const auto present_mode   = choose_present_mode(present_modes);
         const auto swap_extent    = choose_extent(capabilities, info.extent);
@@ -147,8 +150,8 @@ namespace stormkit::gpu {
             .oldSwapchain          = info.old.native_handle(),
         };
 
-        ENSURES(element.table->vkCreateSwapchainKHR != nullptr);
-        ENSURES(element.table->vkGetSwapchainImagesKHR != nullptr);
+        EXPECTS(element.table->vkCreateSwapchainKHR != nullptr);
+        EXPECTS(element.table->vkGetSwapchainImagesKHR != nullptr);
 
         auto out = creation_result {};
 

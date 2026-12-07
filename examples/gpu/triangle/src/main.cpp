@@ -1,8 +1,6 @@
-﻿// Copyright (C) 2026 Arthur LAURENT <arthur.laurent4@gmail.com>
+// Copyright (C) 2026 Arthur LAURENT <arthur.laurent4@gmail.com>
 // This file is subject to the license terms in the LICENSE file
 // found in the top-level of this distribution
-
-#include <csignal>
 
 import std;
 
@@ -36,8 +34,8 @@ struct SwapchainImageResource {
 };
 
 namespace {
-    constexpr auto BUFFERING_COUNT = 2_u32;
-    const auto     SHADER          = stdfs::path { SHADER_DIR } / "triangle.spv";
+    constexpr auto buffering_count = 2_u32;
+    const auto     shader_path     = stdfs::path { SHADER_DIR } / "triangle.spv";
 } // namespace
 
 class Application: public base::Application {
@@ -45,12 +43,12 @@ class Application: public base::Application {
     auto init_example() {
         // load shaders
         TryInAssert(m_vertex_shader,
-                    gpu::shader::create_from_file(*m_device, SHADER, gpu::shader_stage_flag::vertex),
-                    std::format("Failed to load vertex shader {}!", SHADER.string()));
+                    gpu::shader::create_from_file(*m_device, shader_path, gpu::shader_stage_flag::vertex),
+                    std::format("Failed to load vertex shader {}!", shader_path.string()));
 
         TryInAssert(m_fragment_shader,
-                    gpu::shader::create_from_file(*m_device, SHADER, gpu::shader_stage_flag::fragment),
-                    std::format("Failed to load fragment shader {}!", SHADER.string()));
+                    gpu::shader::create_from_file(*m_device, shader_path, gpu::shader_stage_flag::fragment),
+                    std::format("Failed to load fragment shader {}!", shader_path.string()));
 
         TryInAssert(m_pipeline_layout,
                     gpu::pipeline_layout::create(*m_device, gpu::raster_pipeline_layout {}),
@@ -94,8 +92,8 @@ class Application: public base::Application {
 
         // create present engine resources
         m_submission_resources = init_by<dynarray<SubmissionResource>>([&](auto& out) noexcept {
-            out.reserve(BUFFERING_COUNT);
-            for (auto _ : range(BUFFERING_COUNT)) {
+            out.reserve(buffering_count);
+            for (auto _ : range(buffering_count)) {
                 TryToAssert(in_flight,
                             gpu::fence::create_signaled(*m_device),
                             "Failed to create swapchain image in flight fence!");
@@ -150,11 +148,11 @@ class Application: public base::Application {
                   "Failed to submit texture transition command buffers!");
 
         // wait for transition to be done
-        TryAssert(fence.wait(), "");
+        TryAssert(fence.wait(), "Failed to wait for transition command buffers!");
     }
 
     auto run_example() {
-        LOG_MODULE.flush();
+        log_module.flush();
 
         // get next swapchain image
         auto& submission_resource = m_submission_resources[m_current_frame];
@@ -172,7 +170,7 @@ class Application: public base::Application {
         const auto& signal                   = swapchain_image_resource.render_finished;
 
         static constexpr auto
-          PIPELINE_FLAGS = std::to_array<gpu::pipeline_stage_flag>({ gpu::pipeline_stage_flag::color_attachment_output });
+          pipeline_flags = std::to_array<gpu::pipeline_stage_flag>({ gpu::pipeline_stage_flag::color_attachment_output });
 
         const auto swapchain_extent = as<math::iextent2>(m_swapchain->extent());
         const auto rendering_info   = gpu::rendering_info {
@@ -201,7 +199,7 @@ class Application: public base::Application {
 
         TryAssert(render_cmb.submit(*m_raster_queue,
                                     std::array<gpu::view::semaphore, 1> { view_of(wait) },
-                                    PIPELINE_FLAGS,
+                                    pipeline_flags,
                                     std::array<gpu::view::semaphore, 1> { view_of(signal) },
                                     in_flight),
                   "Failed to submit render command buffer");
@@ -212,7 +210,7 @@ class Application: public base::Application {
                                           std::array<u32, 1> { image_index }),
                   "Failed to present swapchain image!");
 
-        if (++m_current_frame >= BUFFERING_COUNT) m_current_frame = 0;
+        if (++m_current_frame >= buffering_count) m_current_frame = 0;
     }
 
     constexpr auto example_name() const noexcept -> string_view { return "Triangle"; }

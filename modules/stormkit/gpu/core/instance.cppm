@@ -33,12 +33,11 @@ export namespace stormkit::gpu {
         auto check_extension_support(this const auto& self, string_view extension) noexcept -> bool;
 
         [[nodiscard]]
-        auto check_extension_support(this const auto& self, array_view<const string_view> extensions) noexcept
-          -> std::optional<hash_set<string_view>>;
+        auto missing_extensions(this const auto& self, array_view<const string_view> extensions) noexcept
+          -> hash_set<string_view>;
 
         [[nodiscard]]
-        auto check_extension_support(this const auto& self, array_view<const czstring> extensions) noexcept
-          -> std::optional<hash_set<string_view>>;
+        auto missing_extensions(this const auto& self, array_view<const czstring> extensions) noexcept -> hash_set<string_view>;
 
         [[nodiscard]]
         auto score(this const auto& self) noexcept -> u64;
@@ -149,25 +148,23 @@ namespace stormkit::gpu {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    inline auto physical_device_interface::check_extension_support(this const auto&              self,
-                                                                   array_view<const string_view> extensions) noexcept
-      -> std::optional<hash_set<string_view>> {
+    inline auto physical_device_interface::missing_extensions(this const auto&              self,
+                                                              array_view<const string_view> extensions) noexcept
+      -> hash_set<string_view> {
         auto required_extensions = hash_set<string_view> { stdr::begin(extensions), stdr::end(extensions) };
 
         for (const auto& extension : self.extensions()) required_extensions.erase(extension);
 
-        if (not required_extensions.empty()) return required_extensions;
-
-        return std::nullopt;
+        return required_extensions;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    inline auto physical_device_interface::check_extension_support(this const auto&           self,
-                                                                   array_view<const czstring> extensions) noexcept
-      -> std::optional<hash_set<string_view>> {
+    inline auto physical_device_interface::missing_extensions(this const auto&           self,
+                                                              array_view<const czstring> extensions) noexcept
+      -> hash_set<string_view> {
         const auto exts = transform(extensions, cmonadic::init<string_view>());
-        return self.check_extension_support(exts);
+        return self.missing_extensions(exts);
     }
 
     /////////////////////////////////////
@@ -201,7 +198,7 @@ namespace stormkit::gpu {
         score += device_info.api_minor_version * 10'000u;
         score += device_info.api_patch_version * 100u;
 
-        if (not self.check_extension_support(raytracing_extensions)) score += 10'000'000u;
+        if (self.missing_extensions(raytracing_extensions).empty()) score += 10'000'000u;
 
         return score;
     }
