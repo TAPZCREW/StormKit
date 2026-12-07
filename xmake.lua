@@ -7,11 +7,8 @@ local allowed_modes = {
 }
 
 add_repositories("tapzcrew-repo https://github.com/Tapzcrew/xmake-repo main")
-add_repositories("stormkit-repo xmake/repo")
 
-if get_config("examples") and get_config("gpu") then
-    add_requires("slang", {system = false})
-end
+if get_config("examples") and get_config("gpu") then add_requires("slang", { system = false }) end
 
 set_xmakever("3.0.0")
 set_project("StormKit")
