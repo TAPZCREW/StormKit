@@ -13,12 +13,19 @@ import std;
 import stormkit.core.types;
 import stormkit.core.typesafe;
 import stormkit.core.meta;
+import stormkit.core.contract;
 
 import stormkit.math.arithmetic;
 
 namespace stdr = std::ranges;
 
 export namespace stormkit::math {
+    namespace details {
+        inline constexpr auto ftable = array<u64, 14> {
+            1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880, 3628800, 39916800, 479001600, 6227020800
+        };
+    }
+
     template<core::meta::arithmetic T>
     constexpr auto factoriel(T n) noexcept -> T;
 } // namespace stormkit::math
@@ -28,10 +35,6 @@ export namespace stormkit::math {
 ////////////////////////////////////////////////////////////////////
 
 namespace stormkit::math {
-    constexpr auto FTABLE = array<u64, 14> {
-        1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880, 3628800, 39916800, 479001600, 6227020800
-    };
-
     /////////////////////////////////////
     /////////////////////////////////////
     template<core::meta::arithmetic T>
@@ -39,16 +42,16 @@ namespace stormkit::math {
     constexpr auto factoriel(T n) noexcept -> T {
         if constexpr (core::meta::integral<T>) {
             const auto i = [](auto n) static noexcept {
-                if constexpr (core::meta::signed_integer<T>) return abs(static_cast<usize>(n));
+                if constexpr (core::meta::signed_integer<T>) return abs(n);
                 else
                     return static_cast<usize>(n);
             }(n);
 
             if constexpr (sizeof(T) <= 4) {
-                expects(FTABLE[i], "factoriel<i8> with n >= 5 result in integer overflow");
-                return static_cast<T>(FTABLE[i]);
+                expects(details::ftable[i], "factoriel<i8> with n >= 5 result in integer overflow");
+                return static_cast<T>(details::ftable[i]);
             } else {
-                if (i < stdr::size(FTABLE)) return static_cast<T>(FTABLE[static_cast<usize>(n)]);
+                if (i < stdr::size(details::ftable)) return static_cast<T>(details::ftable[i]);
             }
         }
 
