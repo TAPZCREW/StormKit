@@ -17,6 +17,11 @@ target("imgui", function()
 
     add_files("src/*.cpp", "src/*.cppm", "../common/app.cppm", "../common/app_impl.cpp")
 
+    if is_plat("windows") then
+        add_files("$(projectdir)/examples/common/Windows/icon.rc")
+        add_headerfiles("$(projectdir)/icons/win32/icon.ico")
+    end
+
     if get_config("devmode") then set_rundir("$(projectdir)") end
 
     add_packages("imgui", "volk", "vulkan-headers")
