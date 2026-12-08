@@ -39,11 +39,11 @@ namespace stormkit::wsi {
 #elif STORMKIT_OS_IS_MACOS
         return window_manager::macos;
 #elif STORMKIT_OS_IS_IOS
-        return window_manager::IOS;
+        return window_manager::ios;
 #elif STORMKIT_OS_IS_ANDROID
         return window_manager::android;
-#elif STORMKIT_OS_IS_SWITCH
-        return window_manager::SWITCH;
+#elif STORMKIT_OS_IS_NX
+        return window_manager::nintendo_switch;
 #elif STORMKIT_OS_IS_LINUX
         auto is_wayland = std::getenv("WAYLAND_DISPLAY") != nullptr;
 

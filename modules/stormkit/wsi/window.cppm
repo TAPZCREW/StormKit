@@ -297,6 +297,7 @@ namespace stormkit::wsi {
         switch (type) {
             case event_type::none: return "event_type::none";
             case event_type::closed: return "event_type::closed";
+            case event_type::monitor_changed: return "event_type::monitor_changed";
             case event_type::resized: return "event_type::resized";
             case event_type::restored: return "event_type::restored";
             case event_type::minimized: return "event_type::minimized";
