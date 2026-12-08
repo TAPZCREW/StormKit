@@ -28,23 +28,23 @@ export namespace stormkit { inline namespace core {
         using invoke_result = meta::tag_invoke_result<hash_fn<Ret>, const T&>;
 
         template<typename T>
-        static constexpr auto IS_tag_invokable = meta::tag_invocable<hash_fn<Ret>, const T&>;
+        static constexpr auto is_tag_invokable = meta::tag_invocable<hash_fn<Ret>, const T&>;
 
       public:
         template<typename T>
         static constexpr auto operator()(const T& value) noexcept
-            requires(not meta::has_unique_object_representations<T> and not IS_tag_invokable<T>)
+            requires(not meta::has_unique_object_representations<T> and not is_tag_invokable<T>)
         = delete ("No hasher defined for this type");
 
         template<typename T>
         [[nodiscard]]
         static constexpr auto operator()(const T& value) noexcept -> Ret
-            requires(meta::has_unique_object_representations<T> and not IS_tag_invokable<T>);
+            requires(meta::has_unique_object_representations<T> and not is_tag_invokable<T>);
 
         template<typename T>
         [[nodiscard]]
         static constexpr auto operator()(const T& value) noexcept -> invoke_result<T>
-            requires(IS_tag_invokable<T>);
+            requires(is_tag_invokable<T>);
     };
 
     template<meta::hash Ret>
@@ -80,7 +80,7 @@ namespace stormkit { inline namespace core {
     template<typename T>
     STORMKIT_FORCE_INLINE
     constexpr auto hash_fn<Ret>::operator()(const T& value) noexcept -> Ret
-        requires(meta::has_unique_object_representations<T> and not IS_tag_invokable<T>)
+        requires(meta::has_unique_object_representations<T> and not is_tag_invokable<T>)
     {
         if constexpr (meta::is<Ret, hash32>) return hash::crc32(view_of(as_bytes, value));
         else
@@ -93,7 +93,7 @@ namespace stormkit { inline namespace core {
     template<typename T>
     STORMKIT_FORCE_INLINE
     constexpr auto hash_fn<Ret>::operator()(const T& value) noexcept -> invoke_result<T>
-        requires(IS_tag_invokable<T>)
+        requires(is_tag_invokable<T>)
     {
         return tag_invoke(hash_fn<Ret> {}, value);
     }

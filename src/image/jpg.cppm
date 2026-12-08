@@ -86,18 +86,21 @@ namespace stormkit::image::details {
         jpeg_read_header(&info, TRUE);
 
         jpeg_start_decompress(&info);
-        extent.width  = info.output_width;
-        extent.height = info.output_height;
-        extent.depth  = 1;
+        extent->width  = info.output_width;
+        extent->height = info.output_height;
+        extent->depth  = 1;
         if (info.output_components == 1) format = image_format::r8_unorm;
         if (info.output_components == 2) format = image_format::rg8_unorm;
         if (info.output_components == 3) format = image_format::rgb8_unorm;
 
-        image_memory.resize(as<usize>(extent.width * extent.height * extent.depth * as<u32>(info.out_color_components)));
+        image_memory.resize(as<usize>(as<u32>(extent->width)
+                                      * extent->height
+                                      * extent->depth
+                                      * as<u32>(info.out_color_components)));
 
         auto row_ptr = array<byte*, 1> { nullptr };
         while (info.output_scanline < info.output_height) {
-            const auto index = as<isize>(extent.width * as<u32>(info.output_components) * info.output_scanline);
+            const auto index = as<isize>(extent->width * as<u32>(info.output_components) * info.output_scanline);
             row_ptr[0]       = stdr::data(image_memory) + index;
             jpeg_read_scanlines(&info, reinterpret_cast<JSAMPARRAY>(stdr::data(row_ptr)), as<JDIMENSION>(stdr::size(row_ptr)));
         }
@@ -152,7 +155,7 @@ namespace stormkit::image::details {
             const auto& extent = image_rgb.extent(0);
 
             auto out =
-#ifdef STORMKIT_OS_WINDOWS
+#if STORMKIT_OS_IS_WINDOWS
               _fdopen(reinterpret_cast<iptr>(file->native_descriptor()), "w");
 #else
               fdopen(file->native_descriptor(), "w");
@@ -161,8 +164,8 @@ namespace stormkit::image::details {
             jpeg_create_compress(&info);
             jpeg_stdio_dest(&info, out);
 
-            info.image_width      = extent.width;
-            info.image_height     = extent.height;
+            info.image_width      = extent->width;
+            info.image_height     = extent->height;
             info.input_components = get_format_channel_count(image_format::rgb8_unorm);
             info.in_color_space   = JCS_RGB;
             jpeg_set_defaults(&info);
@@ -220,8 +223,8 @@ namespace stormkit::image::details {
         auto out_size = ulong { 0 };
         jpeg_mem_dest(&info, &output_ptr, &out_size);
 
-        info.image_width      = extent.width;
-        info.image_height     = extent.height;
+        info.image_width      = extent->width;
+        info.image_height     = extent->height;
         info.input_components = get_format_channel_count(image_format::rgb8_unorm);
         info.in_color_space   = JCS_RGB;
         jpeg_set_defaults(&info);

@@ -4,7 +4,7 @@ import stormkit.core;
 
 #include <stormkit/main/main_macro.hpp>
 
-#include <stormkit/core/tryx_expected.hpp>
+#include <stormkit/core/try_expected.hpp>
 
 namespace stdr  = std::ranges;
 namespace stdfs = std::filesystem;
@@ -32,8 +32,9 @@ auto main(const array_view<const string_view> args) noexcept -> int {
         return stdfs::path { args[2] };
     }();
 
-    const auto template_data = TryXAssert(io::readfile<io::open_mode::ainsi>(template_path),
-                                          std::format("Failed to read file {}, reason: ", template_path.string()));
+    TryToAssert(template_data,
+                io::readfile<io::open_mode::ainsi>(template_path),
+                std::format("Failed to read file {}, reason: ", template_path.string()));
 
     auto out = string {};
     out.reserve(stdr::size(template_data));

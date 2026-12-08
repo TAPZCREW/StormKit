@@ -6,6 +6,7 @@ module;
 
 #include <stormkit/core/contract_macro.hpp>
 #include <stormkit/core/platform_macro.hpp>
+#include <stormkit/core/private_tag_macro.hpp>
 #include <stormkit/core/try_expected.hpp>
 
 #include <stormkit/gpu/api.hpp>
@@ -19,121 +20,125 @@ import stormkit.core;
 
 import :vulkan;
 import :base;
-
 import :structs;
-import :objects;
-
 import :instance;
+
+namespace stdr = std::ranges;
 
 namespace cmeta = stormkit::core::meta;
 
-using namespace stormkit;
-
 namespace stormkit::gpu {
     export {
-        struct QueueEntry {
-            u32       id;
-            u32       count;
-            QueueFlag flags = QueueFlag {};
-        };
+        struct device_interface: gpu_object_interface {
+            auto wait_idle(this const auto& self) noexcept -> expected<void>;
 
-        struct DeviceInterfaceBase {
-            struct CreateInfo {
-                bool enable_swapchain  = true;
-                bool enable_raytracing = false;
-            };
-        };
+            template<typename Fence_view>
+            auto wait_for_fence(this const auto&                 self,
+                                const Fence_view&                fence,
+                                const std::chrono::milliseconds& timeout = std::chrono::milliseconds::max()) noexcept
+              -> expected<result>;
 
-        template<typename Base>
-        class STORMKIT_GPU_API DeviceInterface final: public PhysicalDeviceObject<Base>, public DeviceInterfaceBase {
-          public:
-            using PhysicalDeviceObject<Base>::PhysicalDeviceObject;
-            using PhysicalDeviceObject<Base>::operator=;
-            using TagType = DeviceTag;
-
-            auto wait_idle() const noexcept -> expected<void>;
-
-            auto wait_for_fences(array_view<const view::Fence>    fences,
+            template<typename Fence_range>
+            auto wait_for_fences(this const auto&                 self,
+                                 const Fence_range&               fences,
                                  bool                             wait_all = true,
-                                 const std::chrono::milliseconds& timeout  = std::chrono::milliseconds::max()) const noexcept
-              -> expected<Result>;
-            auto wait_for_fence(view::Fence                      fence,
-                                const std::chrono::milliseconds& timeout = std::chrono::milliseconds::max()) const noexcept
-              -> expected<Result>;
+                                 const std::chrono::milliseconds& timeout  = std::chrono::milliseconds::max()) noexcept
+              -> expected<result>;
 
-            auto reset_fences(array_view<const view::Fence> fences) const noexcept -> expected<void>;
-            auto reset_fence(view::Fence fence) const noexcept -> expected<void>;
+            template<typename Fence_view>
+            auto reset_fence(this const auto& self, const Fence_view& fence) noexcept -> expected<void>;
 
-            template<meta::IsGpuObjectOrView T>
-            auto set_object_name(const T& object, string_view name) const noexcept -> expected<void>;
+            template<typename Fence_range>
+            auto reset_fences(this const auto& self, const Fence_range& fences) noexcept -> expected<void>;
 
-            auto set_object_name(u64 object, DebugObjectType type, string_view name) const noexcept -> expected<void>;
+            auto set_object_name(this const auto& self, u64 object, debug_object_type type, string_view name) noexcept
+              -> expected<void>;
 
-            [[nodiscard]]
-            auto queue_entries() const noexcept -> array_view<const QueueEntry>;
-
-            [[nodiscard]]
-            auto device_table() const noexcept -> const VolkDeviceTable&;
+            template<typename T>
+                requires(requires(const T& value) { value.handle(); })
+            auto set_object_name(this const auto& self, const T& value, debug_object_type type, string_view name) noexcept
+              -> expected<void>;
 
             [[nodiscard]]
-            auto allocator() const noexcept -> vk::Observer<VmaAllocator>;
+            constexpr auto device_table(this const auto& self) noexcept -> const VolkDeviceTable&;
+
+            [[nodiscard]]
+            constexpr auto allocator(this const auto& self) noexcept -> VmaAllocator;
         };
 
         namespace vk {
-            STORMKIT_GPU_API auto imgui_vk_loader(const char* func_name, void*) noexcept -> PFN_vkVoidFunction;
-        }
+            STORMKIT_GPU_API
+            auto imgui_vk_loader(const char* func_name, void* user_data) noexcept -> PFN_vkVoidFunction;
+        } // namespace vk
 
-        namespace monadic {
-            template<QueueFlag flag, QueueFlag... no_flag>
-            constexpr auto find_queue() noexcept -> decltype(auto);
-        } // namespace monadic
-    }
-
-    class STORMKIT_GPU_API
-      DeviceImplementation: public GpuObjectImplementation<DeviceTag, const DeviceInterfaceBase::CreateInfo&> {
-      public:
-        using CreateInfo = DeviceInterfaceBase::CreateInfo;
-
-        DeviceImplementation(PrivateTag, view::PhysicalDevice&&) noexcept;
-        ~DeviceImplementation() noexcept;
-
-        DeviceImplementation(const DeviceImplementation&) noexcept                    = delete;
-        auto operator=(const DeviceImplementation&) noexcept -> DeviceImplementation& = delete;
-
-        DeviceImplementation(DeviceImplementation&&) noexcept;
-        auto operator=(DeviceImplementation&&) noexcept -> DeviceImplementation&;
-
-        auto do_init(PrivateTag, const CreateInfo&) noexcept -> expected<void>;
-
-      protected:
-        dynarray<QueueEntry> m_queue_entries;
-
-        VolkDeviceTable         m_vk_device_table    = {};
-        VmaVulkanFunctions      m_vma_function_table = {};
-        vk::Owned<VmaAllocator> m_vma_allocator      = { vmaDestroyAllocator };
-    };
-
-    namespace view {
-        class DeviceImplementation: public GpuObjectViewImplementation<DeviceTag> {
-          public:
-            DeviceImplementation(const gpu::Device& of) noexcept;
-            template<cmeta::IsContainerOrPointerOf<gpu::Device> TContainerOrPointer>
-            DeviceImplementation(const TContainerOrPointer&) noexcept;
-            ~DeviceImplementation() noexcept;
-
-            DeviceImplementation(const DeviceImplementation&) noexcept;
-            auto operator=(const DeviceImplementation&) noexcept -> DeviceImplementation&;
-
-            DeviceImplementation(DeviceImplementation&&) noexcept;
-            auto operator=(DeviceImplementation&&) noexcept -> DeviceImplementation&;
-
-          protected:
-            array_view<const QueueEntry> m_queue_entries;
-
-            VolkDeviceTable            m_vk_device_table;
-            vk::Observer<VmaAllocator> m_vma_allocator;
+        struct device_payload final {
+            VmaAllocator allocator = nullptr;
         };
-    } // namespace view
+
+        using device_element = payload_device_handle<VkDevice, device_payload>;
+
+        inline constexpr auto destroy_device = +[](const device_element& handle) noexcept {
+            if (handle.handle != VK_NULL_HANDLE) handle.table->vkDestroyDevice(handle.handle, nullptr);
+        };
+
+        using device_trait = gpu_object_trait<device_element, destroy_device, device_interface>;
+
+        class STORMKIT_GPU_API device: public owned<device_trait> {
+          public:
+            struct create_info {
+                bool enable_swapchain  = true;
+                bool enable_raytracing = false;
+            };
+
+            ~device() noexcept;
+
+            device(device&&) noexcept = default;
+            device(const device&)     = delete;
+
+            [[nodiscard]]
+            static auto create(view::physical_device physical_device) noexcept -> expected<device>;
+
+            [[nodiscard]]
+            static auto create(view::physical_device physical_device, const create_info& info) noexcept -> expected<device>;
+
+            [[nodiscard]]
+            static auto allocate(view::physical_device physical_device) noexcept -> expected<heap_ptr<device>>;
+
+            [[nodiscard]]
+            static auto allocate(view::physical_device physical_device, const create_info& info) noexcept
+              -> expected<heap_ptr<device>>;
+
+            [[nodiscard]]
+            auto queue_entries() const noexcept -> const dynarray<queue_entry>&;
+
+          private:
+            struct creation_result {
+                device_element            handle;
+                heap_ptr<VolkDeviceTable> table;
+                dynarray<queue_entry>     entries;
+            };
+
+            static auto do_create(view::physical_device physical_device, const create_info& info) noexcept
+              -> expected<creation_result>;
+
+            device(device_element handle) noexcept;
+
+            STORMKIT_PRIVATE_ALLOCATABLE;
+
+            heap_ptr<VolkDeviceTable> m_table;
+            dynarray<queue_entry>     m_queue_entries;
+        };
+
+        namespace view {
+            using device = core::view<device_trait>;
+        } // namespace view
+
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const device& value) noexcept -> view::device;
+
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const view::device& value) noexcept -> view::device;
+    }
 } // namespace stormkit::gpu
 
 ////////////////////////////////////////////////////////////////////
@@ -143,145 +148,150 @@ namespace stormkit::gpu {
 namespace stormkit::gpu {
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Base>
-    template<meta::IsGpuObjectOrView T>
+    inline auto device_interface::wait_idle(this const auto& self) noexcept -> expected<void> {
+        const auto handle = self.handle();
+
+        Try(vk::call_checked(handle.table->vkDeviceWaitIdle, handle.handle));
+        return {};
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    template<typename Fence_range>
+    auto device_interface::wait_for_fences(this const auto&                 self,
+                                           const Fence_range&               fences,
+                                           bool                             wait_all,
+                                           const std::chrono::milliseconds& timeout) noexcept -> expected<result> {
+        const auto handle = self.handle();
+
+        auto vk_fences = dynarray<VkFence> {};
+        for (const auto& fence : fences) vk_fences.emplace_back(native_handle_of(fence.handle()));
+
+        TryTo(out,
+              (vk::call_checked<VkResult,
+                                VK_SUCCESS,
+                                VK_NOT_READY>(handle.table->vkWaitForFences,
+                                              handle.device,
+                                              as<u32>(vk_fences.size()),
+                                              stdr::data(vk_fences),
+                                              wait_all,
+                                              as<u64>(std::chrono::duration_cast<std::chrono::nanoseconds>(timeout).count()))));
+
+        return as<result>(out);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    template<typename Fence_view>
     STORMKIT_FORCE_INLINE
-    inline auto DeviceInterface<Base>::set_object_name(const T& object, string_view name) const noexcept -> expected<void> {
+    auto device_interface::wait_for_fence(this const auto&                 self,
+                                          const Fence_view&                fence,
+                                          const std::chrono::milliseconds& timeout) noexcept -> expected<result> {
+        return self.wait_for_fences(make_array(fence), true, timeout);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    template<typename Fence_range>
+    inline auto device_interface::reset_fences(this const auto& self, const Fence_range& fences) noexcept -> expected<void> {
+        const auto handle = self.handle();
+
+        auto vk_fences = dynarray<VkFence> {};
+        for (const auto& fence : fences) vk_fences.emplace_back(native_handle_of(fence.handle()));
+
+        Try(vk::call_checked(handle.table->vkResetFences, handle.device, as<u32>(vk_fences.size()), stdr::data(vk_fences)));
+        return {};
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    template<typename Fence_view>
+    STORMKIT_FORCE_INLINE
+    auto device_interface::reset_fence(this const auto& self, const Fence_view& fence) noexcept -> expected<void> {
+        return self.reset_fences(make_array(fence));
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto device_interface::set_object_name(this const auto& self, u64 object, debug_object_type type, string_view name) noexcept
+      -> expected<void> {
         if (not vkSetDebugUtilsObjectNameEXT) return {};
 
-        const auto vk_object = vk::to_vk(object);
-        return set_object_name(as<u64>(std::bit_cast<uptr>(vk_object)),
-                               trait::GpuObject<typename T::TagType>::DEBUG_TYPE,
-                               std::move(name));
+        const auto name_buf = string { name };
+
+        const auto info = VkDebugUtilsObjectNameInfoEXT {
+            .sType        = VK_STRUCTURE_TYPE_DEBUG_UTILS_OBJECT_NAME_INFO_EXT,
+            .pNext        = nullptr,
+            .objectType   = as<VkObjectType>(as<u32>(type)),
+            .objectHandle = object,
+            .pObjectName  = name_buf.c_str(),
+        };
+
+        Try(vk::call_checked(vkSetDebugUtilsObjectNameEXT, self.handle().device, &info));
+        return {};
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Base>
+    template<typename T>
+        requires(requires(const T& value) { value.handle(); })
     STORMKIT_FORCE_INLINE
-    inline auto DeviceInterface<Base>::queue_entries() const noexcept -> array_view<const QueueEntry> {
-        return Base::m_queue_entries;
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto DeviceInterface<Base>::device_table() const noexcept -> const VolkDeviceTable& {
-        return Base::m_vk_device_table;
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto DeviceInterface<Base>::allocator() const noexcept -> vk::Observer<VmaAllocator> {
-        return Base::m_vma_allocator;
-    }
-
-    namespace monadic {
-        /////////////////////////////////////
-        /////////////////////////////////////
-        template<QueueFlag flag, QueueFlag... no_flag>
-        constexpr auto find_queue() noexcept -> decltype(auto) {
-            return [](const auto& family) static noexcept {
-                return core::has_flag_bit(family.flags, flag) and (not core::has_flag_bit(family.flags, no_flag) and ...);
-            };
-        }
-    } // namespace monadic
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline DeviceImplementation::DeviceImplementation(PrivateTag, view::PhysicalDevice&& physical_device) noexcept
-        : GpuObjectImplementation { std::move(physical_device), &VolkDeviceTable::vkDestroyDevice } {
+    inline auto device_interface::set_object_name(this const auto&  self,
+                                                  const T&          value,
+                                                  debug_object_type type,
+                                                  string_view       name) noexcept -> expected<void> {
+        return self.set_object_name(as<u64>(std::bit_cast<uptr>(native_handle_of(value.handle()))), type, name);
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline DeviceImplementation::~DeviceImplementation() noexcept {
-        if (m_deleter_ptr != nullptr and m_vk_handle != VK_NULL_HANDLE)
-            vk::call(m_vk_device_table.*m_deleter_ptr, m_vk_handle, nullptr);
-        m_vk_handle = VK_NULL_HANDLE;
+    constexpr auto device_interface::device_table(this const auto& self) noexcept -> const VolkDeviceTable& {
+        return *self.handle().table;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline DeviceImplementation::DeviceImplementation(DeviceImplementation&&) noexcept = default;
+    constexpr auto device_interface::allocator(this const auto& self) noexcept -> VmaAllocator {
+        const auto allocator = self.handle().payload.allocator;
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline auto DeviceImplementation::operator=(DeviceImplementation&&) noexcept -> DeviceImplementation& = default;
-
-    namespace view {
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline DeviceImplementation::DeviceImplementation(const gpu::Device& of) noexcept
-            : GpuObjectViewImplementation { of },
-              m_queue_entries { of.queue_entries() },
-              m_vk_device_table { of.device_table() },
-              m_vma_allocator { of.allocator() } {
-        }
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        template<cmeta::IsContainerOrPointerOf<gpu::Device> TContainerOrPointer>
-        STORMKIT_FORCE_INLINE
-        inline DeviceImplementation::DeviceImplementation(const TContainerOrPointer& of) noexcept
-            : DeviceImplementation { *of } {
-        }
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline DeviceImplementation::~DeviceImplementation() noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline DeviceImplementation::DeviceImplementation(const DeviceImplementation&) noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline auto DeviceImplementation::operator=(const DeviceImplementation&) noexcept -> DeviceImplementation& = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline DeviceImplementation::DeviceImplementation(DeviceImplementation&&) noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline auto DeviceImplementation::operator=(DeviceImplementation&&) noexcept -> DeviceImplementation& = default;
-    } // namespace view
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Interface>
-    STORMKIT_FORCE_INLINE
-    inline auto DeviceObject<Interface>::instance() const noexcept -> view::Instance {
-        return Interface::owner().instance();
+        EXPECTS(allocator != nullptr);
+        return allocator;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Interface>
     STORMKIT_FORCE_INLINE
-    inline auto DeviceObject<Interface>::physical_device() const noexcept -> view::PhysicalDevice {
-        return Interface::owner().physical_device();
+    inline auto device::create(view::physical_device physical_device) noexcept -> expected<device> {
+        return create(std::move(physical_device), {});
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Interface>
     STORMKIT_FORCE_INLINE
-    inline auto DeviceObject<Interface>::device() const noexcept -> view::Device {
-        return Interface::owner();
+    inline auto device::allocate(view::physical_device physical_device) noexcept -> expected<heap_ptr<device>> {
+        return allocate(std::move(physical_device), {});
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE
+    inline auto device::queue_entries() const noexcept -> const dynarray<queue_entry>& {
+        return m_queue_entries;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const device& value) noexcept -> view::device {
+        return view::device { value };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const view::device& value) noexcept -> view::device {
+        return value;
     }
 } // namespace stormkit::gpu

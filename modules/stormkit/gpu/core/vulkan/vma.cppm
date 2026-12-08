@@ -1,3 +1,7 @@
+// Copyright (C) 2026 Arthur LAURENT <arthur.laurent4@gmail.com>
+// This file is subject to the license terms in the LICENSE file
+// found in the top-level of this distribution
+
 module;
 
 #include <stormkit/core/contract_macro.hpp>
@@ -16,9 +20,9 @@ module;
 export module stormkit.gpu.core:vulkan.vma;
 
 STORMKIT_PUSH_WARNINGS
-#ifdef STORMKIT_COMPILER_CLANG
+#if STORMKIT_COMPILER_IS_CLANG
     #pragma clang diagnostic ignored "-Winclude-angled-in-module-purview"
-#elifdef STORMKIT_COMPILER_MSVC
+#elif STORMKIT_COMPILER_IS_CL
     #pragma warning(disable: 5244)
 #endif
 export extern "C" {
@@ -27,6 +31,7 @@ export extern "C" {
     using ::vmaAllocateMemoryForImage;
     using ::VmaAllocation;
     using ::VmaAllocationCreateInfo;
+    using ::VmaAllocationInfo;
     using ::VmaAllocator;
     using ::VmaAllocatorCreateInfo;
     using ::vmaBindBufferMemory;
@@ -35,6 +40,7 @@ export extern "C" {
     using ::vmaDestroyAllocator;
     using ::vmaFlushAllocation;
     using ::vmaFreeMemory;
+    using ::vmaGetAllocationInfo;
     using ::vmaMapMemory;
     using ::vmaUnmapMemory;
     using ::VmaVulkanFunctions;

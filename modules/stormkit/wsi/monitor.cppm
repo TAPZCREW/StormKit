@@ -69,7 +69,7 @@ namespace stormkit::wsi {
     constexpr auto monitor::operator<=>(const monitor& other) const noexcept -> std::strong_ordering {
         if (auto ret = flags <=> other.flags; ret != 0) return ret;
 
-#ifdef STORMKIT_COMPILER_CLANG
+#if STORMKIT_COMPILER_IS_CLANG
         if (auto ret = name.compare(other.name); ret != 0) {
             if (ret < 0) return std::strong_ordering::less;
             else if (ret > 0)
@@ -82,8 +82,8 @@ namespace stormkit::wsi {
         if (auto ret = std::size(extents) <=> std::size(other.extents); ret != 0) return ret;
 
         for (auto i : range(std::size(extents))) {
-            if (auto ret = extents[i].width <=> other.extents[i].width; ret != 0) return ret;
-            if (auto ret = extents[i].height <=> other.extents[i].height; ret != 0) return ret;
+            if (auto ret = as<u32>(extents[i]->width) <=> as<u32>(other.extents[i]->width); ret != 0) return ret;
+            if (auto ret = as<u32>(extents[i]->height) <=> as<u32>(other.extents[i]->height); ret != 0) return ret;
         }
 
         return std::strong_ordering::equal;
@@ -97,8 +97,8 @@ namespace stormkit::wsi {
         if (name != other.name) return false;
         if (std::size(extents) != std::size(other.extents)) return false;
         for (auto i : range(std::size(extents))) {
-            if (extents[i].width != other.extents[i].width) return false;
-            if (extents[i].height != other.extents[i].height) return false;
+            if (extents[i]->width != other.extents[i]->width) return false;
+            if (extents[i]->height != other.extents[i]->height) return false;
         }
 
         return true;

@@ -1,8 +1,14 @@
 # StormKit
 
-StormKit is my personal C++ toolkit.
+<div align="center">
+  <img src="icons/icon.png" alt="Logo StormKit" width="200" height="200"/>
+</div>
 
-[![License](https://img.shields.io/badge/License-LGPLv3-blue.svg)](https://opensource.org/licenses/lgpl-3-0)
+<div align="center">
+  <img src="https://img.shields.io/badge/License-LGPLv3-blue.svg" alt="Logo StormKit" href="https://opensource.org/licenses/lgpl-3-0"/>
+</div>
+
+<h2 align="center"><em>My personal C++ toolkit</em></h2>
 
 ## Project Health
 
@@ -14,6 +20,3 @@ StormKit is my personal C++ toolkit.
 | Windows | [![Windows](https://github.com/TapzCrew/StormKit/actions/workflows/windows.yml/badge.svg)](https://github.com/TapzCrew/StormKit/actions/workflows/windows.yml)
 | macOS   | [![macOS](https://github.com/TapzCrew/StormKit/actions/workflows/macos.yml/badge.svg)](https://github.com/TapzCrew/StormKit/actions/workflows/macos.yml)                                                                   |
 
-## Getting Started
-
-- [Install](INSTALL.md)

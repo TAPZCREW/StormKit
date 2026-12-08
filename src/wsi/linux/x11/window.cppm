@@ -34,7 +34,8 @@ import :linux.x11.xcb;
 import :linux.x11.log;
 import :linux.x11.utils;
 
-namespace stdr = std::ranges;
+namespace stdr  = std::ranges;
+namespace stdfs = std::filesystem;
 
 export namespace stormkit::wsi::linux::x11 {
     namespace xcb {
@@ -81,6 +82,10 @@ export namespace stormkit::wsi::linux::x11 {
         auto fill_framebuffer(array_view<const ucolor_rgb> colors) noexcept -> void;
 
         auto set_title(string title) noexcept -> void;
+        [[nodiscard]]
+        auto set_icon(const stdfs::path& path) noexcept -> core::system_result<void>;
+        [[nodiscard]]
+        auto set_icon(u16 resource_id) noexcept -> core::system_result<void>;
         auto set_extent(const math::uextent2& extent) noexcept -> void;
         auto set_fullscreen(bool fullscreen) noexcept -> void;
 
@@ -125,10 +130,10 @@ export namespace stormkit::wsi::linux::x11 {
 
         handles handles_;
 
-        xcb::window           window_           = xcb::window::empty();
-        xcb::color_map        color_map_        = xcb::color_map::empty();
+        xcb::window           window_       = xcb::window::empty();
+        xcb::color_map        color_map_    = xcb::color_map::empty();
         xcb::graphics_context graphics_ctx_ = xcb::graphics_context::empty();
-        xcb::image            image_            = xcb::image::empty();
+        xcb::image            image_        = xcb::image::empty();
         array_view<u32>       framebuffer_;
         xcb::pixmap           pixmap_      = xcb::pixmap::empty();
         xcb::key_symbols      key_symbols_ = xcb::key_symbols::empty();

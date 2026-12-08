@@ -40,8 +40,9 @@ import :linux.x11.xcb;
 import :linux.x11.log;
 import :linux.x11.utils;
 
-namespace stdr = std::ranges;
-namespace stdv = std::views;
+namespace stdr  = std::ranges;
+namespace stdv  = std::views;
+namespace stdfs = std::filesystem;
 
 namespace stormkit::wsi::linux::x11 {
     namespace {
@@ -178,8 +179,8 @@ namespace stormkit::wsi::linux::x11 {
             const auto cookie = xcb_get_geometry(connection, window_);
             const auto reply  = xcb_reply::create(connection, cookie, nullptr);
             ensures(reply != nullptr, "Failed to query window geometry");
-            state_.extent.width  = reply.handle()->width;
-            state_.extent.height = reply.handle()->height;
+            state_.extent->width  = reply.handle()->width;
+            state_.extent->height = reply.handle()->height;
         }
 
         {
@@ -188,8 +189,8 @@ namespace stormkit::wsi::linux::x11 {
             const auto cookie = xcb_get_geometry(connection, window_);
             const auto reply  = xcb_reply::create(connection, cookie, nullptr);
             ensures(reply != nullptr, "Failed to query window geometry");
-            state_.extent.width  = reply.handle()->width;
-            state_.extent.height = reply.handle()->height;
+            state_.extent->width  = reply.handle()->width;
+            state_.extent->height = reply.handle()->height;
         }
 
         // init key_symbol map, this is needed to extract the keysymbol from event
@@ -397,8 +398,8 @@ namespace stormkit::wsi::linux::x11 {
             process_events(xevent);
 
         if (mouse_states_[global_mouse_id].locked) {
-            const auto locked_at = as<math::fvec2>(mouse_states_[global_mouse_id].locked_at);
-            xcb_warp_pointer(globals.connection, XCB_NONE, window_, 0, 0, 0, 0, as<i16>(locked_at.x()), as<i16>(locked_at.y()));
+            const auto locked_at = as<f32>(mouse_states_[global_mouse_id].locked_at);
+            xcb_warp_pointer(globals.connection, XCB_NONE, window_, 0, 0, 0, 0, as<i16>(locked_at->x), as<i16>(locked_at->y));
 
             if (mouse_states_[global_mouse_id].hidden) xcb_xfixes_hide_cursor(globals.connection, window_);
             else
@@ -462,8 +463,8 @@ namespace stormkit::wsi::linux::x11 {
         auto& globals = xcb::get_globals();
 
         const auto mask   = XCB_CONFIG_WINDOW_WIDTH | XCB_CONFIG_WINDOW_HEIGHT;
-        const auto width  = as<f32>(extent.width);
-        const auto height = as<f32>(extent.height);
+        const auto width  = as<f32>(extent->width);
+        const auto height = as<f32>(extent->height);
         const auto values = array<i32, 2> { as<i32>(width), as<i32>(height) };
 
         xcb_configure_window(globals.connection, window_, mask, stdr::data(values));
@@ -569,8 +570,8 @@ namespace stormkit::wsi::linux::x11 {
 
         if (locked) {
             mouse_states_[global_mouse_id].locked_at = mouse_states_[global_mouse_id].last_position;
-            const auto locked_at                     = as<math::fvec2>(mouse_states_[global_mouse_id].locked_at);
-            xcb_warp_pointer(globals.connection, XCB_NONE, window_, 0, 0, 0, 0, as<i16>(locked_at.x()), as<i16>(locked_at.y()));
+            const auto locked_at                     = as<f32>(mouse_states_[global_mouse_id].locked_at);
+            xcb_warp_pointer(globals.connection, XCB_NONE, window_, 0, 0, 0, 0, as<i16>(locked_at->x), as<i16>(locked_at->y));
         }
 
         if (mouse_states_[global_mouse_id].hidden) xcb_xfixes_hide_cursor(globals.connection, window_);
@@ -636,11 +637,25 @@ namespace stormkit::wsi::linux::x11 {
 
     /////////////////////////////////////
     /////////////////////////////////////
+    auto window::set_icon(const stdfs::path&) noexcept -> core::system_result<void> {
+        elog("x11::window::set_icon isn't yet implemented");
+        return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto window::set_icon(u16) noexcept -> core::system_result<void> {
+        elog("x11::window::set_icon isn't yet implemented");
+        return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
     auto window::set_mouse_position(const math::ivec2& position, u8) noexcept -> void {
         auto& globals = xcb::get_globals();
 
-        const auto _position = as<math::fvec2>(position);
-        xcb_warp_pointer(globals.connection, XCB_NONE, window_, 0, 0, 0, 0, as<i16>(_position.x()), as<i16>(_position.y()));
+        const auto _position = as<f32>(position);
+        xcb_warp_pointer(globals.connection, XCB_NONE, window_, 0, 0, 0, 0, as<i16>(_position->x), as<i16>(_position->y));
 
         xcb_flush(globals.connection);
     }
@@ -671,19 +686,19 @@ namespace stormkit::wsi::linux::x11 {
                 const auto y = unchecked_narrow<u32>(mouse_event->event_y);
 
                 if (mouse_states_[global_mouse_id].locked)
-                    if (x == mouse_states_[global_mouse_id].locked_at.x() and y == mouse_states_[global_mouse_id].locked_at.y())
+                    if (x == mouse_states_[global_mouse_id].locked_at->x and y == mouse_states_[global_mouse_id].locked_at->y)
                         break;
 
                 if (mouse_states_[global_mouse_id].relative) {
-                    const auto dx = x - mouse_states_[global_mouse_id].last_position.x();
-                    const auto dy = y - mouse_states_[global_mouse_id].last_position.y();
+                    const auto dx = x - mouse_states_[global_mouse_id].last_position->x;
+                    const auto dy = y - mouse_states_[global_mouse_id].last_position->y;
 
                     mouse_moved_event(global_mouse_id, math::ivec2 { as<i32>(dx), as<i32>(dy) });
                 } else
                     mouse_moved_event(global_mouse_id, math::ivec2 { as<i32>(x), as<i32>(y) });
 
-                mouse_states_[global_mouse_id].last_position.x() = x;
-                mouse_states_[global_mouse_id].last_position.y() = y;
+                mouse_states_[global_mouse_id].last_position->x = x;
+                mouse_states_[global_mouse_id].last_position->y = y;
 
             } break;
             case XCB_BUTTON_PRESS: {
@@ -705,7 +720,7 @@ namespace stormkit::wsi::linux::x11 {
             case XCB_CONFIGURE_NOTIFY: {
                 auto configure_event = std::bit_cast<xcb_configure_notify_event_t*>(xevent);
 
-                if ((configure_event->width != state_.extent.width) || (configure_event->height != state_.extent.height)) {
+                if ((configure_event->width != state_.extent->width) || (configure_event->height != state_.extent->height)) {
                     state_.extent = math::uextent2 { as<u32>(configure_event->width), as<u32>(configure_event->height) };
 
                     if (graphics_ctx_) update_framebuffer();
@@ -863,10 +878,10 @@ namespace stormkit::wsi::linux::x11 {
 
         image_.reset();
 
-        const auto format          = XCB_IMAGE_FORMAT_Z_PIXMAP;
-        const auto depth           = screen->root_depth;
-        const auto [width, height] = as<math::extent2<u16>>(state_.extent);
-        image_                     = xcb::image::create(connection, width, height, format, depth, nullptr, 0_u32, nullptr);
+        const auto format = XCB_IMAGE_FORMAT_Z_PIXMAP;
+        const auto depth  = screen->root_depth;
+        const auto ext    = as<math::extent2<u16>>(state_.extent);
+        image_            = xcb::image::create(connection, ext->width, ext->height, format, depth, nullptr, 0_u32, nullptr);
 
         framebuffer_ = { std::bit_cast<u32*>(image_.handle()->data), image_.handle()->size / 8 };
 

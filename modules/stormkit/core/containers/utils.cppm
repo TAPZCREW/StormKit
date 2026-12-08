@@ -24,6 +24,21 @@ export namespace stormkit { inline namespace core {
         using common_range_value_type = range_value_type<first_type<Inputs...>>;
     } // namespace meta
 
+    template<typename Container, typename T, meta::convertible_to<meta::to_plain_type<T>>... Ts>
+    constexpr auto make_container(T&& first, Ts&&... args) noexcept -> Container;
+
+    template<template<class> typename Container, typename T, meta::convertible_to<meta::to_plain_type<T>>... Ts>
+    constexpr auto make_container(Ts&&... args) noexcept -> Container<meta::to_plain_type<T>>;
+
+    template<template<class, usize> typename Container, typename T, meta::convertible_to<meta::to_plain_type<T>>... Ts>
+    constexpr auto make_container(T&& first, Ts&&... args) noexcept -> Container<meta::to_plain_type<T>, 1 + sizeof...(Ts)>;
+
+    template<typename T, meta::convertible_to<meta::to_plain_type<T>>... Ts>
+    constexpr auto make_dynarray(T&& first, Ts&&... args) noexcept -> dynarray<meta::to_plain_type<T>>;
+
+    template<typename T, meta::convertible_to<meta::to_plain_type<T>>... Ts>
+    constexpr auto make_array(T&& first, Ts&&... args) noexcept -> array<meta::to_plain_type<T>, 1 + sizeof...(Ts)>;
+
     template<template<class> typename Container = dynarray, typename T>
     constexpr auto filled_with(usize size, T value) noexcept -> Container<T>;
 
@@ -50,6 +65,24 @@ export namespace stormkit { inline namespace core {
 
     template<template<class...> typename Out = dynarray, stdr::input_range... Inputs>
     constexpr auto move_and_concat(Inputs&&... inputs) noexcept -> Out<meta::common_range_value_type<Inputs...>>;
+
+    inline constexpr auto synth_three_way = []<class T, class U>(const T& t, const U& __u)
+        requires requires {
+            { t < __u } -> meta::boolean_testable;
+            { __u < t } -> meta::boolean_testable;
+        }
+    {
+        if constexpr (meta::has_three_way_comparaison_operator<T, U>) {
+            return t <=> __u;
+        } else {
+            if (t < __u) return std::weak_ordering::less;
+            if (__u < t) return std::weak_ordering::greater;
+            return std::weak_ordering::equivalent;
+        }
+    };
+
+    template<class T, class U = T>
+    using synth_three_way_result = decltype(synth_three_way(std::declval<T&>(), std::declval<U&>()));
 }} // namespace stormkit::core
 
 ////////////////////////////////////////////////////////////////////
@@ -57,6 +90,50 @@ export namespace stormkit { inline namespace core {
 ////////////////////////////////////////////////////////////////////
 
 namespace stormkit { inline namespace core {
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<typename Container, typename T, meta::convertible_to<meta::to_plain_type<T>>... Ts>
+    constexpr auto make_container(T&& first, Ts&&... args) noexcept -> Container {
+        auto out = Container {};
+        out.reserve(1 + sizeof...(Ts));
+        out.emplace_back(std::forward<T>(first));
+        (out.emplace_back(std::forward<Ts>(args)), ...);
+        return out;
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<template<class> typename Container, typename T, meta::convertible_to<meta::to_plain_type<T>>... Ts>
+    STORMKIT_FORCE_INLINE
+    constexpr auto make_container(T&& first, Ts&&... args) noexcept -> Container<meta::to_plain_type<T>> {
+        return make_container<Container<meta::to_plain_type<T>>>(std::forward<T>(first), std::forward<Ts>(args)...);
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<template<class, usize> typename Container, typename T, meta::convertible_to<meta::to_plain_type<T>>... Ts>
+    STORMKIT_FORCE_INLINE
+    constexpr auto make_container(T&& first, Ts&&... args) noexcept -> Container<meta::to_plain_type<T>, 1 + sizeof...(Ts)> {
+        return make_container<Container<meta::to_plain_type<T>, 1 + sizeof...(Ts)>>(std::forward<T>(first),
+                                                                                    std::forward<Ts>(args)...);
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<typename T, meta::convertible_to<meta::to_plain_type<T>>... Ts>
+    STORMKIT_FORCE_INLINE
+    constexpr auto make_dynarray(T&& first, Ts&&... args) noexcept -> dynarray<meta::to_plain_type<T>> {
+        return make_container<dynarray>(std::forward<T>(first), std::forward<Ts>(args)...);
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<typename T, meta::convertible_to<meta::to_plain_type<T>>... Ts>
+    STORMKIT_FORCE_INLINE
+    constexpr auto make_array(T&& first, Ts... args) noexcept -> array<meta::to_plain_type<T>, 1 + sizeof...(Ts)> {
+        return array<meta::to_plain_type<T>, 1 + sizeof...(Ts)> { std::forward<T>(first), std::forward<Ts>(args)... };
+    }
+
     ////////////////////////////////////////
     ////////////////////////////////////////
     template<template<class> typename Container, typename T>

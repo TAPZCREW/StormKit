@@ -6,6 +6,7 @@ module;
 
 #include <stormkit/core/contract_macro.hpp>
 #include <stormkit/core/platform_macro.hpp>
+#include <stormkit/core/private_tag_macro.hpp>
 #include <stormkit/core/try_expected.hpp>
 
 #include <stormkit/gpu/api.hpp>
@@ -19,203 +20,176 @@ import stormkit.core;
 import stormkit.gpu.core;
 import stormkit.gpu.resource;
 
-import :objects;
-
 namespace stdr = std::ranges;
-namespace stdv = std::views;
 
-namespace cmonadic = stormkit::core::monadic;
 namespace cmeta    = stormkit::core::meta;
+namespace cmonadic = stormkit::core::monadic;
 
 namespace stormkit::gpu {
     export {
-        struct BufferDescriptor {
-            DescriptorType     type = DescriptorType::UNIFORM_BUFFER;
-            u32                binding;
-            view::Buffer       buffer;
+        struct buffer_descriptor {
+            descriptor_type    type    = descriptor_type::uniform_buffer;
+            u32                binding = 0u;
+            view::buffer       buffer;
             std::optional<u32> range  = std::nullopt;
-            u32                offset = 0;
+            u32                offset = 0u;
         };
 
-        struct ImageDescriptor {
-            DescriptorType  type = DescriptorType::COMBINED_IMAGE_SAMPLER;
-            u32             binding;
-            ImageLayout     layout;
-            view::ImageView image_view;
-            view::Sampler   sampler;
+        struct image_descriptor {
+            descriptor_type  type    = descriptor_type::combined_image_sampler;
+            u32              binding = 0u;
+            image_layout     layout  = image_layout::undefined;
+            view::image_view image_view;
+            view::sampler    sampler;
         };
 
-        using Descriptor = std::variant<BufferDescriptor, ImageDescriptor>;
+        using descriptor = std::variant<buffer_descriptor, image_descriptor>;
 
-        struct DescriptorSetLayoutBinding {
-            u32             binding;
-            DescriptorType  type;
-            ShaderStageFlag stages;
-            usize           descriptor_count;
+        struct descriptor_set_layout_binding {
+            u32               binding          = 0u;
+            descriptor_type   type             = descriptor_type::uniform_buffer;
+            shader_stage_flag stages           = shader_stage_flag::none;
+            usize             descriptor_count = 1u;
         };
 
-        template<typename Base>
-        class DescriptorSetInterface final: public DeviceObject<Base> {
+        struct descriptor_pool_size {
+            descriptor_type type             = descriptor_type::uniform_buffer;
+            u32             descriptor_count = 1u;
+        };
+
+        struct descriptor_set_layout_payload final {
+            const dynarray<descriptor_set_layout_binding>* bindings = nullptr;
+            usize                                          count    = 0;
+        };
+
+        using descriptor_set_handle        = device_handle<VkDescriptorSet>;
+        using descriptor_set_layout_handle = payload_device_handle<VkDescriptorSetLayout, descriptor_set_layout_payload>;
+        using descriptor_pool_handle       = device_handle<VkDescriptorPool>;
+
+        struct descriptor_set_interface: gpu_object_interface {
+            auto update(this const auto& self, array_view<const descriptor> descriptors) noexcept -> void;
+        };
+
+        struct descriptor_set_layout_interface: gpu_object_interface {
+            [[nodiscard]]
+            constexpr auto bindings(this const auto& self) noexcept -> array_view<const descriptor_set_layout_binding>;
+        };
+
+        struct descriptor_pool_interface: gpu_object_interface {};
+
+        inline constexpr auto destroy_descriptor_set_layout = +[](const descriptor_set_layout_handle& handle) noexcept {
+            if (handle.handle != VK_NULL_HANDLE)
+                handle.table->vkDestroyDescriptorSetLayout(handle.device, handle.handle, nullptr);
+        };
+
+        inline constexpr auto destroy_descriptor_pool = +[](const descriptor_pool_handle& handle) noexcept {
+            if (handle.handle != VK_NULL_HANDLE) handle.table->vkDestroyDescriptorPool(handle.device, handle.handle, nullptr);
+        };
+
+        using descriptor_set_trait = gpu_object_trait<descriptor_set_handle,
+                                                      noop_deleter<descriptor_set_handle>,
+                                                      descriptor_set_interface>;
+
+        using descriptor_set_layout_trait = gpu_object_trait<descriptor_set_layout_handle,
+                                                             destroy_descriptor_set_layout,
+                                                             descriptor_set_layout_interface>;
+
+        using descriptor_pool_trait = gpu_object_trait<descriptor_pool_handle,
+                                                       destroy_descriptor_pool,
+                                                       descriptor_pool_interface>;
+
+        namespace view {
+            using descriptor_set        = core::view<descriptor_set_trait>;
+            using descriptor_set_layout = core::view<descriptor_set_layout_trait>;
+            using descriptor_pool       = core::view<descriptor_pool_trait>;
+        } // namespace view
+
+        class STORMKIT_GPU_API descriptor_set: public owned<descriptor_set_trait> {
           public:
-            using DeviceObject<Base>::DeviceObject;
-            using DeviceObject<Base>::operator=;
-            using TagType = DescriptorSetTag;
-
-            auto update(array_view<const Descriptor> descriptors) const noexcept -> void;
-        };
-    }
-
-    using DescriptorSetDeleter = std::function<void(VkDescriptorSet)>;
-
-    struct DescriptorSetLayoutInterfaceBase {
-        struct Size {
-            DescriptorType type;
-            u32            descriptor_count;
-        };
-    };
-
-    export {
-        template<typename Base>
-        class DescriptorSetLayoutInterface final: public DeviceObject<Base>, public DescriptorSetLayoutInterfaceBase {
-          public:
-            using DeviceObject<Base>::DeviceObject;
-            using DeviceObject<Base>::operator=;
-            using TagType = DescriptorSetLayoutTag;
-
-            using DescriptorSetLayoutInterfaceBase::Size;
+            [[nodiscard]]
+            static auto create(view::descriptor_pool pool, view::descriptor_set_layout layout) noexcept
+              -> expected<descriptor_set>;
 
             [[nodiscard]]
-            auto bindings() const noexcept -> array_view<const DescriptorSetLayoutBinding>;
-        };
+            static auto create_many(view::descriptor_pool pool, usize count, view::descriptor_set_layout layout) noexcept
+              -> expected<dynarray<descriptor_set>>;
 
-        template<typename Base>
-        class DescriptorPoolInterface final: public DeviceObject<Base> {
-          public:
-            using DeviceObject<Base>::DeviceObject;
-            using DeviceObject<Base>::operator=;
-            using TagType = DescriptorPoolTag;
+            [[nodiscard]]
+            static auto allocate(view::descriptor_pool pool, view::descriptor_set_layout layout) noexcept
+              -> expected<heap_ptr<descriptor_set>>;
 
-            auto create_descriptor_set(this const auto&, view::DescriptorSetLayout layout) noexcept -> expected<DescriptorSet>;
-            auto create_descriptor_sets(this const auto&, usize count, view::DescriptorSetLayout layout) noexcept
-              -> expected<dynarray<DescriptorSet>>;
-
-            auto allocate_descriptor_set(this const auto&, view::DescriptorSetLayout layout) noexcept
-              -> expected<heap_ptr<DescriptorSet>>;
-            auto allocate_descriptor_sets(this const auto&, usize count, view::DescriptorSetLayout layout) noexcept
-              -> expected<dynarray<heap_ptr<DescriptorSet>>>;
+            [[nodiscard]]
+            static auto allocate_many(view::descriptor_pool pool, usize count, view::descriptor_set_layout layout) noexcept
+              -> expected<dynarray<heap_ptr<descriptor_set>>>;
 
           private:
-            auto create_vk_descriptor_sets(usize, view::DescriptorSetLayout&&) const noexcept
-              -> expected<dynarray<VkDescriptorSet>>;
+            descriptor_set(descriptor_set_handle handle) noexcept;
 
-            static auto delete_vk_descriptor_set(view::Device, view::DescriptorPool, VkDescriptorSet) noexcept -> void;
+            STORMKIT_PRIVATE_ALLOCATABLE;
         };
+
+        class STORMKIT_GPU_API descriptor_set_layout: public owned<descriptor_set_layout_trait> {
+          public:
+            [[nodiscard]]
+            static auto create(view::device device, array_view<const descriptor_set_layout_binding> bindings) noexcept
+              -> expected<descriptor_set_layout>;
+
+            [[nodiscard]]
+            static auto allocate(view::device device, array_view<const descriptor_set_layout_binding> bindings) noexcept
+              -> expected<heap_ptr<descriptor_set_layout>>;
+
+          private:
+            struct creation_result {
+                descriptor_set_layout_handle                      handle;
+                heap_ptr<dynarray<descriptor_set_layout_binding>> bindings;
+            };
+
+            static auto do_create(view::device device, array_view<const descriptor_set_layout_binding> bindings) noexcept
+              -> expected<creation_result>;
+
+            descriptor_set_layout(descriptor_set_layout_handle handle) noexcept;
+
+            STORMKIT_PRIVATE_ALLOCATABLE;
+
+            heap_ptr<dynarray<descriptor_set_layout_binding>> m_bindings;
+        };
+
+        class STORMKIT_GPU_API descriptor_pool: public owned<descriptor_pool_trait> {
+          public:
+            [[nodiscard]]
+            static auto create(view::device device, array_view<const descriptor_pool_size> sizes, u32 max_sets) noexcept
+              -> expected<descriptor_pool>;
+
+            [[nodiscard]]
+            static auto allocate(view::device device, array_view<const descriptor_pool_size> sizes, u32 max_sets) noexcept
+              -> expected<heap_ptr<descriptor_pool>>;
+
+          private:
+            descriptor_pool(descriptor_pool_handle handle) noexcept;
+
+            STORMKIT_PRIVATE_ALLOCATABLE;
+        };
+
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const descriptor_set& value) noexcept -> view::descriptor_set;
+
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const view::descriptor_set& value) noexcept -> view::descriptor_set;
+
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const descriptor_set_layout& value) noexcept
+          -> view::descriptor_set_layout;
+
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const view::descriptor_set_layout& value) noexcept
+          -> view::descriptor_set_layout;
+
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const descriptor_pool& value) noexcept -> view::descriptor_pool;
+
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const view::descriptor_pool& value) noexcept -> view::descriptor_pool;
     }
-
-    class STORMKIT_GPU_API
-      DescriptorSetImplementation: public GpuObjectImplementation<DescriptorSetTag, VkDescriptorSet&&, DescriptorSetDeleter&&> {
-      public:
-        DescriptorSetImplementation(PrivateTag, view::Device&&) noexcept;
-        ~DescriptorSetImplementation() noexcept;
-
-        DescriptorSetImplementation(const DescriptorSetImplementation&)                    = delete;
-        auto operator=(const DescriptorSetImplementation&) -> DescriptorSetImplementation& = delete;
-
-        DescriptorSetImplementation(DescriptorSetImplementation&&) noexcept;
-        auto operator=(DescriptorSetImplementation&&) noexcept -> DescriptorSetImplementation&;
-
-        auto do_init(PrivateTag, VkDescriptorSet&&, DescriptorSetDeleter&&) noexcept -> expected<void>;
-
-      protected:
-        using NamedConstructor::allocate;
-        using NamedConstructor::create;
-
-        DescriptorSetDeleter m_deleter;
-
-        friend class DescriptorPoolInterface<DescriptorPoolImplementation>;
-        friend class DescriptorPoolInterface<view::DescriptorPoolImplementation>;
-    };
-
-    namespace view {
-        class DescriptorSetImplementation: public GpuObjectViewImplementation<DescriptorSetTag> {
-          public:
-            using GpuObjectViewImplementation<DescriptorSetTag>::GpuObjectViewImplementation;
-            using GpuObjectViewImplementation<DescriptorSetTag>::operator=;
-        };
-    } // namespace view
-
-    class STORMKIT_GPU_API DescriptorSetLayoutImplementation
-        : public GpuObjectImplementation<DescriptorSetLayoutTag, dynarray<DescriptorSetLayoutBinding>> {
-      public:
-        DescriptorSetLayoutImplementation(PrivateTag, view::Device&&) noexcept;
-        ~DescriptorSetLayoutImplementation() noexcept;
-
-        DescriptorSetLayoutImplementation(const DescriptorSetLayoutImplementation&)                    = delete;
-        auto operator=(const DescriptorSetLayoutImplementation&) -> DescriptorSetLayoutImplementation& = delete;
-
-        DescriptorSetLayoutImplementation(DescriptorSetLayoutImplementation&&) noexcept;
-        auto operator=(DescriptorSetLayoutImplementation&&) noexcept -> DescriptorSetLayoutImplementation&;
-
-        auto do_init(PrivateTag, dynarray<DescriptorSetLayoutBinding>&&) noexcept -> expected<void>;
-
-      protected:
-        dynarray<DescriptorSetLayoutBinding> m_bindings;
-    };
-
-    namespace view {
-        class DescriptorSetLayoutImplementation: public GpuObjectViewImplementation<DescriptorSetLayoutTag> {
-          public:
-            DescriptorSetLayoutImplementation(const gpu::DescriptorSetLayout& of) noexcept;
-            template<cmeta::IsContainerOrPointerOf<gpu::DescriptorSetLayout> TContainerOrPointer>
-            DescriptorSetLayoutImplementation(const TContainerOrPointer&) noexcept;
-            ~DescriptorSetLayoutImplementation() noexcept;
-
-            DescriptorSetLayoutImplementation(const DescriptorSetLayoutImplementation&) noexcept;
-            auto operator=(const DescriptorSetLayoutImplementation&) noexcept -> DescriptorSetLayoutImplementation&;
-
-            DescriptorSetLayoutImplementation(DescriptorSetLayoutImplementation&&) noexcept;
-            auto operator=(DescriptorSetLayoutImplementation&&) noexcept -> DescriptorSetLayoutImplementation&;
-
-          protected:
-            array_view<const DescriptorSetLayoutBinding> m_bindings;
-        };
-    } // namespace view
-
-    class STORMKIT_GPU_API DescriptorPoolImplementation
-        : public GpuObjectImplementation<DescriptorPoolTag, array_view<const DescriptorSetLayoutInterfaceBase::Size>, u32> {
-      public:
-        using Size = DescriptorSetLayoutInterfaceBase::Size;
-
-        DescriptorPoolImplementation(PrivateTag, view::Device&&) noexcept;
-        ~DescriptorPoolImplementation() noexcept;
-
-        DescriptorPoolImplementation(const DescriptorPoolImplementation&)                    = delete;
-        auto operator=(const DescriptorPoolImplementation&) -> DescriptorPoolImplementation& = delete;
-
-        DescriptorPoolImplementation(DescriptorPoolImplementation&&) noexcept;
-        auto operator=(DescriptorPoolImplementation&&) noexcept -> DescriptorPoolImplementation&;
-
-        auto do_init(PrivateTag, array_view<const Size>&&, u32) noexcept -> expected<void>;
-    };
-
-    namespace view {
-        class DescriptorPoolImplementation: public GpuObjectViewImplementation<DescriptorPoolTag> {
-          public:
-            using GpuObjectViewImplementation<DescriptorPoolTag>::GpuObjectViewImplementation;
-            using GpuObjectViewImplementation<DescriptorPoolTag>::operator=;
-        };
-    } // namespace view
-
-    template<core::meta::hash Ret = hash32>
-    constexpr auto hasher(view::DescriptorSetLayout value) noexcept -> Ret;
-    template<core::meta::hash Ret = hash32>
-    constexpr auto hasher(const DescriptorSetLayoutBinding& value) noexcept -> Ret;
-    template<core::meta::hash Ret = hash32>
-    constexpr auto hasher(const BufferDescriptor& value) noexcept -> Ret;
-    template<core::meta::hash Ret = hash32>
-    constexpr auto hasher(const ImageDescriptor& value) noexcept -> Ret;
-    template<core::meta::hash Ret = hash32>
-    constexpr auto hasher(const Descriptor& value) noexcept -> Ret;
 } // namespace stormkit::gpu
 
 ////////////////////////////////////////////////////////////////////
@@ -225,231 +199,116 @@ namespace stormkit::gpu {
 namespace stormkit::gpu {
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto DescriptorSetLayoutInterface<Base>::bindings() const noexcept -> array_view<const DescriptorSetLayoutBinding> {
-        return Base::m_bindings;
-    }
+    inline auto descriptor_set_interface::update(this const auto& self, array_view<const descriptor> descriptors) noexcept
+      -> void {
+        const auto handle = self.handle();
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto DescriptorPoolInterface<Base>::create_descriptor_set(this const auto&          self,
-                                                                     view::DescriptorSetLayout layout) noexcept
-      -> expected<DescriptorSet> {
-        auto   device    = self.owner();
-        auto   vk_handle = TryX(self.create_vk_descriptor_sets(1, std::move(layout))).front();
-        Return DescriptorSet::create(device,
-                                     std::move(vk_handle),
-                                     bind_front(self.delete_vk_descriptor_set, std::move(device), gpu::as_view(self)));
-    }
+        auto buffers = dynarray<VkDescriptorBufferInfo> {};
+        auto images  = dynarray<VkDescriptorImageInfo> {};
+        auto writes  = dynarray<VkWriteDescriptorSet> {};
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto DescriptorPoolInterface<Base>::create_descriptor_sets(this const auto&          self,
-                                                                      usize                     count,
-                                                                      view::DescriptorSetLayout layout) noexcept
-      -> expected<dynarray<DescriptorSet>> {
-        auto   device = self.owner();
-        Return transform(TryX(self.create_vk_descriptor_sets(count, std::move(layout))), [&self, device](auto vk_handle) noexcept {
-            return DescriptorSet::create(device,
-                                         std::move(vk_handle),
-                                         bind_front(self.delete_vk_descriptor_set, std::move(device), gpu::as_view(self)));
-        });
-    }
+        buffers.reserve(descriptors.size());
+        images.reserve(descriptors.size());
+        writes.reserve(descriptors.size());
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto DescriptorPoolInterface<Base>::allocate_descriptor_set(this const auto&          self,
-                                                                       view::DescriptorSetLayout layout) noexcept
-      -> expected<heap_ptr<DescriptorSet>> {
-        auto   device    = self.owner();
-        auto   vk_handle = TryX(self.create_vk_descriptor_sets(1, std::move(layout))).front();
-        Return DescriptorSet::allocate(device,
-                                       std::move(vk_handle),
-                                       bind_front(self.delete_vk_descriptor_set, std::move(device), gpu::as_view(self)));
-    }
+        for (const auto& current : descriptors) {
+            cmonadic::either(
+              [&](const buffer_descriptor& buffer) noexcept {
+                  buffers.emplace_back(VkDescriptorBufferInfo {
+                    .buffer = buffer.buffer.native_handle(),
+                    .offset = buffer.offset,
+                    .range  = buffer.range.value_or(VK_WHOLE_SIZE),
+                  });
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto DescriptorPoolInterface<Base>::allocate_descriptor_sets(this const auto&          self,
-                                                                        usize                     count,
-                                                                        view::DescriptorSetLayout layout) noexcept
-      -> expected<dynarray<heap_ptr<DescriptorSet>>> {
-        auto   device = self.owner();
-        Return transform(TryX(self.create_vk_descriptor_sets(count, std::move(layout))), [&self, device](auto vk_handle) noexcept {
-            return DescriptorSet::allocate(device,
-                                           std::move(vk_handle),
-                                           bind_front(self.delete_vk_descriptor_set, std::move(device), gpu::as_view(self)));
-        });
-    }
+                  writes.emplace_back(VkWriteDescriptorSet {
+                    .sType            = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
+                    .pNext            = nullptr,
+                    .dstSet           = handle.handle,
+                    .dstBinding       = buffer.binding,
+                    .dstArrayElement  = 0u,
+                    .descriptorCount  = 1u,
+                    .descriptorType   = vk::to_vk<VkDescriptorType>(buffer.type),
+                    .pImageInfo       = nullptr,
+                    .pBufferInfo      = &buffers.back(),
+                    .pTexelBufferView = nullptr,
+                  });
+              },
+              [&](const image_descriptor& image) noexcept {
+                  images.emplace_back(VkDescriptorImageInfo {
+                    .sampler     = image.sampler.native_handle(),
+                    .imageView   = image.image_view.native_handle(),
+                    .imageLayout = vk::to_vk<VkImageLayout>(image.layout),
+                  });
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline DescriptorSetLayoutImplementation::DescriptorSetLayoutImplementation(PrivateTag, view::Device&& device) noexcept
-        : GpuObjectImplementation { std::move(device), &VolkDeviceTable::vkDestroyDescriptorSetLayout } {
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline DescriptorSetLayoutImplementation::~DescriptorSetLayoutImplementation() noexcept = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline DescriptorSetLayoutImplementation::DescriptorSetLayoutImplementation(DescriptorSetLayoutImplementation&&
-                                                                                  other) noexcept = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline auto DescriptorSetLayoutImplementation::operator=(DescriptorSetLayoutImplementation&& other) noexcept
-      -> DescriptorSetLayoutImplementation& = default;
-
-    namespace view {
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline DescriptorSetLayoutImplementation ::DescriptorSetLayoutImplementation(const gpu::DescriptorSetLayout& of) noexcept
-            : GpuObjectViewImplementation { of }, m_bindings { of.bindings() } {
+                  writes.emplace_back(VkWriteDescriptorSet {
+                    .sType            = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
+                    .pNext            = nullptr,
+                    .dstSet           = handle.handle,
+                    .dstBinding       = image.binding,
+                    .dstArrayElement  = 0u,
+                    .descriptorCount  = 1u,
+                    .descriptorType   = vk::to_vk<VkDescriptorType>(image.type),
+                    .pImageInfo       = &images.back(),
+                    .pBufferInfo      = nullptr,
+                    .pTexelBufferView = nullptr,
+                  });
+              })(current);
         }
 
-        /////////////////////////////////////
-        /////////////////////////////////////
-        template<cmeta::IsContainerOrPointerOf<gpu::DescriptorSetLayout> TContainerOrPointer>
-        STORMKIT_FORCE_INLINE
-        inline DescriptorSetLayoutImplementation::DescriptorSetLayoutImplementation(const TContainerOrPointer& of) noexcept
-            : DescriptorSetLayoutImplementation { *of } {
-        }
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline DescriptorSetLayoutImplementation ::~DescriptorSetLayoutImplementation() noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline DescriptorSetLayoutImplementation ::
-          DescriptorSetLayoutImplementation(const DescriptorSetLayoutImplementation&) noexcept = default;
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline auto DescriptorSetLayoutImplementation ::operator=(const DescriptorSetLayoutImplementation&) noexcept
-          -> DescriptorSetLayoutImplementation& = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline DescriptorSetLayoutImplementation ::
-          DescriptorSetLayoutImplementation(DescriptorSetLayoutImplementation&&) noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline auto DescriptorSetLayoutImplementation ::operator=(DescriptorSetLayoutImplementation&&) noexcept
-          -> DescriptorSetLayoutImplementation& = default;
-    } // namespace view
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline DescriptorSetImplementation::DescriptorSetImplementation(PrivateTag, view::Device&& device) noexcept
-        : GpuObjectImplementation { std::move(device), cmonadic::noop() } {
+        vk::call(handle.table->vkUpdateDescriptorSets, handle.device, as<u32>(writes.size()), stdr::data(writes), 0u, nullptr);
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline DescriptorSetImplementation::~DescriptorSetImplementation() noexcept {
-        if (m_vk_handle != VK_NULL_HANDLE) {
-            m_deleter(m_vk_handle);
-            m_vk_handle = VK_NULL_HANDLE;
-        }
+    constexpr auto descriptor_set_layout_interface::bindings(this const auto& self) noexcept
+      -> array_view<const descriptor_set_layout_binding> {
+        const auto payload = self.handle().payload;
+
+        EXPECTS(payload.bindings != nullptr);
+        return array_view<const descriptor_set_layout_binding> { payload.bindings->data(), payload.count };
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline DescriptorSetImplementation::DescriptorSetImplementation(DescriptorSetImplementation&&) noexcept = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline auto DescriptorSetImplementation::operator=(DescriptorSetImplementation&&) noexcept
-      -> DescriptorSetImplementation& = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline DescriptorPoolImplementation::DescriptorPoolImplementation(PrivateTag, view::Device&& device) noexcept
-        : GpuObjectImplementation { std::move(device), &VolkDeviceTable::vkDestroyDescriptorPool } {
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const descriptor_set& value) noexcept -> view::descriptor_set {
+        return view::descriptor_set { value };
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline DescriptorPoolImplementation::~DescriptorPoolImplementation() noexcept = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline DescriptorPoolImplementation::DescriptorPoolImplementation(DescriptorPoolImplementation&& other) noexcept = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline auto DescriptorPoolImplementation::operator=(DescriptorPoolImplementation&& other) noexcept
-      -> DescriptorPoolImplementation& = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<core::meta::hash Ret>
-    STORMKIT_FORCE_INLINE
-    constexpr auto hasher(view::DescriptorSetLayout value) noexcept -> Ret {
-        auto out = Ret {};
-        for (const auto binding : value.bindings()) out = hash_combine(out, binding);
-        return out;
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const view::descriptor_set& value) noexcept -> view::descriptor_set {
+        return value;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<core::meta::hash Ret>
-    STORMKIT_FORCE_INLINE
-    constexpr auto hasher(const DescriptorSetLayoutBinding& value) noexcept -> Ret {
-        return hash<Ret>(value.binding, value.type, value.stages, value.descriptor_count);
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const descriptor_set_layout& value) noexcept -> view::descriptor_set_layout {
+        return view::descriptor_set_layout { value };
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<core::meta::hash Ret>
-    STORMKIT_FORCE_INLINE
-    constexpr auto hasher(const BufferDescriptor& value) noexcept -> Ret {
-        return hash<Ret>(value.type, value.binding, value.buffer, value.range, value.offset);
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const view::descriptor_set_layout& value) noexcept
+      -> view::descriptor_set_layout {
+        return value;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<core::meta::hash Ret>
-    STORMKIT_FORCE_INLINE
-    constexpr auto hasher(const ImageDescriptor& value) noexcept -> Ret {
-        return hash<Ret>(value.type, value.binding, value.layout, value.image_view, value.sampler);
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const descriptor_pool& value) noexcept -> view::descriptor_pool {
+        return view::descriptor_pool { value };
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<core::meta::hash Ret>
-    STORMKIT_FORCE_INLINE
-    constexpr auto hasher(const Descriptor& value) noexcept -> Ret {
-        return std::visit([](const auto& descriptor) static noexcept { return hash<Ret>(descriptor); }, value);
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const view::descriptor_pool& value) noexcept -> view::descriptor_pool {
+        return value;
     }
 } // namespace stormkit::gpu

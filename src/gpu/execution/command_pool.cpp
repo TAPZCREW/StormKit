@@ -4,8 +4,12 @@
 
 module;
 
+#include <stormkit/core/contract_macro.hpp>
+#include <stormkit/core/platform_macro.hpp>
 #include <stormkit/core/try_expected.hpp>
 
+#include <stormkit/gpu/api.hpp>
+#define STORMKIT_DEFINE_VK_PLATFORM
 #include <stormkit/gpu/vulkan.hpp>
 
 module stormkit.gpu.execution;
@@ -14,67 +18,129 @@ import std;
 
 import stormkit.core;
 
-import stormkit.gpu.core;
-
-using namespace std::literals;
-
-namespace stdr = std::ranges;
-namespace stdv = std::views;
-
 namespace stormkit::gpu {
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Base>
-    auto CommandPoolInterface<Base>::create_vk_command_buffers(usize count, CommandBufferLevel level) const noexcept
-      -> expected<dynarray<VkCommandBuffer>> {
-        const auto& device       = Base::owner();
-        const auto& device_table = device.device_table();
+    command_pool::command_pool(command_pool_handle handle) noexcept : owned<command_pool_trait> { handle } {
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto command_pool::do_create(view::device device, const create_info& info) noexcept -> expected<command_pool_handle> {
+        const auto element = device.handle();
+        const auto queue   = info.queue.handle();
+
+        const auto flags = [&info] noexcept {
+            auto out = VkCommandPoolCreateFlags { 0u };
+            if (info.reset) out |= VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
+            if (info.transient) out |= VK_COMMAND_POOL_CREATE_TRANSIENT_BIT;
+            return out;
+        }();
+
+        const auto vk_create_info = VkCommandPoolCreateInfo {
+            .sType            = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
+            .pNext            = nullptr,
+            .flags            = flags,
+            .queueFamilyIndex = queue.payload.entry.id,
+        };
+
+        auto out = command_pool_handle {};
+
+        TryTo(handle,
+              vk::call_checked<VkCommandPool>(element.table->vkCreateCommandPool, element.device, &vk_create_info, nullptr));
+        out.handle = handle;
+
+        out.device = element.device;
+        out.table  = element.table;
+
+        return out;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto command_pool::create(view::device device, const create_info& info) noexcept -> expected<command_pool> {
+        TryTo(handle, do_create(device, info));
+        return command_pool { std::move(handle) };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto command_pool::allocate(view::device device, const create_info& info) noexcept -> expected<heap_ptr<command_pool>> {
+        TryTo(handle, do_create(device, info));
+        return { allocate_unsafe<command_pool>(std::move(handle)) };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto command_pool::create_command_buffer(command_buffer_level level) const noexcept -> expected<command_buffer> {
+        TryTo(result, command_buffer::do_create(view_of(*this), level));
+
+        auto out    = command_buffer { std::move(result.handle) };
+        out.m_state = std::move(result.state);
+
+        return expected<command_buffer> { std::in_place, std::move(out) };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto command_pool::create_command_buffers(usize count, command_buffer_level level) const noexcept
+      -> expected<dynarray<command_buffer>> {
+        const auto element = handle();
 
         const auto allocate_info = VkCommandBufferAllocateInfo {
             .sType              = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
             .pNext              = nullptr,
-            .commandPool        = *this,
+            .commandPool        = element.handle,
             .level              = vk::to_vk<VkCommandBufferLevel>(level),
-            .commandBufferCount = as<u32>(count)
+            .commandBufferCount = as<u32>(count),
         };
 
-        return vk::allocate_checked<VkCommandBuffer>(count, device_table.vkAllocateCommandBuffers, device, &allocate_info);
+        TryTo(handles,
+              vk::allocate_checked<
+                VkCommandBuffer>(count, element.table->vkAllocateCommandBuffers, element.device, &allocate_info));
+
+        auto out = dynarray<command_buffer> {};
+        for (const auto& vk_handle : handles) {
+            auto state = allocate_unsafe<command_buffer_state>();
+
+            auto buffer_handle          = command_buffer_handle {};
+            buffer_handle.handle        = vk_handle;
+            buffer_handle.device        = element.device;
+            buffer_handle.table         = element.table;
+            buffer_handle.payload.level = level;
+            buffer_handle.payload.state = state.get();
+
+            auto cmb    = command_buffer { std::move(buffer_handle) };
+            cmb.m_state = std::move(state);
+
+            out.emplace_back(std::move(cmb));
+        }
+
+        return expected<dynarray<command_buffer>> { std::in_place, std::move(out) };
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Base>
-    auto CommandPoolInterface<Base>::delete_vk_command_buffers(view::Device      device,
-                                                               view::CommandPool pool,
-                                                               VkCommandBuffer   cmb) noexcept -> void {
-        const auto& device_table = device.device_table();
-        vk::call(device_table.vkFreeCommandBuffers, device, pool, 1, &cmb);
+    auto command_pool::allocate_command_buffer(command_buffer_level level) const noexcept -> expected<heap_ptr<command_buffer>> {
+        TryTo(result, command_buffer::do_create(view_of(*this), level));
+
+        auto out     = allocate_unsafe<command_buffer>(std::move(result.handle));
+        out->m_state = std::move(result.state);
+
+        return { std::move(out) };
     }
 
-    template class CommandPoolInterface<CommandPoolImplementation>;
-    template class CommandPoolInterface<view::CommandPoolImplementation>;
-
     /////////////////////////////////////
     /////////////////////////////////////
-    auto CommandPoolImplementation::do_init(PrivateTag, const CreateInfo& create_info_) noexcept -> expected<void> {
-        const auto& device       = owner();
-        const auto& device_table = device.device_table();
+    auto command_pool::allocate_command_buffers(usize count, command_buffer_level level) const noexcept
+      -> expected<dynarray<heap_ptr<command_buffer>>> {
+        auto out = dynarray<heap_ptr<command_buffer>> {};
 
-        const auto flags = [&create_info_] noexcept {
-            auto out = VkCommandPoolCreateFlags {};
-            if (create_info_.reset) out |= VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
-            if (create_info_.transient) out |= VK_COMMAND_POOL_CREATE_TRANSIENT_BIT;
-            return out;
-        }();
+        for (auto i = usize { 0u }; i < count; ++i) {
+            TryTo(cmb, allocate_command_buffer(level));
+            out.emplace_back(std::move(cmb));
+        }
 
-        const auto create_info = VkCommandPoolCreateInfo {
-            .sType            = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
-            .pNext            = nullptr,
-            .flags            = flags,
-            .queueFamilyIndex = create_info_.queue.entry().id,
-        };
-
-        m_vk_handle = TryX(vk::call_checked<VkCommandPool>(device_table.vkCreateCommandPool, device, &create_info, nullptr));
-        Return {};
+        return expected<dynarray<heap_ptr<command_buffer>>> { std::in_place, std::move(out) };
     }
 } // namespace stormkit::gpu

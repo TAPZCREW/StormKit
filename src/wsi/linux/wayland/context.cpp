@@ -273,7 +273,7 @@ namespace stormkit::wsi::linux::wayland::wl {
         auto& globals = *reinterpret_cast<wl_globals*>(data);
         auto& monitor = get_monitor(globals, output);
 
-        monitor.extents.emplace_back(as<u32>(width), as<u32>(height));
+        monitor.extents.emplace_back(math::uextent2 { as<u32>(width), as<u32>(height) });
     }
 
     /////////////////////////////////////

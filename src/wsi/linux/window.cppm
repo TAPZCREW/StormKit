@@ -17,6 +17,8 @@ import :common.window_base;
 import :linux.x11.window;
 import :linux.wayland.window;
 
+namespace stdfs = std::filesystem;
+
 export namespace stormkit::wsi::linux {
     class window {
         using backend_window = std::variant<x11::window, wayland::window, std::monostate>;
@@ -55,6 +57,11 @@ export namespace stormkit::wsi::linux {
         auto set_title(string&& title) noexcept -> void;
         [[nodiscard]]
         auto title() const noexcept -> const string&;
+
+        [[nodiscard]]
+        auto set_icon(const stdfs::path& path) noexcept -> core::system_result<void>;
+        [[nodiscard]]
+        auto set_icon(u16 resource_id) noexcept -> core::system_result<void>;
 
         auto set_extent(const math::uextent2& extent) noexcept -> void;
         [[nodiscard]]
@@ -259,6 +266,34 @@ namespace stormkit::wsi::linux {
         switch (m_wm) {
             case window_manager::x11: return as<x11::window>(m_impl).title();
             case window_manager::wayland: return as<wayland::window>(m_impl).title();
+
+            default: break;
+        }
+
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE
+    inline auto window::set_icon(const stdfs::path& path) noexcept -> core::system_result<void> {
+        switch (m_wm) {
+            case window_manager::x11: return as<x11::window>(m_impl).set_icon(path);
+            case window_manager::wayland: return as<wayland::window>(m_impl).set_icon(path);
+
+            default: break;
+        }
+
+        std::unreachable();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE
+    inline auto window::set_icon(u16 resource_id) noexcept -> core::system_result<void> {
+        switch (m_wm) {
+            case window_manager::x11: return as<x11::window>(m_impl).set_icon(resource_id);
+            case window_manager::wayland: return as<wayland::window>(m_impl).set_icon(resource_id);
 
             default: break;
         }

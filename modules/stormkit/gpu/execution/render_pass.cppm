@@ -6,6 +6,7 @@ module;
 
 #include <stormkit/core/contract_macro.hpp>
 #include <stormkit/core/platform_macro.hpp>
+#include <stormkit/core/private_tag_macro.hpp>
 #include <stormkit/core/try_expected.hpp>
 
 #include <stormkit/gpu/api.hpp>
@@ -16,186 +17,168 @@ export module stormkit.gpu.execution:render_pass;
 import std;
 
 import stormkit.core;
+import stormkit.math;
 import stormkit.gpu.core;
 import stormkit.gpu.resource;
 
-import :objects;
+import :descriptors;
+
+namespace stdr = std::ranges;
 
 namespace cmeta = stormkit::core::meta;
 
 namespace stormkit::gpu {
     export {
-        struct AttachmentDescription {
-            PixelFormat     format;
-            SampleCountFlag samples = SampleCountFlag::C1;
+        struct attachment_description {
+            pixel_format      format  = pixel_format::undefined;
+            sample_count_flag samples = sample_count_flag::c1;
 
-            AttachmentLoadOperation  load_op  = AttachmentLoadOperation::CLEAR;
-            AttachmentStoreOperation store_op = AttachmentStoreOperation::STORE;
+            attachment_load_operation  load_op  = attachment_load_operation::clear;
+            attachment_store_operation store_op = attachment_store_operation::store;
 
-            AttachmentLoadOperation  stencil_load_op  = AttachmentLoadOperation::DONT_CARE;
-            AttachmentStoreOperation stencil_store_op = AttachmentStoreOperation::DONT_CARE;
+            attachment_load_operation  stencil_load_op  = attachment_load_operation::dont_care;
+            attachment_store_operation stencil_store_op = attachment_store_operation::dont_care;
 
-            ImageLayout source_layout      = ImageLayout::UNDEFINED;
-            ImageLayout destination_layout = ImageLayout::PRESENT_SRC;
+            image_layout source_layout      = image_layout::undefined;
+            image_layout destination_layout = image_layout::present_src;
 
             bool resolve = false;
         };
 
-        using AttachmentDescriptions = dynarray<AttachmentDescription>;
-
-        struct Subpass {
-            struct Ref {
-                u32 attachment_id;
-
-                ImageLayout layout = ImageLayout::COLOR_ATTACHMENT_OPTIMAL;
+        struct subpass {
+            struct ref {
+                u32          attachment_id = 0u;
+                image_layout layout        = image_layout::attachment_optimal;
             };
 
-            PipelineBindPoint  bind_point;
-            dynarray<Ref>     color_attachment_refs   = {};
-            dynarray<Ref>     resolve_attachment_refs = {};
-            std::optional<Ref> depth_attachment_ref    = {};
+            pipeline_bind_point bind_point = pipeline_bind_point::graphics;
+            dynarray<ref>       color_attachment_refs {};
+            dynarray<ref>       resolve_attachment_refs {};
+            std::optional<ref>  depth_attachment_ref = std::nullopt;
         };
 
-        using Subpasses = dynarray<Subpass>;
+        struct render_pass_description {
+            dynarray<attachment_description> attachments {};
+            dynarray<subpass>                subpasses {};
 
-        struct RenderPassDescription {
-            AttachmentDescriptions attachments;
-            Subpasses              subpasses;
-
-            auto is_compatible(const RenderPassDescription& description) const noexcept -> bool;
+            auto is_compatible(const render_pass_description& other) const noexcept -> bool;
         };
 
-        template<typename Base>
-        class FrameBufferInterface final: public DeviceObject<Base> {
+        struct render_pass_payload final {
+            const render_pass_description* description = nullptr;
+        };
+
+        struct frame_buffer_payload final {
+            math::uextent2                    extent {};
+            const dynarray<view::image_view>* attachments      = nullptr;
+            usize                             attachment_count = 0;
+        };
+
+        using render_pass_handle  = payload_device_handle<VkRenderPass, render_pass_payload>;
+        using frame_buffer_handle = payload_device_handle<VkFramebuffer, frame_buffer_payload>;
+
+        struct render_pass_interface: gpu_object_interface {
+            [[nodiscard]]
+            auto description(this const auto& self) noexcept -> render_pass_description;
+
+            [[nodiscard]]
+            auto is_compatible(this const auto& self, const render_pass_description& description) noexcept -> bool;
+        };
+
+        struct frame_buffer_interface: gpu_object_interface {
+            [[nodiscard]]
+            constexpr auto extent(this const auto& self) noexcept -> math::uextent2;
+
+            [[nodiscard]]
+            constexpr auto attachments(this const auto& self) noexcept -> array_view<const view::image_view>;
+        };
+
+        inline constexpr auto destroy_render_pass = +[](const render_pass_handle& handle) noexcept {
+            if (handle.handle != VK_NULL_HANDLE) handle.table->vkDestroyRenderPass(handle.device, handle.handle, nullptr);
+        };
+
+        inline constexpr auto destroy_frame_buffer = +[](const frame_buffer_handle& handle) noexcept {
+            if (handle.handle != VK_NULL_HANDLE) handle.table->vkDestroyFramebuffer(handle.device, handle.handle, nullptr);
+        };
+
+        using render_pass_trait = gpu_object_trait<render_pass_handle, destroy_render_pass, render_pass_interface>;
+
+        using frame_buffer_trait = gpu_object_trait<frame_buffer_handle, destroy_frame_buffer, frame_buffer_interface>;
+
+        namespace view {
+            using render_pass  = core::view<render_pass_trait>;
+            using frame_buffer = core::view<frame_buffer_trait>;
+        } // namespace view
+
+        class STORMKIT_GPU_API render_pass: public owned<render_pass_trait> {
           public:
-            using DeviceObject<Base>::DeviceObject;
-            using DeviceObject<Base>::operator=;
-            using TagType = FrameBufferTag;
+            [[nodiscard]]
+            static auto create(view::device device, const render_pass_description& description) noexcept -> expected<render_pass>;
 
             [[nodiscard]]
-            auto extent() const noexcept -> const math::uextent2&;
-            [[nodiscard]]
-            auto attachments() const noexcept -> array_view<const view::ImageView>;
+            static auto allocate(view::device device, const render_pass_description& description) noexcept
+              -> expected<heap_ptr<render_pass>>;
+
+          private:
+            struct creation_result {
+                render_pass_handle                handle;
+                heap_ptr<render_pass_description> description;
+            };
+
+            static auto do_create(view::device device, const render_pass_description& description) noexcept
+              -> expected<creation_result>;
+
+            render_pass(render_pass_handle handle) noexcept;
+
+            STORMKIT_PRIVATE_ALLOCATABLE;
+
+            heap_ptr<render_pass_description> m_description;
         };
 
-        template<typename Base>
-        class RenderPassInterface final: public DeviceObject<Base> {
+        class STORMKIT_GPU_API frame_buffer: public owned<frame_buffer_trait> {
           public:
-            using DeviceObject<Base>::DeviceObject;
-            using DeviceObject<Base>::operator=;
-            using TagType = RenderPassTag;
-
-            auto create_framebuffer(this const auto&,
-                                    view::Device               device,
-                                    const math::uextent2&      extent,
-                                    dynarray<view::ImageView> attachments) noexcept -> expected<FrameBuffer>;
-            auto allocate_framebuffer(this const auto&,
-                                      view::Device               device,
-                                      const math::uextent2&      extent,
-                                      dynarray<view::ImageView> attachments) noexcept -> expected<heap_ptr<FrameBuffer>>;
+            [[nodiscard]]
+            static auto create(view::device                       device,
+                               view::render_pass                  render_pass,
+                               const math::uextent2&              extent,
+                               array_view<const view::image_view> attachments) noexcept -> expected<frame_buffer>;
 
             [[nodiscard]]
-            auto is_compatible(view::RenderPass render_pass) const noexcept -> bool;
-            [[nodiscard]]
-            auto is_compatible(const RenderPassDescription& description) const noexcept -> bool;
+            static auto allocate(view::device                       device,
+                                 view::render_pass                  render_pass,
+                                 const math::uextent2&              extent,
+                                 array_view<const view::image_view> attachments) noexcept -> expected<heap_ptr<frame_buffer>>;
 
-            [[nodiscard]]
-            auto description() const noexcept -> const RenderPassDescription&;
+          private:
+            struct creation_result {
+                frame_buffer_handle                  handle;
+                heap_ptr<dynarray<view::image_view>> attachments;
+            };
+
+            static auto do_create(view::device                       device,
+                                  view::render_pass                  render_pass,
+                                  const math::uextent2&              extent,
+                                  array_view<const view::image_view> attachments) noexcept -> expected<creation_result>;
+
+            frame_buffer(frame_buffer_handle handle) noexcept;
+
+            STORMKIT_PRIVATE_ALLOCATABLE;
+
+            heap_ptr<dynarray<view::image_view>> m_attachments;
         };
+
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const render_pass& value) noexcept -> view::render_pass;
+
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const view::render_pass& value) noexcept -> view::render_pass;
+
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const frame_buffer& value) noexcept -> view::frame_buffer;
+
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const view::frame_buffer& value) noexcept -> view::frame_buffer;
     }
-
-    class STORMKIT_GPU_API FrameBufferImplementation
-        : public GpuObjectImplementation<FrameBufferTag, view::RenderPass, const math::uextent2&, dynarray<view::ImageView>> {
-      public:
-        FrameBufferImplementation(PrivateTag, view::Device&&) noexcept;
-        ~FrameBufferImplementation() noexcept;
-
-        FrameBufferImplementation(const FrameBufferImplementation&)                    = delete;
-        auto operator=(const FrameBufferImplementation&) -> FrameBufferImplementation& = delete;
-
-        FrameBufferImplementation(FrameBufferImplementation&&) noexcept;
-        auto operator=(FrameBufferImplementation&&) noexcept -> FrameBufferImplementation&;
-
-        auto do_init(PrivateTag, view::RenderPass&&, const math::uextent2&, dynarray<view::ImageView>&&) noexcept
-          -> expected<void>;
-
-      protected:
-        using NamedConstructor::allocate;
-        using NamedConstructor::create;
-
-        math::uextent2             m_extent = { 0, 0 };
-        dynarray<view::ImageView> m_attachments;
-
-        friend class RenderPassInterface<RenderPassImplementation>;
-        friend class RenderPassInterface<view::RenderPassImplementation>;
-    };
-
-    namespace view {
-        class FrameBufferImplementation: public GpuObjectViewImplementation<FrameBufferTag> {
-          public:
-            FrameBufferImplementation(const gpu::FrameBuffer& of) noexcept;
-            template<cmeta::IsContainerOrPointerOf<gpu::FrameBuffer> TContainerOrPointer>
-            FrameBufferImplementation(const TContainerOrPointer&) noexcept;
-            ~FrameBufferImplementation() noexcept;
-
-            FrameBufferImplementation(const FrameBufferImplementation&) noexcept;
-            auto operator=(const FrameBufferImplementation&) noexcept -> FrameBufferImplementation&;
-
-            FrameBufferImplementation(FrameBufferImplementation&&) noexcept;
-            auto operator=(FrameBufferImplementation&&) noexcept -> FrameBufferImplementation&;
-
-          protected:
-            math::uextent2                    m_extent;
-            array_view<const view::ImageView> m_attachments;
-        };
-    } // namespace view
-
-    class STORMKIT_GPU_API RenderPassImplementation: public GpuObjectImplementation<RenderPassTag, const RenderPassDescription&> {
-      public:
-        RenderPassImplementation(PrivateTag, view::Device&&) noexcept;
-        ~RenderPassImplementation() noexcept;
-
-        RenderPassImplementation(const RenderPassImplementation&)                    = delete;
-        auto operator=(const RenderPassImplementation&) -> RenderPassImplementation& = delete;
-
-        RenderPassImplementation(RenderPassImplementation&&) noexcept;
-        auto operator=(RenderPassImplementation&&) noexcept -> RenderPassImplementation&;
-
-        auto do_init(PrivateTag, const RenderPassDescription&) noexcept -> expected<void>;
-
-      protected:
-        heap_ptr<RenderPassDescription> m_description = {};
-    };
-
-    namespace view {
-        class RenderPassImplementation: public GpuObjectViewImplementation<RenderPassTag> {
-          public:
-            RenderPassImplementation(const gpu::RenderPass& of) noexcept;
-            template<cmeta::IsContainerOrPointerOf<gpu::RenderPass> TContainerOrPointer>
-            RenderPassImplementation(const TContainerOrPointer&) noexcept;
-            ~RenderPassImplementation() noexcept;
-
-            RenderPassImplementation(const RenderPassImplementation&) noexcept;
-            auto operator=(const RenderPassImplementation&) noexcept -> RenderPassImplementation&;
-
-            RenderPassImplementation(RenderPassImplementation&&) noexcept;
-            auto operator=(RenderPassImplementation&&) noexcept -> RenderPassImplementation&;
-
-          protected:
-            ref<const RenderPassDescription> m_description;
-
-            friend class RenderPassInterface<RenderPassImplementation>;
-        };
-    } // namespace view
-
-    template<core::meta::hash Ret = hash32>
-    constexpr auto hasher(const AttachmentDescription& value) noexcept -> Ret;
-    template<core::meta::hash Ret = hash32>
-    constexpr auto hasher(const Subpass::Ref& value) noexcept -> Ret;
-    template<core::meta::hash Ret = hash32>
-    constexpr auto hasher(const Subpass& value) noexcept -> Ret;
-    template<core::meta::hash Ret = hash32>
-    constexpr auto hasher(const RenderPassDescription& value) noexcept -> Ret;
 } // namespace stormkit::gpu
 
 ////////////////////////////////////////////////////////////////////
@@ -205,244 +188,101 @@ namespace stormkit::gpu {
 namespace stormkit::gpu {
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto FrameBufferInterface<Base>::extent() const noexcept -> const math::uextent2& {
-        return Base::m_extent;
-    }
+    inline auto render_pass_description::is_compatible(const render_pass_description& other) const noexcept -> bool {
+        if (stdr::size(subpasses) != stdr::size(other.subpasses)) return false;
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto FrameBufferInterface<Base>::attachments() const noexcept -> array_view<const view::ImageView> {
-        return Base::m_attachments;
-    }
+        const auto compatible_ref = [this, &other](const subpass::ref& ref_1, const subpass::ref& ref_2) noexcept -> bool {
+            if (ref_1.attachment_id >= stdr::size(attachments) or ref_2.attachment_id >= stdr::size(other.attachments))
+                return false;
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto RenderPassInterface<Base>::create_framebuffer(this const auto&           self,
-                                                              view::Device               device,
-                                                              const math::uextent2&      extent,
-                                                              dynarray<view::ImageView> attachments) noexcept
-      -> expected<FrameBuffer> {
-        return FrameBuffer::create(std::move(device), gpu::as_view(self), extent, std::move(attachments));
-    }
+            if (ref_1.layout != ref_2.layout) return false;
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto RenderPassInterface<Base>::allocate_framebuffer(this const auto&           self,
-                                                                view::Device               device,
-                                                                const math::uextent2&      extent,
-                                                                dynarray<view::ImageView> attachments) noexcept
-      -> expected<Heap<FrameBuffer>> {
-        return FrameBuffer::allocate(std::move(device), gpu::as_view(self), extent, std::move(attachments));
-    }
+            const auto& attachment_1 = attachments[ref_1.attachment_id];
+            const auto& attachment_2 = other.attachments[ref_2.attachment_id];
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto RenderPassInterface<Base>::is_compatible(view::RenderPass) const noexcept -> bool {
-        // TODO implement proper compatibility check
-        // https://www.khronos.org/registry/vulkan/specs/1.1-extensions/html/chap7.html#renderpass-compatibility
+            return attachment_1.format == attachment_2.format and attachment_1.samples == attachment_2.samples;
+        };
 
-        return false;
-    }
+        for (auto i = usize { 0u }; i < stdr::size(subpasses); ++i) {
+            const auto& subpass_1 = subpasses[i];
+            const auto& subpass_2 = other.subpasses[i];
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto RenderPassInterface<Base>::description() const noexcept -> const RenderPassDescription& {
-        EXPECTS(Base::m_description != nullptr);
-        return *Base::m_description;
-    }
+            if (subpass_1.bind_point != subpass_2.bind_point) return false;
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline FrameBufferImplementation::FrameBufferImplementation(PrivateTag, view::Device&& device) noexcept
-        : GpuObjectImplementation { std::move(device), &VolkDeviceTable::vkDestroyFramebuffer } {
-    }
+            if (stdr::size(subpass_1.color_attachment_refs) != stdr::size(subpass_2.color_attachment_refs)) return false;
+            if (stdr::size(subpass_1.resolve_attachment_refs) != stdr::size(subpass_2.resolve_attachment_refs)) return false;
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline FrameBufferImplementation::~FrameBufferImplementation() noexcept = default;
+            for (auto j = 0u; j < stdr::size(subpass_1.color_attachment_refs); ++j)
+                if (not compatible_ref(subpass_1.color_attachment_refs[j], subpass_2.color_attachment_refs[j])) return false;
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline FrameBufferImplementation::FrameBufferImplementation(FrameBufferImplementation&&) noexcept = default;
+            for (auto j = 0u; j < stdr::size(subpass_1.resolve_attachment_refs); ++j)
+                if (not compatible_ref(subpass_1.resolve_attachment_refs[j], subpass_2.resolve_attachment_refs[j])) return false;
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline auto FrameBufferImplementation::operator=(FrameBufferImplementation&&) noexcept
-      -> FrameBufferImplementation& = default;
+            if (subpass_1.depth_attachment_ref.has_value() != subpass_2.depth_attachment_ref.has_value()) return false;
 
-    namespace view {
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline FrameBufferImplementation::FrameBufferImplementation(const gpu::FrameBuffer& of) noexcept
-            : GpuObjectViewImplementation { of }, m_extent { of.extent() }, m_attachments { of.attachments() } {
+            if (subpass_1.depth_attachment_ref
+                and not compatible_ref(*subpass_1.depth_attachment_ref, *subpass_2.depth_attachment_ref))
+                return false;
         }
 
-        /////////////////////////////////////
-        /////////////////////////////////////
-        template<cmeta::IsContainerOrPointerOf<gpu::FrameBuffer> TContainerOrPointer>
-        STORMKIT_FORCE_INLINE
-        inline FrameBufferImplementation::FrameBufferImplementation(const TContainerOrPointer& of) noexcept
-            : FrameBufferImplementation { *of } {
-        }
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline FrameBufferImplementation::~FrameBufferImplementation() noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline FrameBufferImplementation::FrameBufferImplementation(const FrameBufferImplementation&) noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline auto FrameBufferImplementation::operator=(const FrameBufferImplementation&) noexcept
-          -> FrameBufferImplementation& = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline FrameBufferImplementation::FrameBufferImplementation(FrameBufferImplementation&&) noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline auto FrameBufferImplementation::operator=(FrameBufferImplementation&&) noexcept
-          -> FrameBufferImplementation& = default;
-    } // namespace view
+        return true;
+    }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline RenderPassImplementation::RenderPassImplementation(PrivateTag, view::Device&& device) noexcept
-        : GpuObjectImplementation { std::move(device), &VolkDeviceTable::vkDestroyRenderPass } {
+    inline auto render_pass_interface::description(this const auto& self) noexcept -> render_pass_description {
+        return *self.handle().payload.description;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    inline auto render_pass_interface::is_compatible(this const auto& self, const render_pass_description& description) noexcept
+      -> bool {
+        return self.description().is_compatible(description);
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline RenderPassImplementation::~RenderPassImplementation() noexcept = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline RenderPassImplementation::RenderPassImplementation(RenderPassImplementation&&) noexcept = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline auto RenderPassImplementation::operator=(RenderPassImplementation&&) noexcept -> RenderPassImplementation& = default;
-
-    namespace view {
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline RenderPassImplementation::RenderPassImplementation(const gpu::RenderPass& of) noexcept
-            : GpuObjectViewImplementation { of }, m_description { as_ref(of.description()) } {
-        }
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        template<cmeta::IsContainerOrPointerOf<gpu::RenderPass> TContainerOrPointer>
-        STORMKIT_FORCE_INLINE
-        inline RenderPassImplementation::RenderPassImplementation(const TContainerOrPointer& of) noexcept
-            : RenderPassImplementation { *of } {
-        }
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline RenderPassImplementation::~RenderPassImplementation() noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline RenderPassImplementation::RenderPassImplementation(const RenderPassImplementation&) noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline auto RenderPassImplementation::operator=(const RenderPassImplementation& other) noexcept
-          -> RenderPassImplementation& {
-            if (&other == this) [[unlikely]]
-                return *this;
-
-            m_description = as_ref(other.m_description);
-
-            return *this;
-        }
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline RenderPassImplementation::RenderPassImplementation(RenderPassImplementation&&) noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline auto RenderPassImplementation::operator=(RenderPassImplementation&&) noexcept
-          -> RenderPassImplementation& = default;
-    } // namespace view
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<core::meta::hash Ret>
-    STORMKIT_FORCE_INLINE
-    constexpr auto hasher(const AttachmentDescription& value) noexcept -> Ret {
-        return hash<Ret>(value.format,
-                         value.samples,
-                         value.load_op,
-                         value.store_op,
-                         value.stencil_load_op,
-                         value.stencil_store_op,
-                         value.source_layout,
-                         value.destination_layout,
-                         value.resolve);
+    constexpr auto frame_buffer_interface::extent(this const auto& self) noexcept -> math::uextent2 {
+        return self.handle().payload.extent;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<core::meta::hash Ret>
     STORMKIT_FORCE_INLINE
-    constexpr auto hasher(const Subpass::Ref& value) noexcept -> Ret {
-        return hash<Ret>(value.attachment_id, value.layout);
+    constexpr auto frame_buffer_interface::attachments(this const auto& self) noexcept -> array_view<const view::image_view> {
+        const auto payload = self.handle().payload;
+
+        EXPECTS(payload.attachments != nullptr);
+        return array_view<const view::image_view> { payload.attachments->data(), payload.attachment_count };
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<core::meta::hash Ret>
-    STORMKIT_FORCE_INLINE
-    constexpr auto hasher(const Subpass& value) noexcept -> Ret {
-        return hash<Ret>(value.bind_point,
-                         value.color_attachment_refs,
-                         value.depth_attachment_ref,
-                         value.resolve_attachment_refs);
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const render_pass& value) noexcept -> view::render_pass {
+        return view::render_pass { value };
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<core::meta::hash Ret>
-    STORMKIT_FORCE_INLINE
-    constexpr auto hasher(const RenderPassDescription& value) noexcept -> Ret {
-        return hash<Ret>(value.attachments, value.subpasses);
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const view::render_pass& value) noexcept -> view::render_pass {
+        return value;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const frame_buffer& value) noexcept -> view::frame_buffer {
+        return view::frame_buffer { value };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const view::frame_buffer& value) noexcept -> view::frame_buffer {
+        return value;
     }
 } // namespace stormkit::gpu

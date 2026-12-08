@@ -4,8 +4,12 @@
 
 module;
 
+#include <stormkit/core/contract_macro.hpp>
+#include <stormkit/core/platform_macro.hpp>
 #include <stormkit/core/try_expected.hpp>
 
+#include <stormkit/gpu/api.hpp>
+#define STORMKIT_DEFINE_VK_PLATFORM
 #include <stormkit/gpu/vulkan.hpp>
 
 module stormkit.gpu.execution;
@@ -14,65 +18,60 @@ import std;
 
 import stormkit.core;
 
-import stormkit.gpu.core;
-
 namespace stdr = std::ranges;
-namespace stdv = std::views;
-
-namespace cmonadic = stormkit::core::monadic;
-
-using namespace std::literals;
 
 namespace stormkit::gpu {
     namespace {
-        struct PipelineData {
-            dynarray<VkVertexInputBindingDescription>     binding_descriptions;
-            dynarray<VkVertexInputAttributeDescription>   input_attribute_descriptions;
-            VkPipelineVertexInputStateCreateInfo           vertex_input_info;
-            VkPipelineInputAssemblyStateCreateInfo         input_assembly;
-            dynarray<VkViewport>                          viewports;
-            dynarray<VkRect2D>                            scissors;
-            VkPipelineViewportStateCreateInfo              viewport_state;
-            VkPipelineRasterizationStateCreateInfo         rasterizer;
-            VkPipelineMultisampleStateCreateInfo           multisample;
-            dynarray<VkPipelineColorBlendAttachmentState> blend_attachments;
-            VkPipelineColorBlendStateCreateInfo            color_blending;
-            dynarray<VkDynamicState>                      states;
-            VkPipelineDynamicStateCreateInfo               dynamic_state;
-            dynarray<VkPipelineShaderStageCreateInfo>     shaders;
-            VkPipelineDepthStencilStateCreateInfo          depth_stencil;
+        struct pipeline_data {
+            dynarray<VkVertexInputBindingDescription>     binding_descriptions {};
+            dynarray<VkVertexInputAttributeDescription>   attribute_descriptions {};
+            VkPipelineVertexInputStateCreateInfo          vertex_input {};
+            VkPipelineInputAssemblyStateCreateInfo        input_assembly {};
+            dynarray<VkViewport>                          viewports {};
+            dynarray<VkRect2D>                            scissors {};
+            VkPipelineViewportStateCreateInfo             viewport_state {};
+            VkPipelineRasterizationStateCreateInfo        rasterizer {};
+            VkPipelineMultisampleStateCreateInfo          multisample {};
+            dynarray<VkPipelineColorBlendAttachmentState> blend_attachments {};
+            VkPipelineColorBlendStateCreateInfo           color_blending {};
+            dynarray<VkDynamicState>                      dynamic_states {};
+            VkPipelineDynamicStateCreateInfo              dynamic_state {};
+            dynarray<VkPipelineShaderStageCreateInfo>     shaders {};
+            VkPipelineDepthStencilStateCreateInfo         depth_stencil {};
         };
 
-        auto do_init(const RasterPipelineState& state) noexcept -> PipelineData {
-            auto out                 = PipelineData {};
-            out.binding_descriptions = transform(state.vertex_input_state.binding_descriptions,
-                                                 [](const auto& binding_description) static noexcept {
-                                                     return VkVertexInputBindingDescription {
-                                                         .binding   = binding_description.binding,
-                                                         .stride    = binding_description.stride,
-                                                         .inputRate = vk::to_vk<VkVertexInputRate>(binding_description.input_rate)
+        /////////////////////////////////////
+        /////////////////////////////////////
+        auto build_pipeline_data(const raster_pipeline_state& state) noexcept -> pipeline_data {
+            auto out = pipeline_data {};
 
+            out.binding_descriptions = transform(state.vertex_input_state.binding_descriptions,
+                                                 [](const auto& binding) static noexcept {
+                                                     return VkVertexInputBindingDescription {
+                                                         .binding   = binding.binding,
+                                                         .stride    = binding.stride,
+                                                         .inputRate = vk::to_vk<VkVertexInputRate>(binding.input_rate),
                                                      };
                                                  });
 
-            out.input_attribute_descriptions = transform(state.vertex_input_state.input_attribute_descriptions,
-                                                         [](auto&& input_attribute_description) static noexcept {
-                                                             return VkVertexInputAttributeDescription {
-                                                                 .location = input_attribute_description.location,
-                                                                 .binding  = input_attribute_description.binding,
-                                                                 .format   = vk::to_vk<
-                                                                   VkFormat>(input_attribute_description.format),
-                                                                 .offset = input_attribute_description.offset
-                                                             };
-                                                         });
-            out.vertex_input_info            = VkPipelineVertexInputStateCreateInfo {
+            out.attribute_descriptions = transform(state.vertex_input_state.input_attribute_descriptions,
+                                                   [](const auto& attribute) static noexcept {
+                                                       return VkVertexInputAttributeDescription {
+                                                           .location = attribute.location,
+                                                           .binding  = attribute.binding,
+                                                           .format   = vk::to_vk<VkFormat>(attribute.format),
+                                                           .offset   = attribute.offset,
+                                                       };
+                                                   });
+
+            out.vertex_input = VkPipelineVertexInputStateCreateInfo {
                 .sType                           = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO,
                 .pNext                           = nullptr,
                 .flags                           = 0,
-                .vertexBindingDescriptionCount   = as<u32>(stdr::size(out.binding_descriptions)),
-                .pVertexBindingDescriptions      = std::data(out.binding_descriptions),
-                .vertexAttributeDescriptionCount = as<u32>(stdr::size(out.input_attribute_descriptions)),
-                .pVertexAttributeDescriptions    = stdr::data(out.input_attribute_descriptions),
+                .vertexBindingDescriptionCount   = as<u32>(out.binding_descriptions.size()),
+                .pVertexBindingDescriptions      = stdr::data(out.binding_descriptions),
+                .vertexAttributeDescriptionCount = as<u32>(out.attribute_descriptions.size()),
+                .pVertexAttributeDescriptions    = stdr::data(out.attribute_descriptions),
             };
 
             out.input_assembly = VkPipelineInputAssemblyStateCreateInfo {
@@ -80,20 +79,24 @@ namespace stormkit::gpu {
                 .pNext                  = nullptr,
                 .flags                  = 0,
                 .topology               = vk::to_vk<VkPrimitiveTopology>(state.input_assembly_state.topology),
-                .primitiveRestartEnable = state.input_assembly_state.primitive_restart_enable
+                .primitiveRestartEnable = state.input_assembly_state.primitive_restart_enable,
             };
 
-            out.viewports = transform(state.viewport_state.viewports, vk::monadic::to_vk());
+            out.viewports = transform(state.viewport_state.viewports, [](const auto& viewport) static noexcept {
+                return as<VkViewport>(viewport);
+            });
 
-            out.scissors = transform(state.viewport_state.scissors, vk::monadic::to_vk());
+            out.scissors = transform(state.viewport_state.scissors, [](const auto& scissor) static noexcept {
+                return as<VkRect2D>(scissor);
+            });
 
             out.viewport_state = VkPipelineViewportStateCreateInfo {
                 .sType         = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO,
                 .pNext         = nullptr,
                 .flags         = 0,
-                .viewportCount = as<u32>(stdr::size(out.viewports)),
+                .viewportCount = as<u32>(out.viewports.size()),
                 .pViewports    = stdr::data(out.viewports),
-                .scissorCount  = as<u32>(stdr::size(out.scissors)),
+                .scissorCount  = as<u32>(out.scissors.size()),
                 .pScissors     = stdr::data(out.scissors),
             };
 
@@ -125,7 +128,7 @@ namespace stormkit::gpu {
                 .alphaToOneEnable      = false,
             };
 
-            out.blend_attachments = transform(state.color_blend_state.attachments, [](auto&& attachment) static noexcept {
+            out.blend_attachments = transform(state.color_blend_state.attachments, [](const auto& attachment) static noexcept {
                 return VkPipelineColorBlendAttachmentState {
                     .blendEnable         = attachment.blend_enable,
                     .srcColorBlendFactor = vk::to_vk<VkBlendFactor>(attachment.src_color_blend_factor),
@@ -134,7 +137,7 @@ namespace stormkit::gpu {
                     .srcAlphaBlendFactor = vk::to_vk<VkBlendFactor>(attachment.src_alpha_blend_factor),
                     .dstAlphaBlendFactor = vk::to_vk<VkBlendFactor>(attachment.dst_alpha_blend_factor),
                     .alphaBlendOp        = vk::to_vk<VkBlendOp>(attachment.alpha_blend_operation),
-                    .colorWriteMask      = vk::to_vk<VkColorComponentFlags>(attachment.color_write_mask)
+                    .colorWriteMask      = vk::to_vk<VkColorComponentFlags>(attachment.color_write_mask),
                 };
             });
 
@@ -144,7 +147,7 @@ namespace stormkit::gpu {
                 .flags           = 0,
                 .logicOpEnable   = state.color_blend_state.logic_operation_enable,
                 .logicOp         = vk::to_vk<VkLogicOp>(state.color_blend_state.logic_operation),
-                .attachmentCount = as<u32>(stdr::size(out.blend_attachments)),
+                .attachmentCount = as<u32>(out.blend_attachments.size()),
                 .pAttachments    = stdr::data(out.blend_attachments),
                 .blendConstants  = { state.color_blend_state.blend_constants[0],
                                     state.color_blend_state.blend_constants[1],
@@ -152,32 +155,34 @@ namespace stormkit::gpu {
                                     state.color_blend_state.blend_constants[3] },
             };
 
-            out.states = transform(state.dynamic_state, vk::monadic::to_vk<VkDynamicState>());
+            out.dynamic_states = transform(state.dynamic_state, [](const auto& value) static noexcept {
+                return vk::to_vk<VkDynamicState>(value);
+            });
 
             out.dynamic_state = VkPipelineDynamicStateCreateInfo {
                 .sType             = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO,
                 .pNext             = nullptr,
                 .flags             = 0,
-                .dynamicStateCount = as<u32>(stdr::size(out.states)),
-                .pDynamicStates    = stdr::data(out.states),
+                .dynamicStateCount = as<u32>(out.dynamic_states.size()),
+                .pDynamicStates    = stdr::data(out.dynamic_states),
             };
 
-            out.shaders = transform(state.shader_state, [](const auto& shader) static noexcept {
-                const auto name = [](const auto& shader) static noexcept {
-                    if (shader.type() == ShaderStageFlag::VERTEX) return "vert_main"sv;
-                    else if (shader.type() == ShaderStageFlag::FRAGMENT)
-                        return "frag_main"sv;
-                    else
-                        return "main"sv;
-                }(shader);
+            out.shaders = transform(state.shader_state, [](const auto& shader) noexcept {
+                const auto type = shader.type();
+
+                const auto* name = [&type] noexcept -> const char* {
+                    if (type == shader_stage_flag::vertex) return "vert_main";
+                    if (type == shader_stage_flag::fragment) return "frag_main";
+                    return "main";
+                }();
 
                 return VkPipelineShaderStageCreateInfo {
                     .sType               = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
                     .pNext               = nullptr,
                     .flags               = 0,
-                    .stage               = vk::to_vk<VkShaderStageFlagBits>(shader.type()),
-                    .module              = shader,
-                    .pName               = stdr::data(name),
+                    .stage               = vk::to_vk<VkShaderStageFlagBits>(type),
+                    .module              = shader.native_handle(),
+                    .pName               = name,
                     .pSpecializationInfo = nullptr,
                 };
             });
@@ -194,156 +199,109 @@ namespace stormkit::gpu {
                 .front                 = {},
                 .back                  = {},
                 .minDepthBounds        = state.depth_stencil_state.min_depth_bounds,
-                .maxDepthBounds        = state.depth_stencil_state.max_depth_bounds
+                .maxDepthBounds        = state.depth_stencil_state.max_depth_bounds,
             };
 
             return out;
         }
     } // namespace
 
-    template class PipelineInterface<PipelineImplementation>;
-    template class PipelineInterface<view::PipelineImplementation>;
+    /////////////////////////////////////
+    /////////////////////////////////////
+    pipeline::pipeline(pipeline_handle handle) noexcept : owned<pipeline_trait> { handle } {
+    }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto PipelineImplementation::do_init(PrivateTag, const RasterizationCreateInfo& create_info) noexcept -> expected<void> {
-        m_type  = Type::RASTER;
-        state_ = core::allocate_unsafe<StateVariant>(create_info.state);
+    auto pipeline::do_create(view::device device, const rasterization_create_info& info) noexcept -> expected<creation_result> {
+        const auto element = device.handle();
 
-        const auto& state = as<RasterPipelineState>(*state_);
+        auto data = build_pipeline_data(info.state);
 
-        const auto [binding_descriptions,
-                    attribute_descriptions,
-                    vertex_input_info,
-                    input_assembly,
-                    viewports,
-                    scissors,
-                    viewport_state,
-                    rasterizer,
-                    multisampling,
-                    blend_attachments,
-                    color_blending,
-                    states,
-                    dynamic_state,
-                    shaders,
-                    depth_stencil] = gpu::do_init(state);
-
-        const auto formats = transform(create_info.rendering_info.color_attachment_formats, vk::monadic::to_vk<VkFormat>());
+        const auto formats = transform(info.rendering_info.color_attachment_formats, [](const auto& format) static noexcept {
+            return vk::to_vk<VkFormat>(format);
+        });
 
         const auto rendering_info = [&] noexcept {
-            auto info = VkPipelineRenderingCreateInfo {
+            auto out = VkPipelineRenderingCreateInfo {
                 .sType                   = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO,
                 .pNext                   = nullptr,
-                .viewMask                = create_info.rendering_info.view_mask,
-                .colorAttachmentCount    = as<u32>(stdr::size(formats)),
+                .viewMask                = info.rendering_info.view_mask,
+                .colorAttachmentCount    = as<u32>(formats.size()),
                 .pColorAttachmentFormats = stdr::data(formats),
                 .depthAttachmentFormat   = {},
-                .stencilAttachmentFormat = {}
+                .stencilAttachmentFormat = {},
             };
 
-            if (create_info.rendering_info.depth_attachment_format)
-                info.depthAttachmentFormat = vk::to_vk<VkFormat>(*create_info.rendering_info.depth_attachment_format);
+            if (info.rendering_info.depth_attachment_format)
+                out.depthAttachmentFormat = vk::to_vk<VkFormat>(*info.rendering_info.depth_attachment_format);
 
-            if (create_info.rendering_info.stencil_attachment_format)
-                info.stencilAttachmentFormat = vk::to_vk<VkFormat>(*create_info.rendering_info.stencil_attachment_format);
+            if (info.rendering_info.stencil_attachment_format)
+                out.stencilAttachmentFormat = vk::to_vk<VkFormat>(*info.rendering_info.stencil_attachment_format);
 
-            return info;
+            return out;
         }();
 
         const auto vk_create_info = VkGraphicsPipelineCreateInfo {
             .sType               = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
             .pNext               = &rendering_info,
             .flags               = 0,
-            .stageCount          = as<u32>(stdr::size(shaders)),
-            .pStages             = stdr::data(shaders),
-            .pVertexInputState   = &vertex_input_info,
-            .pInputAssemblyState = &input_assembly,
+            .stageCount          = as<u32>(data.shaders.size()),
+            .pStages             = stdr::data(data.shaders),
+            .pVertexInputState   = &data.vertex_input,
+            .pInputAssemblyState = &data.input_assembly,
             .pTessellationState  = nullptr,
-            .pViewportState      = &viewport_state,
-            .pRasterizationState = &rasterizer,
-            .pMultisampleState   = &multisampling,
-            .pDepthStencilState  = &depth_stencil,
-            .pColorBlendState    = &color_blending,
-            .pDynamicState       = &dynamic_state,
-            .layout              = vk::to_vk(create_info.layout),
+            .pViewportState      = &data.viewport_state,
+            .pRasterizationState = &data.rasterizer,
+            .pMultisampleState   = &data.multisample,
+            .pDepthStencilState  = &data.depth_stencil,
+            .pColorBlendState    = &data.color_blending,
+            .pDynamicState       = &data.dynamic_state,
+            .layout              = info.layout.native_handle(),
             .renderPass          = VK_NULL_HANDLE,
-            .subpass             = 0,
-            .basePipelineHandle  = nullptr,
+            .subpass             = 0u,
+            .basePipelineHandle  = VK_NULL_HANDLE,
             .basePipelineIndex   = -1,
         };
 
-        const auto vk_pipeline_cache = either(create_info.cache, vk::monadic::to_vk(), cmonadic::init<VkPipelineCache>(nullptr));
+        const auto cache = info.cache ? info.cache->native_handle() : VkPipelineCache { VK_NULL_HANDLE };
 
-        const auto& device       = owner();
-        const auto& device_table = device.device_table();
+        auto out = creation_result {};
 
-        m_vk_handle = TryX(vk::call_checked<VkPipeline>(device_table.vkCreateGraphicsPipelines,
-                                                       device,
-                                                       vk_pipeline_cache,
-                                                       1,
-                                                       &vk_create_info,
-                                                       nullptr));
-        Return {};
+        TryTo(handle,
+              vk::call_checked<
+                VkPipeline>(element.table->vkCreateGraphicsPipelines, element.device, cache, 1u, &vk_create_info, nullptr));
+        out.handle.handle = handle;
+
+        out.handle.device       = element.device;
+        out.handle.table        = element.table;
+        out.handle.payload.type = pipeline_type::raster;
+
+        out.state                = allocate_unsafe<raster_pipeline_state>(info.state);
+        out.handle.payload.state = out.state.get();
+
+        return out;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto PipelineImplementation::do_init(PrivateTag, const LegacyRasterizationCreateInfo& create_info) noexcept
-      -> expected<void> {
-        m_type  = Type::RASTER;
-        state_ = core::allocate_unsafe<StateVariant>(create_info.state);
+    auto pipeline::create(view::device device, const rasterization_create_info& info) noexcept -> expected<pipeline> {
+        TryTo(result, do_create(device, info));
 
-        const auto& state = as<RasterPipelineState>(*state_);
+        auto out    = pipeline { std::move(result.handle) };
+        out.m_state = std::move(result.state);
 
-        const auto [binding_descriptions,
-                    attribute_descriptions,
-                    vertex_input_info,
-                    input_assembly,
-                    viewports,
-                    scissors,
-                    viewport_state,
-                    rasterizer,
-                    multisampling,
-                    blend_attachments,
-                    color_blending,
-                    states,
-                    dynamic_state,
-                    shaders,
-                    depth_stencil] = gpu::do_init(state);
+        return expected<pipeline> { std::in_place, std::move(out) };
+    }
 
-        const auto vk_create_info = VkGraphicsPipelineCreateInfo {
-            .sType               = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
-            .pNext               = nullptr,
-            .flags               = 0,
-            .stageCount          = as<u32>(stdr::size(shaders)),
-            .pStages             = stdr::data(shaders),
-            .pVertexInputState   = &vertex_input_info,
-            .pInputAssemblyState = &input_assembly,
-            .pTessellationState  = nullptr,
-            .pViewportState      = &viewport_state,
-            .pRasterizationState = &rasterizer,
-            .pMultisampleState   = &multisampling,
-            .pDepthStencilState  = &depth_stencil,
-            .pColorBlendState    = &color_blending,
-            .pDynamicState       = &dynamic_state,
-            .layout              = vk::to_vk(create_info.layout),
-            .renderPass          = create_info.render_pass,
-            .subpass             = 0,
-            .basePipelineHandle  = nullptr,
-            .basePipelineIndex   = -1,
-        };
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto pipeline::allocate(view::device device, const rasterization_create_info& info) noexcept -> expected<heap_ptr<pipeline>> {
+        TryTo(result, do_create(device, info));
 
-        const auto vk_pipeline_cache = either(create_info.cache, vk::monadic::to_vk(), cmonadic::init<VkPipelineCache>(nullptr));
+        auto out     = allocate_unsafe<pipeline>(std::move(result.handle));
+        out->m_state = std::move(result.state);
 
-        const auto& device       = owner();
-        const auto& device_table = device.device_table();
-
-        m_vk_handle = TryX(vk::call_checked<VkPipeline>(device_table.vkCreateGraphicsPipelines,
-                                                       device,
-                                                       vk_pipeline_cache,
-                                                       1,
-                                                       &vk_create_info,
-                                                       nullptr));
-        Return {};
+        return { std::move(out) };
     }
 } // namespace stormkit::gpu

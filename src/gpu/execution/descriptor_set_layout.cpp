@@ -4,8 +4,12 @@
 
 module;
 
+#include <stormkit/core/contract_macro.hpp>
+#include <stormkit/core/platform_macro.hpp>
 #include <stormkit/core/try_expected.hpp>
 
+#include <stormkit/gpu/api.hpp>
+#define STORMKIT_DEFINE_VK_PLATFORM
 #include <stormkit/gpu/vulkan.hpp>
 
 module stormkit.gpu.execution;
@@ -14,23 +18,22 @@ import std;
 
 import stormkit.core;
 
-import stormkit.gpu.core;
-
 namespace stdr = std::ranges;
-namespace stdv = std::views;
-
-using namespace std::literals;
 
 namespace stormkit::gpu {
-    template class DescriptorSetLayoutInterface<DescriptorSetLayoutImplementation>;
-    template class DescriptorSetLayoutInterface<view::DescriptorSetLayoutImplementation>;
+    /////////////////////////////////////
+    /////////////////////////////////////
+    descriptor_set_layout::descriptor_set_layout(descriptor_set_layout_handle handle) noexcept
+        : owned<descriptor_set_layout_trait> { handle } {
+    }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto DescriptorSetLayoutImplementation::do_init(PrivateTag, dynarray<DescriptorSetLayoutBinding>&& bindings) noexcept
-      -> expected<void> {
-        m_bindings             = std::move(bindings);
-        const auto vk_bindings = transform(m_bindings, [](const DescriptorSetLayoutBinding& binding) static noexcept {
+    auto descriptor_set_layout::do_create(view::device device, array_view<const descriptor_set_layout_binding> bindings) noexcept
+      -> expected<creation_result> {
+        const auto element = device.handle();
+
+        const auto vk_bindings = transform(bindings, [](const descriptor_set_layout_binding& binding) static noexcept {
             return VkDescriptorSetLayoutBinding {
                 .binding            = binding.binding,
                 .descriptorType     = vk::to_vk<VkDescriptorType>(binding.type),
@@ -40,19 +43,52 @@ namespace stormkit::gpu {
             };
         });
 
-        const auto create_info = VkDescriptorSetLayoutCreateInfo {
+        const auto vk_create_info = VkDescriptorSetLayoutCreateInfo {
             .sType        = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO,
             .pNext        = nullptr,
             .flags        = 0,
-            .bindingCount = as<u32>(stdr::size(vk_bindings)),
-            .pBindings    = stdr::data(vk_bindings)
+            .bindingCount = as<u32>(vk_bindings.size()),
+            .pBindings    = stdr::data(vk_bindings),
         };
 
-        const auto& device       = owner();
-        const auto& device_table = device.device_table();
-        m_vk_handle = TryX(vk::call_checked<
-                          VkDescriptorSetLayout>(device_table.vkCreateDescriptorSetLayout, device, &create_info, nullptr));
+        auto out = creation_result {};
 
-        Return {};
+        TryTo(handle,
+              vk::call_checked<
+                VkDescriptorSetLayout>(element.table->vkCreateDescriptorSetLayout, element.device, &vk_create_info, nullptr));
+        out.handle.handle = handle;
+
+        out.handle.device = element.device;
+        out.handle.table  = element.table;
+
+        out.bindings                = allocate_unsafe<dynarray<descriptor_set_layout_binding>>(std::from_range, bindings);
+        out.handle.payload.bindings = out.bindings.get();
+        out.handle.payload.count    = out.bindings->size();
+
+        return out;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto descriptor_set_layout::create(view::device device, array_view<const descriptor_set_layout_binding> bindings) noexcept
+      -> expected<descriptor_set_layout> {
+        TryTo(result, do_create(device, bindings));
+
+        auto out       = descriptor_set_layout { std::move(result.handle) };
+        out.m_bindings = std::move(result.bindings);
+
+        return expected<descriptor_set_layout> { std::in_place, std::move(out) };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto descriptor_set_layout::allocate(view::device device, array_view<const descriptor_set_layout_binding> bindings) noexcept
+      -> expected<heap_ptr<descriptor_set_layout>> {
+        TryTo(result, do_create(device, bindings));
+
+        auto out        = allocate_unsafe<descriptor_set_layout>(std::move(result.handle));
+        out->m_bindings = std::move(result.bindings);
+
+        return { std::move(out) };
     }
 } // namespace stormkit::gpu

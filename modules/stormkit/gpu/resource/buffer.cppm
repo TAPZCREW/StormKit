@@ -6,6 +6,7 @@ module;
 
 #include <stormkit/core/contract_macro.hpp>
 #include <stormkit/core/platform_macro.hpp>
+#include <stormkit/core/private_tag_macro.hpp>
 #include <stormkit/core/try_expected.hpp>
 
 #include <stormkit/gpu/api.hpp>
@@ -18,149 +19,126 @@ import std;
 import stormkit.core;
 import stormkit.gpu.core;
 
-import :objects;
-
 namespace stdr = std::ranges;
 
-namespace cmeta    = stormkit::core::meta;
-namespace cmonadic = stormkit::core::monadic;
+namespace cmeta = stormkit::core::meta;
 
 namespace stormkit::gpu {
-    struct BufferInterfaceBase {
-        struct CreateInfo {
-            BufferUsageFlag    usages;
-            usize              size;
-            MemoryPropertyFlag properties = MemoryPropertyFlag::HOST_VISIBLE | MemoryPropertyFlag::HOST_COHERENT;
-
-            bool persistently_mapped = false;
-        };
-    };
-
-    export template<typename Base>
-    class STORMKIT_GPU_API BufferInterface final: public DeviceObject<Base>, public BufferInterfaceBase {
-      public:
-        using DeviceObject<Base>::DeviceObject;
-        using DeviceObject<Base>::operator=;
-        using TagType = BufferTag;
-
-        BufferInterface(const BufferInterface&) noexcept
-            requires(cmeta::copy_constructible<DeviceObject<Base>>);
-        auto operator=(const BufferInterface&) noexcept -> BufferInterface&
-            requires(cmeta::copy_assignable<DeviceObject<Base>>);
-
-        BufferInterface(BufferInterface&&) noexcept;
-        auto operator=(BufferInterface&&) noexcept -> BufferInterface&;
-        ~BufferInterface() noexcept;
-
-        [[nodiscard]]
-        auto usages() const noexcept -> BufferUsageFlag;
-        [[nodiscard]]
-        auto size() const noexcept -> usize;
-        [[nodiscard]]
-        auto memory_properties() const noexcept -> MemoryPropertyFlag;
-        [[nodiscard]]
-        auto is_persistently_mapped() const noexcept -> bool;
-
-        auto map(ioffset offset) noexcept -> expected<byte*>;
-        auto map(ioffset offset, usize size) noexcept -> expected<array_view<byte>>;
-
-        template<typename T>
-        auto map_as(ioffset offset) noexcept -> expected<ref<T>>;
-
-        bool mapped() const noexcept;
-
-        template<typename Self>
-        [[nodiscard]]
-        auto data(this Self& self) noexcept -> cmeta::forward_const_to<Self, byte>*;
-        template<typename Self>
-        [[nodiscard]]
-        auto data(this Self& self, usize size) noexcept -> cmeta::lazy_conditional<cmeta::const_qualified<Self>, array_view<byte>, array_view<const byte>>;
-
-        template<typename T>
-        [[nodiscard]]
-        auto data_as(this auto& self) noexcept -> ref<T>;
-
-        auto flush(ioffset offset, usize size) const noexcept -> expected<void>;
-        auto unmap() noexcept -> void;
-
-        auto upload(array_view<const byte> data, ioffset offset = 0) noexcept -> expected<void>;
-
-        template<typename T>
-            requires(not stormkit::meta::std_span<T>)
-        auto upload(const T& data, ioffset offset = 0) noexcept -> expected<void>;
-
-        [[nodiscard]]
-        auto allocation() const noexcept -> vk::Observer<VmaAllocation>;
-    };
-
-    class STORMKIT_GPU_API
-      BufferImplementation: public GpuObjectImplementation<BufferTag, const BufferInterfaceBase::CreateInfo&> {
-      public:
-        using CreateInfo = BufferInterfaceBase::CreateInfo;
-
-        BufferImplementation(PrivateTag, view::Device&&) noexcept;
-        ~BufferImplementation() noexcept;
-
-        BufferImplementation(const BufferImplementation&) noexcept                    = delete;
-        auto operator=(const BufferImplementation&) noexcept -> BufferImplementation& = delete;
-
-        BufferImplementation(BufferImplementation&&) noexcept;
-        auto operator=(BufferImplementation&&) noexcept -> BufferImplementation&;
-
-        auto do_init(PrivateTag, const CreateInfo&) noexcept -> expected<void>;
-
-      protected:
-        BufferUsageFlag    m_usages            = {};
-        usize              m_size              = 0;
-        MemoryPropertyFlag m_memory_properties = {};
-
-        bool  m_is_persistently_mapped = false;
-        byte* m_mapped_pointer         = nullptr;
-
-        vk::Owned<VmaAllocation> m_vma_allocation = { cmonadic::discard() };
-    };
-
-    namespace view {
-        class BufferImplementation: public GpuObjectViewImplementation<BufferTag> {
-          public:
-            BufferImplementation(const gpu::Buffer&) noexcept;
-            template<cmeta::IsContainerOrPointerOf<gpu::Buffer> TContainerOrPointer>
-            BufferImplementation(const TContainerOrPointer&) noexcept;
-            ~BufferImplementation() noexcept;
-
-            BufferImplementation(const BufferImplementation&) noexcept;
-            auto operator=(const BufferImplementation&) noexcept -> BufferImplementation&;
-
-            BufferImplementation(BufferImplementation&&) noexcept;
-            auto operator=(BufferImplementation&&) noexcept -> BufferImplementation&;
-
-          protected:
-            BufferUsageFlag    m_usages            = {};
-            usize              m_size              = 0;
-            MemoryPropertyFlag m_memory_properties = {};
-
-            bool  m_is_persistently_mapped = false;
-            byte* m_mapped_pointer         = nullptr;
-
-            vk::Observer<VmaAllocation> m_vma_allocation;
-        };
-    } // namespace view
-
     export {
-        struct BufferMemoryBarrier {
-            AccessFlag src;
-            AccessFlag dst;
+        struct buffer_payload final {
+            VmaAllocator         allocator  = nullptr;
+            VmaAllocation        allocation = nullptr;
+            buffer_usage_flag    usages {};
+            memory_property_flag properties {};
+            usize                size                = 0;
+            bool                 persistently_mapped = false;
+        };
 
-            u32 src_queue_family_index = QUEUE_FAMILY_IGNORED;
-            u32 dst_queue_family_index = QUEUE_FAMILY_IGNORED;
+        using buffer_handle = payload_device_handle<VkBuffer, buffer_payload>;
 
-            view::Buffer buffer;
+        struct buffer_interface: gpu_object_interface {
+            [[nodiscard]]
+            constexpr auto usages(this const auto& self) noexcept -> buffer_usage_flag;
+
+            [[nodiscard]]
+            constexpr auto size(this const auto& self) noexcept -> usize;
+
+            [[nodiscard]]
+            constexpr auto memory_properties(this const auto& self) noexcept -> memory_property_flag;
+
+            [[nodiscard]]
+            constexpr auto is_persistently_mapped(this const auto& self) noexcept -> bool;
+
+            [[nodiscard]]
+            constexpr auto allocation(this const auto& self) noexcept -> VmaAllocation;
+
+            [[nodiscard]]
+            auto mapped(this const auto& self) noexcept -> bool;
+
+            [[nodiscard]]
+            auto data(this const auto& self) noexcept -> std::byte*;
+
+            [[nodiscard]]
+            auto data(this const auto& self, usize size) noexcept -> array_view<std::byte>;
+
+            template<typename T>
+            [[nodiscard]]
+            auto data_as(this const auto& self) noexcept -> T*;
+
+            [[nodiscard]]
+            auto map(this const auto& self, ioffset offset) noexcept -> expected<std::byte*>;
+
+            [[nodiscard]]
+            auto map(this const auto& self, ioffset offset, usize size) noexcept -> expected<array_view<std::byte>>;
+
+            template<typename T>
+            [[nodiscard]]
+            auto map_as(this const auto& self, ioffset offset) noexcept -> expected<T*>;
+
+            auto flush(this const auto& self, ioffset offset, usize size) noexcept -> expected<void>;
+
+            auto unmap(this const auto& self) noexcept -> void;
+
+            auto upload(this const auto& self, array_view<const std::byte> data, ioffset offset = 0) noexcept -> expected<void>;
+
+            template<typename T>
+                requires(not stdr::range<T>)
+            auto upload(this const auto& self, const T& data, ioffset offset = 0) noexcept -> expected<void>;
+        };
+
+        inline constexpr auto destroy_buffer = +[](const buffer_handle& handle) noexcept {
+            if (handle.handle != VK_NULL_HANDLE) handle.table->vkDestroyBuffer(handle.device, handle.handle, nullptr);
+            if (handle.payload.allocation != nullptr) {
+                if (handle.payload.persistently_mapped) vmaUnmapMemory(handle.payload.allocator, handle.payload.allocation);
+                vmaFreeMemory(handle.payload.allocator, handle.payload.allocation);
+            }
+        };
+
+        using buffer_trait = gpu_object_trait<buffer_handle, destroy_buffer, buffer_interface>;
+
+        class STORMKIT_GPU_API buffer: public owned<buffer_trait> {
+          public:
+            struct create_info {
+                buffer_usage_flag    usages {};
+                usize                size       = 0;
+                memory_property_flag properties = memory_property_flag::host_visible | memory_property_flag::host_coherent;
+
+                bool persistently_mapped = false;
+            };
+
+            [[nodiscard]]
+            static auto create(view::device device, const create_info& info) noexcept -> expected<buffer>;
+
+            [[nodiscard]]
+            static auto allocate(view::device device, const create_info& info) noexcept -> expected<heap_ptr<buffer>>;
+
+          private:
+            buffer(buffer_handle handle) noexcept;
+
+            STORMKIT_PRIVATE_ALLOCATABLE;
+        };
+
+        namespace view {
+            using buffer = core::view<buffer_trait>;
+        } // namespace view
+
+        struct buffermemory_barrier {
+            access_flag src;
+            access_flag dst;
+
+            u32 src_queue_family_index = queue_family_ignored;
+            u32 dst_queue_family_index = queue_family_ignored;
+
+            view::buffer buffer;
             usize        size;
             u64          offset = 0;
         };
 
-        template<core::meta::hash Ret = hash32>
-        constexpr auto hasher(const Buffer::CreateInfo& value) noexcept -> Ret;
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const buffer& value) noexcept -> view::buffer;
+
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const view::buffer& value) noexcept -> view::buffer;
     }
 } // namespace stormkit::gpu
 
@@ -171,229 +149,193 @@ namespace stormkit::gpu {
 namespace stormkit::gpu {
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Base>
     STORMKIT_FORCE_INLINE
-    inline BufferInterface<Base>::BufferInterface(const BufferInterface& other) noexcept
-        requires(cmeta::copy_constructible<DeviceObject<Base>>)
-        : DeviceObject<Base> { other } {
+    constexpr auto buffer_interface::usages(this const auto& self) noexcept -> buffer_usage_flag {
+        return self.handle().payload.usages;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Base>
-        STORMKIT_FORCE_INLINE
-    inline auto BufferInterface<Base>::operator=(const BufferInterface& other) noexcept -> BufferInterface&
-        requires(cmeta::copy_assignable<DeviceObject<Base>>)
-    = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
     STORMKIT_FORCE_INLINE
-    inline BufferInterface<Base>::BufferInterface(BufferInterface&&) noexcept = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-        STORMKIT_FORCE_INLINE
-    inline auto BufferInterface<Base>::operator=(BufferInterface&&) noexcept -> BufferInterface& = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline BufferInterface<Base>::~BufferInterface() noexcept {
-        if (allocation()) unmap();
+    constexpr auto buffer_interface::size(this const auto& self) noexcept -> usize {
+        return self.handle().payload.size;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Base>
     STORMKIT_FORCE_INLINE
-    inline auto BufferInterface<Base>::usages() const noexcept -> BufferUsageFlag {
-        EXPECTS(Base::m_vma_allocation and Base::m_vk_handle);
-        return Base::m_usages;
+    constexpr auto buffer_interface::memory_properties(this const auto& self) noexcept -> memory_property_flag {
+        return self.handle().payload.properties;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Base>
     STORMKIT_FORCE_INLINE
-    inline auto BufferInterface<Base>::size() const noexcept -> usize {
-        EXPECTS(Base::m_vma_allocation and Base::m_vk_handle);
-        return Base::m_size;
+    constexpr auto buffer_interface::is_persistently_mapped(this const auto& self) noexcept -> bool {
+        return self.handle().payload.persistently_mapped;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Base>
     STORMKIT_FORCE_INLINE
-    inline auto BufferInterface<Base>::memory_properties() const noexcept -> MemoryPropertyFlag {
-        return Base::m_memory_properties;
+    constexpr auto buffer_interface::allocation(this const auto& self) noexcept -> VmaAllocation {
+        const auto handle = self.handle();
+
+        EXPECTS(handle.payload.allocation != nullptr and handle.handle != VK_NULL_HANDLE);
+        return handle.payload.allocation;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Base>
     STORMKIT_FORCE_INLINE
-    inline auto BufferInterface<Base>::is_persistently_mapped() const noexcept -> bool {
-        return Base::m_is_persistently_mapped;
+    inline auto buffer_interface::mapped(this const auto& self) noexcept -> bool {
+        const auto handle = self.handle();
+
+        if (handle.payload.allocation == nullptr) return false;
+
+        auto info = VmaAllocationInfo {};
+        vmaGetAllocationInfo(handle.payload.allocator, handle.payload.allocation, &info);
+
+        return info.pMappedData != nullptr;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Base>
     STORMKIT_FORCE_INLINE
-    inline auto BufferInterface<Base>::map(ioffset offset, usize size) noexcept -> expected<array_view<byte>> {
-        auto   ptr = TryX(map(offset));
-        Return view_of(as_bytes, ptr, size);
+    inline auto buffer_interface::data(this const auto& self) noexcept -> std::byte* {
+        const auto handle = self.handle();
+
+        EXPECTS(handle.payload.allocation != nullptr);
+
+        auto info = VmaAllocationInfo {};
+        vmaGetAllocationInfo(handle.payload.allocator, handle.payload.allocation, &info);
+
+        EXPECTS(info.pMappedData != nullptr);
+        return std::bit_cast<std::byte*>(info.pMappedData);
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Base>
+    STORMKIT_FORCE_INLINE
+    inline auto buffer_interface::data(this const auto& self, usize size) noexcept -> array_view<std::byte> {
+        return array_view<std::byte> { self.data(), size };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
     template<typename T>
     STORMKIT_FORCE_INLINE
-    inline auto BufferInterface<Base>::map_as(ioffset offset) noexcept -> expected<ref<T>> {
-        const auto ptr = TryX(map(offset));
-        Return     from_bytes_mut<T>(ptr);
+    inline auto buffer_interface::data_as(this const auto& self) noexcept -> T* {
+        return std::bit_cast<T*>(self.data());
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Base>
     STORMKIT_FORCE_INLINE
-    inline auto BufferInterface<Base>::mapped() const noexcept -> bool {
-        return Base::m_mapped_pointer != nullptr;
+    inline auto buffer_interface::map(this const auto& self, ioffset offset) noexcept -> expected<std::byte*> {
+        const auto handle = self.handle();
+
+        EXPECTS(handle.payload.allocation != nullptr and handle.handle != VK_NULL_HANDLE);
+        EXPECTS(offset < as<ioffset>(handle.payload.size));
+
+        TryTo(ptr, vk::call_checked<void*>(vmaMapMemory, handle.payload.allocator, handle.payload.allocation));
+
+        return std::bit_cast<std::byte*>(ptr) + offset;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Base>
-    template<typename Self>
     STORMKIT_FORCE_INLINE
-    inline auto BufferInterface<Base>::data(this Self& self) noexcept -> cmeta::forward_const_to<Self, byte>* {
-        EXPECTS(self.m_vma_allocation and self.m_vk_handle);
-        EXPECTS(self.m_mapped_pointer);
+    inline auto buffer_interface::map(this const auto& self, ioffset offset, usize size) noexcept
+      -> expected<array_view<std::byte>> {
+        const auto handle = self.handle();
 
-        using Out = cmeta::forward_const_to<decltype(self), byte>*;
-        return std::bit_cast<Out>(self.m_mapped_pointer);
+        EXPECTS(offset >= 0 and size <= handle.payload.size and as<usize>(offset) <= handle.payload.size - size);
+
+        TryTo(ptr, self.map(offset));
+
+        return {
+            array_view<std::byte> { ptr, size }
+        };
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Base>
-    template<typename Self>
-    STORMKIT_FORCE_INLINE
-    inline auto BufferInterface<Base>::data(this Self& self, usize size) noexcept
-      -> cmeta::lazy_conditional<cmeta::const_qualified<Self>, array_view<byte>, array_view<const byte>> {
-        using Out = array_view<cmeta::forward_const_to<Self, byte>>;
-        return Out { std::bit_cast<typename Out::element_type>(self.data()), size };
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    template<typename T, typename Self>
-    STORMKIT_FORCE_INLINE
-    inline auto BufferInterface<Base>::data_as(this Self& self) noexcept -> ref<T> {
-        using type = cmeta::forward_const_to<decltype(self), T>*;
-        return as_ref_like<Self>(std::bit_cast<type>(self.data()));
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
     template<typename T>
-        requires(not stormkit::meta::std_span<T>)
     STORMKIT_FORCE_INLINE
-    inline auto BufferInterface<Base>::upload(const T& data, ioffset offset) noexcept -> expected<void> {
-        const auto bytes = view_of(as_bytes, data);
-        return upload(bytes, offset);
-    }
+    inline auto buffer_interface::map_as(this const auto& self, ioffset offset) noexcept -> expected<T*> {
+        TryTo(ptr, self.map(offset));
 
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto BufferInterface<Base>::allocation() const noexcept -> vk::Observer<VmaAllocation> {
-        return Base::m_vma_allocation;
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    inline BufferImplementation::BufferImplementation(PrivateTag, view::Device&& device) noexcept
-        : GpuObjectImplementation { std::move(device), &VolkDeviceTable::vkDestroyBuffer } {
+        return { std::bit_cast<T*>(ptr) };
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline BufferImplementation::~BufferImplementation() noexcept = default;
+    inline auto buffer_interface::flush(this const auto& self, ioffset offset, usize size) noexcept -> expected<void> {
+        const auto handle = self.handle();
+
+        EXPECTS(handle.payload.allocation != nullptr and handle.handle != VK_NULL_HANDLE);
+        EXPECTS(offset >= 0 and size <= handle.payload.size - as<usize>(offset));
+
+        Try(vk::call_checked(vmaFlushAllocation, handle.payload.allocator, handle.payload.allocation, offset, size));
+        return {};
+    }
 
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline BufferImplementation::BufferImplementation(BufferImplementation&&) noexcept = default;
+    inline auto buffer_interface::unmap(this const auto& self) noexcept -> void {
+        const auto handle = self.handle();
+
+        if (not self.mapped() or handle.payload.persistently_mapped) return;
+
+        vmaUnmapMemory(handle.payload.allocator, handle.payload.allocation);
+    }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline auto BufferImplementation::operator=(BufferImplementation&&) noexcept -> BufferImplementation& = default;
+    auto buffer_interface::upload(this const auto& self, array_view<const std::byte> data, ioffset offset) noexcept
+      -> expected<void> {
+        const auto buffer_size = self.size();
 
-    namespace view {
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline BufferImplementation::BufferImplementation(const gpu::Buffer& of) noexcept
-            : GpuObjectViewImplementation { of },
-              m_usages { of.usages() },
-              m_size { of.size() },
-              m_memory_properties { of.memory_properties() },
-              m_is_persistently_mapped { of.is_persistently_mapped() },
-              m_mapped_pointer { nullptr },
-              m_vma_allocation { of.allocation() } {
-            if (of.is_persistently_mapped()) m_mapped_pointer = std::bit_cast<byte*>(of.data());
+        EXPECTS(offset >= 0 and stdr::size(data) <= buffer_size and as<usize>(offset) <= buffer_size - stdr::size(data));
+
+        if (self.is_persistently_mapped()) {
+            stdr::copy(data, self.data() + offset);
+            return {};
         }
 
-        /////////////////////////////////////
-        /////////////////////////////////////
-        template<cmeta::IsContainerOrPointerOf<gpu::Buffer> TContainerOrPointer>
-        STORMKIT_FORCE_INLINE
-        inline BufferImplementation::BufferImplementation(const TContainerOrPointer& of) noexcept
-            : BufferImplementation { *of } {
-        }
+        TryTo(gpu_data, self.map(offset, stdr::size(data)));
 
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline BufferImplementation::~BufferImplementation() noexcept = default;
+        stdr::copy(data, stdr::begin(gpu_data));
+        self.unmap();
 
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline BufferImplementation::BufferImplementation(const BufferImplementation&) noexcept = default;
+        return {};
+    }
 
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline auto BufferImplementation::operator=(const BufferImplementation&) noexcept -> BufferImplementation& = default;
+    /////////////////////////////////////
+    /////////////////////////////////////
+    template<typename T>
+        requires(not stdr::range<T>)
+    STORMKIT_FORCE_INLINE
+    auto buffer_interface::upload(this const auto& self, const T& data, ioffset offset) noexcept -> expected<void> {
+        const auto bytes = array_view<const std::byte> { std::bit_cast<const std::byte*>(&data), sizeof(T) };
 
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline BufferImplementation::BufferImplementation(BufferImplementation&&) noexcept = default;
+        return self.upload(bytes, offset);
+    }
 
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline auto BufferImplementation::operator=(BufferImplementation&&) noexcept -> BufferImplementation& = default;
-    } // namespace view
+    /////////////////////////////////////
+    /////////////////////////////////////
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const buffer& value) noexcept -> view::buffer {
+        return view::buffer { value };
+    }
 
-    ///////////////////////////////////
-    ///////////////////////////////////
-    template<cmeta::hash Ret = hash32>
-    constexpr auto hasher(const Buffer::CreateInfo& create_info) noexcept -> Ret {
-        return hash(create_info.usages, create_info.size, create_info.properties);
+    /////////////////////////////////////
+    /////////////////////////////////////
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const view::buffer& value) noexcept -> view::buffer {
+        return value;
     }
 } // namespace stormkit::gpu

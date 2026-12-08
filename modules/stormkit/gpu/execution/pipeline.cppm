@@ -4,10 +4,10 @@
 
 module;
 
-#include <stormkit/core/platform_macro.hpp>
-#include <stormkit/core/try_expected.hpp>
-
 #include <stormkit/core/contract_macro.hpp>
+#include <stormkit/core/platform_macro.hpp>
+#include <stormkit/core/private_tag_macro.hpp>
+#include <stormkit/core/try_expected.hpp>
 
 #include <stormkit/gpu/api.hpp>
 #include <stormkit/gpu/vulkan.hpp>
@@ -18,237 +18,285 @@ import std;
 
 import stormkit.core;
 import stormkit.gpu.core;
+import stormkit.gpu.resource;
 
-import :objects;
-import :raster_pipeline;
-import :render_pass;
+import :descriptors;
 
-namespace stdfs = std::filesystem;
+namespace stdr = std::ranges;
 
-namespace cmeta = stormkit::core::meta;
+namespace cmeta    = stormkit::core::meta;
+namespace cmonadic = stormkit::core::monadic;
 
 namespace stormkit::gpu {
     export {
-        template<typename Base>
-        class PipelineCacheInterface final: public DeviceObject<Base> {
-          public:
-            using DeviceObject<Base>::DeviceObject;
-            using DeviceObject<Base>::operator=;
-            using TagType = PipelineCacheTag;
+        struct vertex_binding_description {
+            u32               binding    = 0u;
+            u32               stride     = 0u;
+            vertex_input_rate input_rate = vertex_input_rate::vertex;
         };
 
-        template<typename Base>
-        class PipelineLayoutInterface final: public DeviceObject<Base> {
-          public:
-            using DeviceObject<Base>::DeviceObject;
-            using DeviceObject<Base>::operator=;
-            using TagType = PipelineLayoutTag;
+        struct vertex_input_attribute_description {
+            u32          location = 0u;
+            u32          binding  = 0u;
+            pixel_format format   = pixel_format::undefined;
+            u32          offset   = 0u;
+        };
+
+        struct raster_pipeline_vertex_input_state {
+            dynarray<vertex_binding_description>         binding_descriptions {};
+            dynarray<vertex_input_attribute_description> input_attribute_descriptions {};
+        };
+
+        struct raster_pipeline_input_assembly_state {
+            primitive_topology topology                 = primitive_topology::triangle_list;
+            bool               primitive_restart_enable = false;
+        };
+
+        struct raster_pipeline_viewport_state {
+            dynarray<viewport> viewports {};
+            dynarray<scissor>  scissors {};
+        };
+
+        struct raster_pipeline_rasterization_state {
+            bool           depth_clamp_enable         = false;
+            bool           rasterizer_discard_enable  = false;
+            polygon_mode   polygon_mode               = polygon_mode::fill;
+            f32            line_width                 = 1.f;
+            cull_mode_flag cull_mode                  = cull_mode_flag::back;
+            front_face     front_face                 = front_face::counter_clockwise;
+            bool           depth_bias_enable          = false;
+            f32            depth_bias_constant_factor = 0.f;
+            f32            depth_bias_clamp           = 0.f;
+            f32            depth_bias_slope_factor    = 0.f;
+        };
+
+        struct raster_pipeline_multisample_state {
+            bool              sample_shading_enable = false;
+            sample_count_flag rasterization_samples = sample_count_flag::c1;
+            f32               min_sample_shading    = 0.f;
+        };
+
+        struct raster_pipeline_color_blend_attachment_state {
+            color_component_flag color_write_mask = color_component_flag::rgba;
+            bool                 blend_enable     = false;
+
+            blend_factor    src_color_blend_factor = blend_factor::one;
+            blend_factor    dst_color_blend_factor = blend_factor::zero;
+            blend_operation color_blend_operation  = blend_operation::add;
+
+            blend_factor    src_alpha_blend_factor = blend_factor::one;
+            blend_factor    dst_alpha_blend_factor = blend_factor::zero;
+            blend_operation alpha_blend_operation  = blend_operation::subtract;
+        };
+
+        struct raster_pipeline_color_blend_state {
+            bool                                                   logic_operation_enable = false;
+            logic_operation                                        logic_operation        = logic_operation::copy;
+            dynarray<raster_pipeline_color_blend_attachment_state> attachments {};
+            array<f32, 4>                                          blend_constants = { 0.f, 0.f, 0.f, 0.f };
+        };
+
+        using raster_pipeline_dynamic_state = dynarray<dynamic_state>;
+        using raster_pipeline_shader_state  = dynarray<view::shader>;
+
+        struct raster_pipeline_depth_stencil_state {
+            bool              depth_test_enable        = false;
+            bool              depth_write_enable       = false;
+            compare_operation depth_compare_op         = compare_operation::less;
+            bool              depth_bounds_test_enable = false;
+            f32               min_depth_bounds         = 0.f;
+            f32               max_depth_bounds         = 1.f;
+        };
+
+        struct raster_pipeline_rendering_info {
+            u32                         view_mask = 0u;
+            dynarray<pixel_format>      color_attachment_formats {};
+            std::optional<pixel_format> depth_attachment_format   = std::nullopt;
+            std::optional<pixel_format> stencil_attachment_format = std::nullopt;
+        };
+
+        struct raster_pipeline_layout {
+            dynarray<view::descriptor_set_layout> descriptor_set_layouts {};
+            dynarray<push_constant_range>         push_constant_ranges {};
+        };
+
+        struct raster_pipeline_state {
+            raster_pipeline_input_assembly_state input_assembly_state = {};
+            raster_pipeline_viewport_state       viewport_state       = {};
+            raster_pipeline_rasterization_state  rasterization_state  = {};
+            raster_pipeline_multisample_state    multisample_state    = {};
+            raster_pipeline_color_blend_state    color_blend_state    = {};
+            raster_pipeline_dynamic_state        dynamic_state        = {};
+            raster_pipeline_shader_state         shader_state         = {};
+            raster_pipeline_vertex_input_state   vertex_input_state   = {};
+            raster_pipeline_depth_stencil_state  depth_stencil_state  = {};
+        };
+
+        enum class pipeline_type {
+            raster,
+            compute,
+            raytracing,
+        };
+
+        struct pipeline_payload final {
+            pipeline_type                type  = pipeline_type::raster;
+            const raster_pipeline_state* state = nullptr;
+        };
+
+        struct pipeline_layout_payload final {
+            const raster_pipeline_layout* layout = nullptr;
+        };
+
+        using pipeline_handle        = payload_device_handle<VkPipeline, pipeline_payload>;
+        using pipeline_layout_handle = payload_device_handle<VkPipelineLayout, pipeline_layout_payload>;
+        using pipeline_cache_handle  = device_handle<VkPipelineCache>;
+
+        struct pipeline_interface: gpu_object_interface {
+            [[nodiscard]]
+            constexpr auto type(this const auto& self) noexcept -> pipeline_type;
 
             [[nodiscard]]
-            auto raster_layout() const noexcept -> const RasterPipelineLayout&;
+            auto raster_state(this const auto& self) noexcept -> raster_pipeline_state;
         };
+
+        struct pipeline_layout_interface: gpu_object_interface {
+            [[nodiscard]]
+            auto raster_layout(this const auto& self) noexcept -> raster_pipeline_layout;
+        };
+
+        struct pipeline_cache_interface: gpu_object_interface {};
+
+        inline constexpr auto destroy_pipeline = +[](const pipeline_handle& handle) noexcept {
+            if (handle.handle != VK_NULL_HANDLE) handle.table->vkDestroyPipeline(handle.device, handle.handle, nullptr);
+        };
+
+        inline constexpr auto destroy_pipeline_layout = +[](const pipeline_layout_handle& handle) noexcept {
+            if (handle.handle != VK_NULL_HANDLE) handle.table->vkDestroyPipelineLayout(handle.device, handle.handle, nullptr);
+        };
+
+        inline constexpr auto destroy_pipeline_cache = +[](const pipeline_cache_handle& handle) noexcept {
+            if (handle.handle != VK_NULL_HANDLE) handle.table->vkDestroyPipelineCache(handle.device, handle.handle, nullptr);
+        };
+
+        using pipeline_trait = gpu_object_trait<pipeline_handle, destroy_pipeline, pipeline_interface>;
+
+        using pipeline_layout_trait = gpu_object_trait<pipeline_layout_handle,
+                                                       destroy_pipeline_layout,
+                                                       pipeline_layout_interface>;
+
+        using pipeline_cache_trait = gpu_object_trait<pipeline_cache_handle, destroy_pipeline_cache, pipeline_cache_interface>;
+
+        namespace view {
+            using pipeline        = core::view<pipeline_trait>;
+            using pipeline_layout = core::view<pipeline_layout_trait>;
+            using pipeline_cache  = core::view<pipeline_cache_trait>;
+        } // namespace view
+
+        class STORMKIT_GPU_API pipeline: public owned<pipeline_trait> {
+          public:
+            struct rasterization_create_info {
+                const raster_pipeline_state&        state;
+                view::pipeline_layout               layout;
+                raster_pipeline_rendering_info      rendering_info = {};
+                std::optional<view::pipeline_cache> cache          = std::nullopt;
+            };
+
+            [[nodiscard]]
+            static auto create(view::device device, const rasterization_create_info& info) noexcept -> expected<pipeline>;
+
+            [[nodiscard]]
+            static auto allocate(view::device device, const rasterization_create_info& info) noexcept
+              -> expected<heap_ptr<pipeline>>;
+
+          private:
+            struct creation_result {
+                pipeline_handle                 handle;
+                heap_ptr<raster_pipeline_state> state;
+            };
+
+            static auto do_create(view::device device, const rasterization_create_info& info) noexcept
+              -> expected<creation_result>;
+
+            pipeline(pipeline_handle handle) noexcept;
+
+            STORMKIT_PRIVATE_ALLOCATABLE;
+
+            heap_ptr<raster_pipeline_state> m_state;
+        };
+
+        class STORMKIT_GPU_API pipeline_layout: public owned<pipeline_layout_trait> {
+          public:
+            [[nodiscard]]
+            static auto create(view::device device, const raster_pipeline_layout& layout) noexcept -> expected<pipeline_layout>;
+
+            [[nodiscard]]
+            static auto allocate(view::device device, const raster_pipeline_layout& layout) noexcept
+              -> expected<heap_ptr<pipeline_layout>>;
+
+          private:
+            struct creation_result {
+                pipeline_layout_handle           handle;
+                heap_ptr<raster_pipeline_layout> layout;
+            };
+
+            static auto do_create(view::device device, const raster_pipeline_layout& layout) noexcept
+              -> expected<creation_result>;
+
+            pipeline_layout(pipeline_layout_handle handle) noexcept;
+
+            STORMKIT_PRIVATE_ALLOCATABLE;
+
+            heap_ptr<raster_pipeline_layout> m_layout;
+        };
+
+        class STORMKIT_GPU_API pipeline_cache: public owned<pipeline_cache_trait> {
+          public:
+            [[nodiscard]]
+            static auto create_from_file(view::device                 device,
+                                         view::physical_device        physical_device,
+                                         const std::filesystem::path& filepath) noexcept -> expected<pipeline_cache>;
+
+            [[nodiscard]]
+            static auto allocate_from_file(view::device                 device,
+                                           view::physical_device        physical_device,
+                                           const std::filesystem::path& filepath) noexcept -> expected<heap_ptr<pipeline_cache>>;
+
+            auto save_cache() noexcept -> expected<void>;
+
+            [[nodiscard]]
+            auto path() const noexcept -> const std::filesystem::path&;
+
+          private:
+            static auto do_create(view::device                 device,
+                                  view::physical_device        physical_device,
+                                  const std::filesystem::path& filepath) noexcept -> expected<pipeline_cache_handle>;
+
+            pipeline_cache(pipeline_cache_handle handle) noexcept;
+
+            STORMKIT_PRIVATE_ALLOCATABLE;
+
+            std::filesystem::path m_path;
+            physical_device_info  m_device_info;
+        };
+
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const pipeline& value) noexcept -> view::pipeline;
+
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const view::pipeline& value) noexcept -> view::pipeline;
+
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const pipeline_layout& value) noexcept -> view::pipeline_layout;
+
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const view::pipeline_layout& value) noexcept -> view::pipeline_layout;
+
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const pipeline_cache& value) noexcept -> view::pipeline_cache;
+
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const view::pipeline_cache& value) noexcept -> view::pipeline_cache;
     }
-
-    class STORMKIT_GPU_API PipelineCacheImplementation: public GpuObjectImplementation<PipelineCacheTag, stdfs::path> {
-      public:
-        PipelineCacheImplementation(PrivateTag, view::Device&&) noexcept;
-        ~PipelineCacheImplementation() noexcept;
-
-        PipelineCacheImplementation(const PipelineCacheImplementation&)                    = delete;
-        auto operator=(const PipelineCacheImplementation&) -> PipelineCacheImplementation& = delete;
-
-        PipelineCacheImplementation(PipelineCacheImplementation&&) noexcept;
-        auto operator=(PipelineCacheImplementation&&) noexcept -> PipelineCacheImplementation&;
-
-        static auto load_from_file(view::Device device, stdfs::path cache_path) noexcept -> LoadSaveexpected<PipelineCache>;
-        static auto allocate_load_from_file(view::Device device, stdfs::path cache_path) noexcept
-          -> LoadSaveexpected<heap_ptr<PipelineCache>>;
-
-        auto do_init(PrivateTag, stdfs::path&&) noexcept -> LoadSaveexpected<void>;
-
-      protected:
-        using NamedConstructor::allocate;
-        using NamedConstructor::create;
-
-        auto create_new_pipeline_cache() noexcept -> LoadSaveexpected<void>;
-        auto read_pipeline_cache() noexcept -> LoadSaveexpected<void>;
-        auto save_cache() noexcept -> LoadSaveexpected<void>;
-
-        static constexpr auto MAGIC   = u32 { 0xDEADBEEF };
-        static constexpr auto VERSION = u32 { 1u };
-
-        struct SerializedCache {
-            struct {
-                u32   magic;
-                usize data_size;
-                u64   data_hash;
-            } guard;
-
-            struct {
-                u32 version;
-                u64 vendor_id;
-                u64 device_id;
-            } infos;
-
-            struct {
-                array<u8, VK_UUID_SIZE> value;
-            } uuid;
-        } m_serialized;
-
-        stdfs::path m_path;
-    };
-
-    namespace view {
-        class PipelineCacheImplementation: public GpuObjectViewImplementation<PipelineCacheTag> {
-          public:
-            using GpuObjectViewImplementation<PipelineCacheTag>::GpuObjectViewImplementation;
-            using GpuObjectViewImplementation<PipelineCacheTag>::operator=;
-        };
-    } // namespace view
-
-    class STORMKIT_GPU_API
-      PipelineLayoutImplementation: public GpuObjectImplementation<PipelineLayoutTag, const RasterPipelineLayout&> {
-      public:
-        PipelineLayoutImplementation(PrivateTag, view::Device&& device) noexcept;
-        ~PipelineLayoutImplementation() noexcept;
-
-        PipelineLayoutImplementation(const PipelineLayoutImplementation&)                    = delete;
-        auto operator=(const PipelineLayoutImplementation&) -> PipelineLayoutImplementation& = delete;
-
-        PipelineLayoutImplementation(PipelineLayoutImplementation&&) noexcept;
-        auto operator=(PipelineLayoutImplementation&&) noexcept -> PipelineLayoutImplementation&;
-
-        auto do_init(PrivateTag, const RasterPipelineLayout&) noexcept -> expected<void>;
-
-      protected:
-        heap_ptr<RasterPipelineLayout> m_layout;
-
-        friend class view::PipelineLayoutImplementation;
-    };
-
-    namespace view {
-        class PipelineLayoutImplementation: public GpuObjectViewImplementation<PipelineLayoutTag> {
-          public:
-            PipelineLayoutImplementation(const gpu::PipelineLayout& of) noexcept;
-            template<cmeta::IsContainerOrPointerOf<gpu::PipelineLayout> TContainerOrPointer>
-            PipelineLayoutImplementation(const TContainerOrPointer&) noexcept;
-            ~PipelineLayoutImplementation() noexcept;
-
-            PipelineLayoutImplementation(const PipelineLayoutImplementation&) noexcept;
-            auto operator=(const PipelineLayoutImplementation&) noexcept -> PipelineLayoutImplementation&;
-
-            PipelineLayoutImplementation(PipelineLayoutImplementation&&) noexcept;
-            auto operator=(PipelineLayoutImplementation&&) noexcept -> PipelineLayoutImplementation&;
-
-          protected:
-            ref<const RasterPipelineLayout> m_layout;
-        };
-    } // namespace view
-
-    export {
-        struct PipelineInterfaceBase {
-            using StateVariant = std::variant<RasterPipelineState>;
-
-            enum typename Type {
-                RASTER,
-                COMPUTE,
-                RAYTRACING,
-            };
-
-            struct RasterizationCreateInfo {
-                ref<const RasterPipelineState>     state;
-                view::PipelineLayout               layout;
-                RasterPipelineRenderingInfo        rendering_info;
-                std::optional<view::PipelineCache> cache = std::nullopt;
-            };
-
-            struct LegacyRasterizationCreateInfo {
-                ref<const RasterPipelineState>     state;
-                view::PipelineLayout               layout;
-                view::RenderPass                   render_pass;
-                std::optional<view::PipelineCache> cache = std::nullopt;
-            };
-        };
-
-        template<typename Base>
-        class PipelineInterface final: public DeviceObject<Base>, protected PipelineInterfaceBase {
-          public:
-            using DeviceObject<Base>::DeviceObject;
-            using DeviceObject<Base>::operator=;
-            using TagType = PipelineTag;
-
-            using PipelineInterfaceBase::type;
-
-            [[nodiscard]]
-            auto type() const noexcept -> Type;
-            [[nodiscard]]
-            auto raster_state() const noexcept -> const RasterPipelineState&;
-        };
-    }
-
-    class STORMKIT_GPU_API PipelineImplementation
-        : public GpuObjectImplementation<PipelineTag, const PipelineInterfaceBase::RasterizationCreateInfo&>,
-          public core::NamedConstructor<PipelineImplementation,
-                                        ConstructorTs<view::Device>,
-                                        DoInitTs<const PipelineInterfaceBase::LegacyRasterizationCreateInfo&>> {
-        using StateVariant = PipelineInterfaceBase::StateVariant;
-
-        using LegacyNamedConstructor = NamedConstructor<PipelineImplementation,
-                                                        ConstructorTs<view::Device>,
-                                                        DoInitTs<const PipelineInterfaceBase::LegacyRasterizationCreateInfo&>>;
-
-      public:
-        using type                          = PipelineInterfaceBase::type;
-        using RasterizationCreateInfo       = PipelineInterfaceBase::RasterizationCreateInfo;
-        using LegacyRasterizationCreateInfo = PipelineInterfaceBase::LegacyRasterizationCreateInfo;
-
-        PipelineImplementation(PrivateTag, view::Device&&) noexcept;
-        ~PipelineImplementation() noexcept;
-
-        PipelineImplementation(const PipelineImplementation&)                    = delete;
-        auto operator=(const PipelineImplementation&) -> PipelineImplementation& = delete;
-
-        PipelineImplementation(PipelineImplementation&&) noexcept;
-        auto operator=(PipelineImplementation&&) noexcept -> PipelineImplementation&;
-
-        using GpuObjectImplementation::allocate;
-        using GpuObjectImplementation::create;
-        using LegacyNamedConstructor::allocate;
-        using LegacyNamedConstructor::create;
-
-        auto do_init(PrivateTag, const RasterizationCreateInfo&) noexcept -> expected<void>;
-        auto do_init(PrivateTag, const LegacyRasterizationCreateInfo&) noexcept -> expected<void>;
-
-      protected:
-        Type               m_type;
-        heap_ptr<StateVariant> state_;
-
-        friend class view::PipelineImplementation;
-    };
-
-    namespace view {
-        class PipelineImplementation: public GpuObjectViewImplementation<PipelineTag> {
-            using StateVariant = PipelineInterfaceBase::StateVariant;
-
-          public:
-            using type = PipelineInterfaceBase::type;
-
-            PipelineImplementation(const gpu::Pipeline& of) noexcept;
-            template<cmeta::IsContainerOrPointerOf<gpu::Pipeline> TContainerOrPointer>
-            PipelineImplementation(const TContainerOrPointer&) noexcept;
-            ~PipelineImplementation() noexcept;
-
-            PipelineImplementation(const PipelineImplementation&) noexcept;
-            auto operator=(const PipelineImplementation&) noexcept -> PipelineImplementation&;
-
-            PipelineImplementation(PipelineImplementation&&) noexcept;
-            auto operator=(PipelineImplementation&&) noexcept -> PipelineImplementation&;
-
-          protected:
-            Type                    m_type;
-            ref<const StateVariant> state_;
-        };
-    } // namespace view
 } // namespace stormkit::gpu
 
 ////////////////////////////////////////////////////////////////////
@@ -258,211 +306,62 @@ namespace stormkit::gpu {
 namespace stormkit::gpu {
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Base>
     STORMKIT_FORCE_INLINE
-    inline auto PipelineLayoutInterface<Base>::raster_layout() const noexcept -> const RasterPipelineLayout& {
-        EXPECTS(Base::m_layout != nullptr);
-        return *Base::m_layout;
+    constexpr auto pipeline_interface::type(this const auto& self) noexcept -> pipeline_type {
+        return self.handle().payload.type;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto PipelineInterface<Base>::type() const noexcept -> Type {
-        return Base::m_type;
+    inline auto pipeline_interface::raster_state(this const auto& self) noexcept -> raster_pipeline_state {
+        return *self.handle().payload.state;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto PipelineInterface<Base>::raster_state() const noexcept -> const RasterPipelineState& {
-        EXPECTS(Base::m_type == Type::RASTER);
-        EXPECTS(Base::state_ != nullptr);
-        EXPECTS(is<RasterPipelineState>(*Base::state_));
-        return as<RasterPipelineState>(*Base::state_);
+    inline auto pipeline_layout_interface::raster_layout(this const auto& self) noexcept -> raster_pipeline_layout {
+        return *self.handle().payload.layout;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline PipelineCacheImplementation::PipelineCacheImplementation(PrivateTag, view::Device&& device) noexcept
-        : GpuObjectImplementation { std::move(device), &VolkDeviceTable::vkDestroyPipelineCache } {
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const pipeline& value) noexcept -> view::pipeline {
+        return view::pipeline { value };
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline PipelineCacheImplementation::PipelineCacheImplementation(PipelineCacheImplementation&& other) noexcept = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline auto PipelineCacheImplementation::operator=(PipelineCacheImplementation&& other) noexcept
-      -> PipelineCacheImplementation& = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline auto PipelineCacheImplementation::load_from_file(view::Device device, stdfs::path cache_path) noexcept
-      -> LoadSaveexpected<PipelineCache> {
-        Return NamedConstructor::create(std::move(device), std::move(cache_path));
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const view::pipeline& value) noexcept -> view::pipeline {
+        return value;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline auto PipelineCacheImplementation::allocate_load_from_file(view::Device device, stdfs::path cache_path) noexcept
-      -> LoadSaveexpected<heap_ptr<PipelineCache>> {
-        Return NamedConstructor::allocate(std::move(device), std::move(cache_path));
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const pipeline_layout& value) noexcept -> view::pipeline_layout {
+        return view::pipeline_layout { value };
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline PipelineLayoutImplementation::PipelineLayoutImplementation(PrivateTag, view::Device&& device) noexcept
-        : GpuObjectImplementation { std::move(device), &VolkDeviceTable::vkDestroyPipelineLayout } {
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const view::pipeline_layout& value) noexcept -> view::pipeline_layout {
+        return value;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline PipelineLayoutImplementation::~PipelineLayoutImplementation() noexcept = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline PipelineLayoutImplementation::PipelineLayoutImplementation(PipelineLayoutImplementation&&) noexcept = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline auto PipelineLayoutImplementation::operator=(PipelineLayoutImplementation&&) noexcept
-      -> PipelineLayoutImplementation& = default;
-
-    namespace view {
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline PipelineLayoutImplementation::PipelineLayoutImplementation(const gpu::PipelineLayout& of) noexcept
-            : GpuObjectViewImplementation { of }, m_layout { as_ref(of.raster_layout()) } {
-        }
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        template<cmeta::IsContainerOrPointerOf<gpu::PipelineLayout> TContainerOrPointer>
-        STORMKIT_FORCE_INLINE
-        inline PipelineLayoutImplementation::PipelineLayoutImplementation(const TContainerOrPointer& of) noexcept
-            : PipelineLayoutImplementation { *of } {
-        }
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline PipelineLayoutImplementation::~PipelineLayoutImplementation() noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline PipelineLayoutImplementation::PipelineLayoutImplementation(const PipelineLayoutImplementation&) noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline auto PipelineLayoutImplementation::operator=(const PipelineLayoutImplementation& other) noexcept
-          -> PipelineLayoutImplementation& {
-            if (&other == this) [[unlikely]]
-                return *this;
-
-            m_layout = as_ref(other.m_layout);
-
-            return *this;
-        }
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline PipelineLayoutImplementation::PipelineLayoutImplementation(PipelineLayoutImplementation&&) noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline auto PipelineLayoutImplementation::operator=(PipelineLayoutImplementation&&) noexcept
-          -> PipelineLayoutImplementation& = default;
-    } // namespace view
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline PipelineImplementation::PipelineImplementation(PrivateTag, view::Device&& device) noexcept
-        : GpuObjectImplementation { std::move(device), &VolkDeviceTable::vkDestroyPipeline } {
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const pipeline_cache& value) noexcept -> view::pipeline_cache {
+        return view::pipeline_cache { value };
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline PipelineImplementation::~PipelineImplementation() noexcept = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline PipelineImplementation::PipelineImplementation(PipelineImplementation&& other) noexcept = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline auto PipelineImplementation::operator=(PipelineImplementation&& other) noexcept -> PipelineImplementation& = default;
-
-    namespace view {
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline PipelineImplementation::PipelineImplementation(const gpu::Pipeline& of) noexcept
-            : GpuObjectViewImplementation { of }, m_type { of.type() }, state_ { as_ref(of.state_) } {
-        }
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        template<cmeta::IsContainerOrPointerOf<gpu::Pipeline> TContainerOrPointer>
-        STORMKIT_FORCE_INLINE
-        inline PipelineImplementation::PipelineImplementation(const TContainerOrPointer& of) noexcept
-            : PipelineImplementation { *of } {
-        }
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline PipelineImplementation::~PipelineImplementation() noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline PipelineImplementation::PipelineImplementation(const PipelineImplementation&) noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline auto PipelineImplementation::operator=(const PipelineImplementation& other) noexcept -> PipelineImplementation& {
-            if (&other == this) [[unlikely]]
-                return *this;
-
-            GpuObjectViewImplementation::operator=(other);
-
-            m_type  = other.m_type;
-            state_ = as_ref(other.state_);
-
-            return *this;
-        }
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline PipelineImplementation::PipelineImplementation(PipelineImplementation&&) noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline auto PipelineImplementation::operator=(PipelineImplementation&&) noexcept -> PipelineImplementation& = default;
-    } // namespace view
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const view::pipeline_cache& value) noexcept -> view::pipeline_cache {
+        return value;
+    }
 } // namespace stormkit::gpu

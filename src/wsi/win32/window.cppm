@@ -13,10 +13,12 @@ export module stormkit.wsi:win32.window;
 import std;
 
 import stormkit.core;
-import stormkit.core.win32;
+import stormkit.platform.win32;
 import stormkit.wsi;
 
 import :common.window_base;
+
+namespace stdfs = std::filesystem;
 
 export namespace stormkit::wsi::win32 {
     class window: public ::stormkit::wsi::common::window_base {
@@ -39,6 +41,10 @@ export namespace stormkit::wsi::win32 {
         auto fill_framebuffer(array_view<const ucolor_rgb> colors) noexcept -> void;
 
         auto set_title(string&& title) noexcept -> void;
+        [[nodiscard]]
+        auto set_icon(const stdfs::path& path) noexcept -> core::system_result<void>;
+        [[nodiscard]]
+        auto set_icon(u16 resource_id) noexcept -> core::system_result<void>;
         auto set_extent(const math::uextent2& extent) noexcept -> void;
         auto set_fullscreen(bool fullscreen) noexcept -> void;
 
@@ -89,6 +95,8 @@ export namespace stormkit::wsi::win32 {
         auto gdiinit() noexcept -> void;
 
       private:
+        auto apply_window_icon() noexcept -> void;
+
         struct {
             ::win32::DWORD style;
             ::win32::DWORD style_ex;
@@ -105,7 +113,8 @@ export namespace stormkit::wsi::win32 {
             bool mouse_tracked = false;
         } win32_state_;
 
-        ::win32::HWND window_handle_ = nullptr;
+        ::win32::HWND  window_handle_ = nullptr;
+        ::win32::HICON window_icon_   = nullptr;
 
         using hdc = raii_capsule<::win32::HDC, ::win32::CreateCompatibleDC, ::win32::DeleteDC, struct hdc_tag, nullptr>;
         using hbitmap
@@ -176,8 +185,8 @@ namespace stormkit::wsi::win32 {
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
     inline auto window::resize(u32 width, u32 height) noexcept -> void {
-        win32_state_.last_extent.width  = width;
-        win32_state_.last_extent.height = height;
+        win32_state_.last_extent->width  = width;
+        win32_state_.last_extent->height = height;
     }
 
     /////////////////////////////////////

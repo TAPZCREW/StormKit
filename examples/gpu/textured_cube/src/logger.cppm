@@ -8,4 +8,4 @@ import std;
 
 import stormkit.log;
 
-export { IN_MODULE_LOGGER("Textured Cube"); }
+export { constexpr auto log_module = stormkit::log::module { "Textured Cube" }; }

@@ -33,7 +33,7 @@ namespace bar {
 
 namespace {
     auto _ = test::test_suite {
-        "core.typesafe.safecasts",
+        "core.typesafe.safecasts.common",
         {
           { "common.same_value",
             [] static noexcept {

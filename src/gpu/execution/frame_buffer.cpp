@@ -4,8 +4,12 @@
 
 module;
 
+#include <stormkit/core/contract_macro.hpp>
+#include <stormkit/core/platform_macro.hpp>
 #include <stormkit/core/try_expected.hpp>
 
+#include <stormkit/gpu/api.hpp>
+#define STORMKIT_DEFINE_VK_PLATFORM
 #include <stormkit/gpu/vulkan.hpp>
 
 module stormkit.gpu.execution;
@@ -14,43 +18,78 @@ import std;
 
 import stormkit.core;
 
-import stormkit.gpu.core;
-
-namespace stdr = std::ranges;
-namespace stdv = std::views;
-
-using namespace std::literals;
-
 namespace stormkit::gpu {
-    template class FrameBufferInterface<FrameBufferImplementation>;
-    template class FrameBufferInterface<view::FrameBufferImplementation>;
+    /////////////////////////////////////
+    /////////////////////////////////////
+    frame_buffer::frame_buffer(frame_buffer_handle handle) noexcept : owned<frame_buffer_trait> { handle } {
+    }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto FrameBufferImplementation::do_init(PrivateTag,
-                                            view::RenderPass&&           render_pass,
-                                            const math::uextent2&        extent,
-                                            dynarray<view::ImageView>&& attachments) noexcept -> expected<void> {
-        m_extent                  = extent;
-        m_attachments             = std::move(attachments);
-        const auto vk_attachments = transform(m_attachments, vk::monadic::to_vk());
+    auto frame_buffer::do_create(view::device                       device,
+                                 view::render_pass                  render_pass,
+                                 const math::uextent2&              extent,
+                                 array_view<const view::image_view> attachments) noexcept -> expected<creation_result> {
+        const auto element = device.handle();
 
-        const auto create_info = VkFramebufferCreateInfo {
+        const auto vk_attachments = transform(attachments, [](const auto& attachment) noexcept {
+            return attachment.native_handle();
+        });
+
+        const auto vk_create_info = VkFramebufferCreateInfo {
             .sType           = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
             .pNext           = nullptr,
             .flags           = 0,
-            .renderPass      = render_pass,
-            .attachmentCount = as<u32>(std::ranges::size(vk_attachments)),
+            .renderPass      = render_pass.native_handle(),
+            .attachmentCount = as<u32>(vk_attachments.size()),
             .pAttachments    = std::ranges::data(vk_attachments),
-            .width           = m_extent.width,
-            .height          = m_extent.height,
-            .layers          = 1,
+            .width           = extent->width,
+            .height          = extent->height,
+            .layers          = 1u,
         };
 
-        const auto& device       = owner();
-        const auto& device_table = device.device_table();
+        auto out = creation_result {};
 
-        m_vk_handle = TryX(vk::call_checked<VkFramebuffer>(device_table.vkCreateFramebuffer, device, &create_info, nullptr));
-        Return {};
+        TryTo(handle,
+              vk::call_checked<VkFramebuffer>(element.table->vkCreateFramebuffer, element.device, &vk_create_info, nullptr));
+        out.handle.handle = handle;
+
+        out.handle.device         = element.device;
+        out.handle.table          = element.table;
+        out.handle.payload.extent = extent;
+
+        out.attachments                     = allocate_unsafe<dynarray<view::image_view>>(std::from_range, attachments);
+        out.handle.payload.attachments      = out.attachments.get();
+        out.handle.payload.attachment_count = out.attachments->size();
+
+        return out;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto frame_buffer::create(view::device                       device,
+                              view::render_pass                  render_pass,
+                              const math::uextent2&              extent,
+                              array_view<const view::image_view> attachments) noexcept -> expected<frame_buffer> {
+        TryTo(result, do_create(device, render_pass, extent, attachments));
+
+        auto out          = frame_buffer { std::move(result.handle) };
+        out.m_attachments = std::move(result.attachments);
+
+        return expected<frame_buffer> { std::in_place, std::move(out) };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto frame_buffer::allocate(view::device                       device,
+                                view::render_pass                  render_pass,
+                                const math::uextent2&              extent,
+                                array_view<const view::image_view> attachments) noexcept -> expected<heap_ptr<frame_buffer>> {
+        TryTo(result, do_create(device, render_pass, extent, attachments));
+
+        auto out           = allocate_unsafe<frame_buffer>(std::move(result.handle));
+        out->m_attachments = std::move(result.attachments);
+
+        return { std::move(out) };
     }
 } // namespace stormkit::gpu

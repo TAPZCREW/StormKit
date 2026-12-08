@@ -6,6 +6,8 @@ module;
 
 #include <stormkit/core/contract_macro.hpp>
 #include <stormkit/core/platform_macro.hpp>
+#include <stormkit/core/private_tag_macro.hpp>
+#include <stormkit/core/try_expected.hpp>
 
 #include <stormkit/gpu/api.hpp>
 #include <stormkit/gpu/vulkan.hpp>
@@ -15,286 +17,221 @@ export module stormkit.gpu.resource:image;
 import std;
 
 import stormkit.core;
-import stormkit.image;
+import stormkit.math;
 import stormkit.gpu.core;
 
-import :objects;
-
-namespace cmeta    = stormkit::core::meta;
-namespace cmonadic = stormkit::core::monadic;
+namespace cmeta = stormkit::core::meta;
 
 namespace stormkit::gpu {
-    struct SamplerInterfaceBase {
-        struct Settings {
-            Filter mag_filter = Filter::LINEAR;
-            Filter min_filter = Filter::LINEAR;
+    export {
+        struct sampler_settings {
+            filter mag_filter = filter::linear;
+            filter min_filter = filter::linear;
 
-            SamplerAddressMode address_mode_u = SamplerAddressMode::REPEAT;
-            SamplerAddressMode address_mode_v = SamplerAddressMode::REPEAT;
-            SamplerAddressMode address_mode_w = SamplerAddressMode::REPEAT;
+            sampler_address_mode address_mode_u = sampler_address_mode::repeat;
+            sampler_address_mode address_mode_v = sampler_address_mode::repeat;
+            sampler_address_mode address_mode_w = sampler_address_mode::repeat;
 
             bool enable_anisotropy = false;
             f32  max_anisotropy    = 0.f;
 
-            BorderColor border_color = BorderColor::INT_OPAQUE_BLACK;
+            border_color border_color = border_color::int_opaque_black;
 
             bool unnormalized_coordinates = false;
 
-            bool             compare_enable    = false;
-            CompareOperation compare_operation = CompareOperation::ALWAYS;
+            bool              compare_enable    = false;
+            compare_operation compare_operation = compare_operation::always;
 
-            SamplerMipmapMode mipmap_mode  = SamplerMipmapMode::LINEAR;
-            f32               mip_lod_bias = 0.f;
+            sampler_mipmap_mode mipmap_mode  = sampler_mipmap_mode::linear;
+            f32                 mip_lod_bias = 0.f;
 
             f32 min_lod = 0.f;
             f32 max_lod = 0.f;
         };
-    };
 
-    struct ImageInterfaceBase {
-        struct CreateInfo {
-            math::uextent3     extent;
-            PixelFormat        format     = PixelFormat::RGBA8_UNORM;
-            u32                layers     = 1u;
-            u32                mip_levels = 1u;
-            ImageType          type       = ImageType::T2D;
-            ImageCreateFlag    flags      = ImageCreateFlag::none;
-            SampleCountFlag    samples    = SampleCountFlag::C1;
-            ImageUsageFlag     usages     = ImageUsageFlag::SAMPLED | ImageUsageFlag::TRANSFER_DST | ImageUsageFlag::TRANSFER_SRC;
-            ImageTiling        tiling     = ImageTiling::OPTIMAL;
-            MemoryPropertyFlag properties = MemoryPropertyFlag::DEVICE_LOCAL;
+        struct image_payload final {
+            VmaAllocator      allocator  = nullptr;
+            VmaAllocation     allocation = nullptr;
+            math::uextent3    extent {};
+            pixel_format      format = pixel_format::undefined;
+            image_type        type   = image_type::t2d;
+            image_create_flag flags {};
+            sample_count_flag samples = sample_count_flag::c1;
+            image_usage_flag  usages {};
+            u32               layers     = 1u;
+            u32               faces      = 1u;
+            u32               mip_levels = 1u;
         };
-    };
 
-    export {
-        template<typename Base>
-        class SamplerInterface: public DeviceObject<Base>, public SamplerInterfaceBase {
+        struct image_view_payload final {
+            image_view_type         type = image_view_type::t2d;
+            image_subresource_range subresource_range {};
+        };
+
+        using image_handle      = payload_device_handle<VkImage, image_payload>;
+        using image_view_handle = payload_device_handle<VkImageView, image_view_payload>;
+        using sampler_handle    = payload_device_handle<VkSampler, sampler_settings>;
+
+        struct image_interface: gpu_object_interface {
+            [[nodiscard]]
+            constexpr auto extent(this const auto& self) noexcept -> math::uextent3;
+
+            [[nodiscard]]
+            constexpr auto format(this const auto& self) noexcept -> pixel_format;
+
+            [[nodiscard]]
+            constexpr auto type(this const auto& self) noexcept -> image_type;
+
+            [[nodiscard]]
+            constexpr auto samples(this const auto& self) noexcept -> sample_count_flag;
+
+            [[nodiscard]]
+            constexpr auto layers(this const auto& self) noexcept -> u32;
+
+            [[nodiscard]]
+            constexpr auto faces(this const auto& self) noexcept -> u32;
+
+            [[nodiscard]]
+            constexpr auto mip_levels(this const auto& self) noexcept -> u32;
+
+            [[nodiscard]]
+            constexpr auto usages(this const auto& self) noexcept -> image_usage_flag;
+
+            [[nodiscard]]
+            constexpr auto allocation(this const auto& self) noexcept -> VmaAllocation;
+        };
+
+        struct image_view_interface: gpu_object_interface {
+            [[nodiscard]]
+            constexpr auto type(this const auto& self) noexcept -> image_view_type;
+
+            [[nodiscard]]
+            constexpr auto subresource_range(this const auto& self) noexcept -> image_subresource_range;
+        };
+
+        struct sampler_interface: gpu_object_interface {
+            [[nodiscard]]
+            constexpr auto settings(this const auto& self) noexcept -> sampler_settings;
+        };
+
+        inline constexpr auto destroy_image = +[](const image_handle& handle) noexcept {
+            if (handle.handle != VK_NULL_HANDLE) handle.table->vkDestroyImage(handle.device, handle.handle, nullptr);
+            if (handle.payload.allocation != nullptr) vmaFreeMemory(handle.payload.allocator, handle.payload.allocation);
+        };
+
+        inline constexpr auto destroy_image_view = +[](const image_view_handle& handle) noexcept {
+            if (handle.handle != VK_NULL_HANDLE) handle.table->vkDestroyImageView(handle.device, handle.handle, nullptr);
+        };
+
+        inline constexpr auto destroy_sampler = +[](const sampler_handle& handle) noexcept {
+            if (handle.handle != VK_NULL_HANDLE) handle.table->vkDestroySampler(handle.device, handle.handle, nullptr);
+        };
+
+        using image_trait      = gpu_object_trait<image_handle, destroy_image, image_interface>;
+        using image_view_trait = gpu_object_trait<image_view_handle, destroy_image_view, image_view_interface>;
+        using sampler_trait    = gpu_object_trait<sampler_handle, destroy_sampler, sampler_interface>;
+
+        namespace view {
+            using image      = core::view<image_trait>;
+            using image_view = core::view<image_view_trait>;
+            using sampler    = core::view<sampler_trait>;
+        } // namespace view
+
+        class STORMKIT_GPU_API image: public owned<image_trait> {
           public:
-            using DeviceObject<Base>::DeviceObject;
-            using DeviceObject<Base>::operator=;
-            using TagType = SamplerTag;
+            struct create_info {
+                math::uextent3       extent {};
+                pixel_format         format     = pixel_format::rgba8_unorm;
+                image_type           type       = image_type::t2d;
+                image_create_flag    flags      = image_create_flag::none;
+                sample_count_flag    samples    = sample_count_flag::c1;
+                image_usage_flag     usages     = image_usage_flag::sampled
+                                                  | image_usage_flag::transfer_dst
+                                                  | image_usage_flag::transfer_src;
+                image_tiling         tiling     = image_tiling::optimal;
+                memory_property_flag properties = memory_property_flag::device_local;
+
+                u32 layers     = 1u;
+                u32 mip_levels = 1u;
+            };
 
             [[nodiscard]]
-            auto settings() const noexcept -> const Settings&;
+            static auto create(view::device device, const create_info& info) noexcept -> expected<image>;
+
+            [[nodiscard]]
+            static auto allocate(view::device device, const create_info& info) noexcept -> expected<heap_ptr<image>>;
+
+          private:
+            image(image_handle handle) noexcept;
+
+            STORMKIT_PRIVATE_ALLOCATABLE;
         };
 
-        template<typename Base>
-        class ImageInterface: public DeviceObject<Base>, public ImageInterfaceBase {
+        class STORMKIT_GPU_API image_view: public owned<image_view_trait> {
           public:
-            using DeviceObject<Base>::DeviceObject;
-            using DeviceObject<Base>::operator=;
-            using TagType = ImageTag;
+            struct create_info {
+                view::image             image;
+                image_view_type         type = image_view_type::t2d;
+                image_subresource_range subresource_range {};
+            };
 
             [[nodiscard]]
-            auto extent() const noexcept -> const math::uextent3&;
+            static auto create(view::device device, const create_info& info) noexcept -> expected<image_view>;
+
             [[nodiscard]]
-            auto format() const noexcept -> PixelFormat;
-            [[nodiscard]]
-            auto type() const noexcept -> ImageType;
-            [[nodiscard]]
-            auto samples() const noexcept -> SampleCountFlag;
-            [[nodiscard]]
-            auto layers() const noexcept -> u32;
-            [[nodiscard]]
-            auto faces() const noexcept -> u32;
-            [[nodiscard]]
-            auto mip_levels() const noexcept -> u32;
-            [[nodiscard]]
-            auto usages() const noexcept -> ImageUsageFlag;
-            [[nodiscard]]
-            auto allocation() const noexcept -> vk::Observer<VmaAllocation>;
+            static auto allocate(view::device device, const create_info& info) noexcept -> expected<heap_ptr<image_view>>;
+
+          private:
+            image_view(image_view_handle handle) noexcept;
+
+            STORMKIT_PRIVATE_ALLOCATABLE;
         };
-    }
 
-    class STORMKIT_GPU_API ImageImplementation: public GpuObjectImplementation<ImageTag, const ImageInterfaceBase::CreateInfo&> {
-      public:
-        using CreateInfo = ImageInterfaceBase::CreateInfo;
-
-        ImageImplementation(PrivateTag, view::Device&&) noexcept;
-        ~ImageImplementation() noexcept;
-
-        ImageImplementation(const ImageImplementation&) noexcept                    = delete;
-        auto operator=(const ImageImplementation&) noexcept -> ImageImplementation& = delete;
-
-        ImageImplementation(ImageImplementation&&) noexcept;
-        auto operator=(ImageImplementation&&) noexcept -> ImageImplementation&;
-
-        static auto from_existing(view::Device device, const CreateInfo& create_info, VkImage image) noexcept -> Image;
-
-        auto do_init(PrivateTag, const CreateInfo&) noexcept -> expected<void>;
-
-      protected:
-        bool m_no_delete = false;
-
-        math::uextent3  m_extent     = { 0, 0, 0 };
-        PixelFormat     m_format     = {};
-        u32             m_layers     = 0;
-        u32             m_faces      = 0;
-        u32             m_mip_levels = 0;
-        ImageType       m_type       = {};
-        ImageCreateFlag flags_      = {};
-        SampleCountFlag m_samples    = {};
-        ImageUsageFlag  m_usages     = {};
-
-        vk::Owned<VmaAllocation> m_vma_allocation = { cmonadic::discard() };
-
-        friend class view::ImageImplementation;
-    };
-
-    namespace view {
-        class ImageImplementation: public GpuObjectViewImplementation<ImageTag> {
+        class STORMKIT_GPU_API sampler: public owned<sampler_trait> {
           public:
-            ImageImplementation(const gpu::Image&) noexcept;
-            template<cmeta::IsContainerOrPointerOf<gpu::Image> TContainerOrPointer>
-            ImageImplementation(const TContainerOrPointer&) noexcept;
-            ~ImageImplementation() noexcept;
+            [[nodiscard]]
+            static auto create(view::device device, const sampler_settings& settings) noexcept -> expected<sampler>;
 
-            ImageImplementation(const ImageImplementation&) noexcept;
-            auto operator=(const ImageImplementation&) noexcept -> ImageImplementation&;
+            [[nodiscard]]
+            static auto allocate(view::device device, const sampler_settings& settings) noexcept -> expected<heap_ptr<sampler>>;
 
-            ImageImplementation(ImageImplementation&&) noexcept;
-            auto operator=(ImageImplementation&&) noexcept -> ImageImplementation&;
+          private:
+            sampler(sampler_handle handle) noexcept;
 
-          protected:
-            math::uextent3 m_extent     = { 0, 0, 0 };
-            PixelFormat    m_format     = {};
-            u32            m_layers     = 0;
-            u32            m_faces      = 0;
-            u32            m_mip_levels = 0;
-            ImageType      m_type       = {};
-            STORMKIT_PUSH_WARNINGS
-#pragma clang diagnostic ignored "-Wunused-private-field"
-            ImageCreateFlag flags_ = {};
-            STORMKIT_POP_WARNINGS
-            SampleCountFlag m_samples = {};
-            ImageUsageFlag  m_usages  = {};
-
-            vk::Observer<VmaAllocation> m_vma_allocation = VK_NULL_HANDLE;
+            STORMKIT_PRIVATE_ALLOCATABLE;
         };
-    } // namespace view
 
-    struct ImageViewInterfaceBase {
-        struct CreateInfo {
-            view::Image           image;
-            ImageViewType         type              = ImageViewType::T2D;
-            ImageSubresourceRange subresource_range = {};
+        struct imagememory_barrier {
+            access_flag src;
+            access_flag dst;
+
+            image_layout old_layout;
+            image_layout new_layout;
+
+            u32 src_queue_family_index = queue_family_ignored;
+            u32 dst_queue_family_index = queue_family_ignored;
+
+            view::image             image;
+            image_subresource_range range;
         };
-    };
-
-    export template<typename Base>
-    class ImageViewInterface: public DeviceObject<Base>, public ImageViewInterfaceBase {
-      public:
-        using CreateInfo = ImageViewInterfaceBase::CreateInfo;
-
-        using DeviceObject<Base>::DeviceObject;
-        using DeviceObject<Base>::operator=;
-        using TagType = ImageViewTag;
 
         [[nodiscard]]
-        auto type() const noexcept -> ImageViewType;
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const image& value) noexcept -> view::image;
+
         [[nodiscard]]
-        auto subresource_range() const noexcept -> const ImageSubresourceRange&;
-    };
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const view::image& value) noexcept -> view::image;
 
-    class STORMKIT_GPU_API
-      SamplerImplementation: public GpuObjectImplementation<SamplerTag, const SamplerInterfaceBase::Settings&> {
-      public:
-        using Settings = SamplerInterfaceBase::Settings;
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const image_view& value) noexcept -> view::image_view;
 
-        SamplerImplementation(PrivateTag, view::Device&&) noexcept;
-        ~SamplerImplementation() noexcept;
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const view::image_view& value) noexcept -> view::image_view;
 
-        SamplerImplementation(const SamplerImplementation&) noexcept                    = delete;
-        auto operator=(const SamplerImplementation&) noexcept -> SamplerImplementation& = delete;
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const sampler& value) noexcept -> view::sampler;
 
-        SamplerImplementation(SamplerImplementation&&) noexcept;
-        auto operator=(SamplerImplementation&&) noexcept -> SamplerImplementation&;
-
-        auto do_init(PrivateTag, const Settings&) noexcept -> expected<void>;
-
-      protected:
-        Settings m_settings = {};
-    };
-
-    namespace view {
-        class SamplerImplementation: public GpuObjectViewImplementation<SamplerTag> {
-          public:
-            using Settings = SamplerInterfaceBase::Settings;
-
-            SamplerImplementation(const gpu::Sampler&) noexcept;
-            template<cmeta::IsContainerOrPointerOf<gpu::Sampler> TContainerOrPointer>
-            SamplerImplementation(const TContainerOrPointer&) noexcept;
-            ~SamplerImplementation() noexcept;
-
-            SamplerImplementation(const SamplerImplementation&) noexcept;
-            auto operator=(const SamplerImplementation&) noexcept -> SamplerImplementation&;
-
-            SamplerImplementation(SamplerImplementation&&) noexcept;
-            auto operator=(SamplerImplementation&&) noexcept -> SamplerImplementation&;
-
-          protected:
-            Settings m_settings;
-        };
-    } // namespace view
-
-    class STORMKIT_GPU_API
-      ImageViewImplementation: public GpuObjectImplementation<ImageViewTag, const ImageViewInterfaceBase::CreateInfo&> {
-      public:
-        using CreateInfo = ImageViewInterfaceBase::CreateInfo;
-
-        ImageViewImplementation(PrivateTag, view::Device&&) noexcept;
-        ~ImageViewImplementation() noexcept;
-
-        ImageViewImplementation(const ImageViewImplementation&) noexcept                    = delete;
-        auto operator=(const ImageViewImplementation&) noexcept -> ImageViewImplementation& = delete;
-
-        ImageViewImplementation(ImageViewImplementation&&) noexcept;
-        auto operator=(ImageViewImplementation&&) noexcept -> ImageViewImplementation&;
-
-        auto do_init(PrivateTag, const CreateInfo&) noexcept -> expected<void>;
-
-      protected:
-        ImageViewType         m_type              = {};
-        ImageSubresourceRange m_subresource_range = {};
-    };
-
-    namespace view {
-        class ImageViewImplementation: public GpuObjectViewImplementation<ImageViewTag> {
-          public:
-            ImageViewImplementation(const gpu::ImageView&) noexcept;
-            template<cmeta::IsContainerOrPointerOf<gpu::ImageView> TContainerOrPointer>
-            ImageViewImplementation(const TContainerOrPointer&) noexcept;
-            ~ImageViewImplementation() noexcept;
-
-            ImageViewImplementation(const ImageViewImplementation&) noexcept;
-            auto operator=(const ImageViewImplementation&) noexcept -> ImageViewImplementation&;
-
-            ImageViewImplementation(ImageViewImplementation&&) noexcept;
-            auto operator=(ImageViewImplementation&&) noexcept -> ImageViewImplementation&;
-
-          protected:
-            ImageViewType         m_type              = {};
-            ImageSubresourceRange m_subresource_range = {};
-        };
-    } // namespace view
-
-    export {
-        struct ImageMemoryBarrier {
-            AccessFlag src;
-            AccessFlag dst;
-
-            ImageLayout old_layout;
-            ImageLayout new_layout;
-
-            u32 src_queue_family_index = QUEUE_FAMILY_IGNORED;
-            u32 dst_queue_family_index = QUEUE_FAMILY_IGNORED;
-
-            view::Image           image;
-            ImageSubresourceRange range;
-        };
-
-        template<core::meta::hash Ret = hash32>
-        constexpr auto hasher(const Image::CreateInfo& value) noexcept -> Ret;
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const view::sampler& value) noexcept -> view::sampler;
     }
 } // namespace stormkit::gpu
 
@@ -305,342 +242,130 @@ namespace stormkit::gpu {
 namespace stormkit::gpu {
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Base>
     STORMKIT_FORCE_INLINE
-    inline auto SamplerInterface<Base>::settings() const noexcept -> const Settings& {
-        return Base::m_settings;
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto ImageInterface<Base>::extent() const noexcept -> const math::uextent3& {
-        return Base::m_extent;
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto ImageInterface<Base>::format() const noexcept -> PixelFormat {
-        return Base::m_format;
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto ImageInterface<Base>::type() const noexcept -> ImageType {
-        return Base::m_type;
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto ImageInterface<Base>::samples() const noexcept -> SampleCountFlag {
-        return Base::m_samples;
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto ImageInterface<Base>::layers() const noexcept -> u32 {
-        return Base::m_layers;
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto ImageInterface<Base>::faces() const noexcept -> u32 {
-        return Base::m_faces;
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto ImageInterface<Base>::mip_levels() const noexcept -> u32 {
-        return Base::m_mip_levels;
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto ImageInterface<Base>::usages() const noexcept -> ImageUsageFlag {
-        return Base::m_usages;
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto ImageInterface<Base>::allocation() const noexcept -> vk::Observer<VmaAllocation> {
-        EXPECTS(Base::m_vma_allocation != VK_NULL_HANDLE);
-        return Base::m_vma_allocation;
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto ImageViewInterface<Base>::type() const noexcept -> ImageViewType {
-        return Base::m_type;
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<typename Base>
-    STORMKIT_FORCE_INLINE
-    inline auto ImageViewInterface<Base>::subresource_range() const noexcept -> const ImageSubresourceRange& {
-        return Base::m_subresource_range;
+    constexpr auto image_interface::extent(this const auto& self) noexcept -> math::uextent3 {
+        return self.handle().payload.extent;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline SamplerImplementation::SamplerImplementation(PrivateTag, view::Device&& device) noexcept
-        : GpuObjectImplementation { std::move(device), &VolkDeviceTable::vkDestroySampler } {
+    constexpr auto image_interface::format(this const auto& self) noexcept -> pixel_format {
+        return self.handle().payload.format;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline SamplerImplementation::~SamplerImplementation() noexcept = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline SamplerImplementation::SamplerImplementation(SamplerImplementation&&) noexcept = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline auto SamplerImplementation::operator=(SamplerImplementation&&) noexcept -> SamplerImplementation& = default;
-
-    namespace view {
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline SamplerImplementation::SamplerImplementation(const gpu::Sampler& of) noexcept
-            : GpuObjectViewImplementation { of }, m_settings { of.settings() } {
-        }
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        template<cmeta::IsContainerOrPointerOf<gpu::Sampler> TContainerOrPointer>
-        STORMKIT_FORCE_INLINE
-        inline SamplerImplementation::SamplerImplementation(const TContainerOrPointer& of) noexcept
-            : SamplerImplementation { *of } {
-        }
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline SamplerImplementation::~SamplerImplementation() noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline SamplerImplementation::SamplerImplementation(const SamplerImplementation&) noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline auto SamplerImplementation::operator=(const SamplerImplementation&) noexcept -> SamplerImplementation& = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline SamplerImplementation::SamplerImplementation(SamplerImplementation&&) noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline auto SamplerImplementation::operator=(SamplerImplementation&&) noexcept -> SamplerImplementation& = default;
-    } // namespace view
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline ImageImplementation::ImageImplementation(PrivateTag, view::Device&& device) noexcept
-        : GpuObjectImplementation { std::move(device), &VolkDeviceTable::vkDestroyImage } {
+    constexpr auto image_interface::type(this const auto& self) noexcept -> image_type {
+        return self.handle().payload.type;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline ImageImplementation::~ImageImplementation() noexcept {
-        if (m_no_delete) [[unlikely]]
-            m_vk_handle = VK_NULL_HANDLE;
+    constexpr auto image_interface::samples(this const auto& self) noexcept -> sample_count_flag {
+        return self.handle().payload.samples;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline ImageImplementation::ImageImplementation(ImageImplementation&&) noexcept = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline auto ImageImplementation::operator=(ImageImplementation&&) noexcept -> ImageImplementation& = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    inline auto ImageImplementation::from_existing(view::Device device, const CreateInfo& create_info, VkImage vk_image) noexcept
-      -> Image {
-        auto image         = Image { NamedConstructor::PRIVATE, std::move(device) };
-        image.m_extent     = create_info.extent;
-        image.m_format     = create_info.format;
-        image.m_layers     = create_info.layers;
-        image.m_faces      = 1;
-        image.m_mip_levels = create_info.mip_levels;
-        image.m_type       = create_info.type;
-        image.flags_      = create_info.flags;
-        image.m_samples    = create_info.samples;
-        image.m_usages     = create_info.usages;
-
-        image.m_vma_allocation = { core::monadic::noop() };
-        image.m_vk_handle      = std::move(vk_image);
-        image.m_no_delete      = true;
-
-        return image;
-    }
-
-    namespace view {
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline ImageImplementation::ImageImplementation(const gpu::Image& of) noexcept
-            : GpuObjectViewImplementation { of },
-              m_extent { of.extent() },
-              m_format { of.format() },
-              m_layers { of.layers() },
-              m_faces { of.faces() },
-              m_mip_levels { of.mip_levels() },
-              m_type { of.type() },
-              flags_ { of.flags_ },
-              m_samples { of.samples() },
-              m_usages { of.usages() } {
-            if (not of.m_no_delete) m_vma_allocation = of.allocation();
-        }
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        template<cmeta::IsContainerOrPointerOf<gpu::Image> TContainerOrPointer>
-        STORMKIT_FORCE_INLINE
-        inline ImageImplementation::ImageImplementation(const TContainerOrPointer& of) noexcept
-            : ImageImplementation { *of } {
-        }
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline ImageImplementation::~ImageImplementation() noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline ImageImplementation::ImageImplementation(const ImageImplementation&) noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline auto ImageImplementation::operator=(const ImageImplementation&) noexcept -> ImageImplementation& = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline ImageImplementation::ImageImplementation(ImageImplementation&&) noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline auto ImageImplementation::operator=(ImageImplementation&&) noexcept -> ImageImplementation& = default;
-    } // namespace view
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline ImageViewImplementation::ImageViewImplementation(PrivateTag, view::Device&& device) noexcept
-        : GpuObjectImplementation { std::move(device), &VolkDeviceTable::vkDestroyImageView } {
+    constexpr auto image_interface::layers(this const auto& self) noexcept -> u32 {
+        return self.handle().payload.layers;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline ImageViewImplementation::~ImageViewImplementation() noexcept = default;
+    constexpr auto image_interface::faces(this const auto& self) noexcept -> u32 {
+        return self.handle().payload.faces;
+    }
 
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline ImageViewImplementation::ImageViewImplementation(ImageViewImplementation&&) noexcept = default;
+    constexpr auto image_interface::mip_levels(this const auto& self) noexcept -> u32 {
+        return self.handle().payload.mip_levels;
+    }
 
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline auto ImageViewImplementation::operator=(ImageViewImplementation&&) noexcept -> ImageViewImplementation& = default;
-
-    namespace view {
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline ImageViewImplementation::ImageViewImplementation(const gpu::ImageView& of) noexcept
-            : GpuObjectViewImplementation { of }, m_type { of.type() }, m_subresource_range { of.subresource_range() } {
-        }
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        template<cmeta::IsContainerOrPointerOf<gpu::ImageView> TContainerOrPointer>
-        STORMKIT_FORCE_INLINE
-        inline ImageViewImplementation::ImageViewImplementation(const TContainerOrPointer& of) noexcept
-            : ImageViewImplementation { *of } {
-        }
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline ImageViewImplementation::~ImageViewImplementation() noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline ImageViewImplementation::ImageViewImplementation(const ImageViewImplementation&) noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline auto ImageViewImplementation::operator=(const ImageViewImplementation&) noexcept
-          -> ImageViewImplementation& = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline ImageViewImplementation::ImageViewImplementation(ImageViewImplementation&&) noexcept = default;
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        STORMKIT_FORCE_INLINE
-        inline auto ImageViewImplementation::operator=(ImageViewImplementation&&) noexcept -> ImageViewImplementation& = default;
-    } // namespace view
+    constexpr auto image_interface::usages(this const auto& self) noexcept -> image_usage_flag {
+        return self.handle().payload.usages;
+    }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<core::meta::hash Ret = hash32>
-    constexpr auto hasher(const Image::CreateInfo& create_info) noexcept -> Ret {
-        return hash(create_info.extent,
-                    create_info.format,
-                    create_info.layers,
-                    create_info.mip_levels,
-                    create_info.type,
-                    create_info.flags,
-                    create_info.samples,
-                    create_info.usages,
-                    create_info.tiling,
-                    create_info.properties);
+    STORMKIT_FORCE_INLINE
+    constexpr auto image_interface::allocation(this const auto& self) noexcept -> VmaAllocation {
+        const auto handle = self.handle();
+
+        EXPECTS(handle.payload.allocation != nullptr and handle.handle != VK_NULL_HANDLE);
+        return handle.payload.allocation;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE
+    constexpr auto image_view_interface::type(this const auto& self) noexcept -> image_view_type {
+        return self.handle().payload.type;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE
+    constexpr auto image_view_interface::subresource_range(this const auto& self) noexcept -> image_subresource_range {
+        return self.handle().payload.subresource_range;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE
+    constexpr auto sampler_interface::settings(this const auto& self) noexcept -> sampler_settings {
+        return self.handle().payload;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const image& value) noexcept -> view::image {
+        return view::image { value };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const view::image& value) noexcept -> view::image {
+        return value;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const image_view& value) noexcept -> view::image_view {
+        return view::image_view { value };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const view::image_view& value) noexcept -> view::image_view {
+        return value;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const sampler& value) noexcept -> view::sampler {
+        return view::sampler { value };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const view::sampler& value) noexcept -> view::sampler {
+        return value;
     }
 } // namespace stormkit::gpu
