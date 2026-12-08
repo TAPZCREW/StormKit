@@ -771,6 +771,8 @@ namespace stormkit { inline namespace core {
     template<usize N, typename CharT>
     STORMKIT_FORCE_INLINE
     constexpr static_string<N, CharT>::operator string_view_type() const noexcept {
-        return string_view_type { stdr::data(data_), static_size };
+        auto len = 0uz;
+        while (len < static_size and data_[len] != CharT {}) ++len;
+        return string_view_type { stdr::data(data_), len };
     }
 }} // namespace stormkit::core
