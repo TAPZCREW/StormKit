@@ -23,6 +23,8 @@ import :common.window_base;
 import :linux.wayland;
 import :linux.wayland.context;
 
+namespace stdfs = std::filesystem;
+
 export {
     namespace stormkit::wsi::linux::wayland {
         class window: public stormkit::wsi::common::window_base {
@@ -50,6 +52,10 @@ export {
             auto fill_framebuffer(array_view<const ucolor_rgb> colors) noexcept -> void;
 
             auto set_title(string&& title) noexcept -> void;
+            [[nodiscard]]
+            auto set_icon(const stdfs::path& path) noexcept -> core::system_result<void>;
+            [[nodiscard]]
+            auto set_icon(u16 resource_id) noexcept -> core::system_result<void>;
             auto set_extent(const math::uextent2& extent) noexcept -> void;
             auto set_fullscreen(bool fullscreen) noexcept -> void;
 

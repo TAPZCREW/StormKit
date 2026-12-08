@@ -32,8 +32,9 @@ import :linux.wayland.context;
 import :linux.wayland.input;
 import :linux.wayland.log;
 
-namespace stdr = std::ranges;
-namespace stdv = std::views;
+namespace stdr  = std::ranges;
+namespace stdv  = std::views;
+namespace stdfs = std::filesystem;
 
 namespace stormkit::wsi::linux::wayland {
     namespace wl {
@@ -417,6 +418,20 @@ namespace stormkit::wsi::linux::wayland {
     /////////////////////////////////////
     auto window::show_virtual_keyboard(bool) noexcept -> void {
         elog("wayland::window::show_virtual_keyboard isn't yet implemented");
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto window::set_icon(const stdfs::path&) noexcept -> core::system_result<void> {
+        elog("wayland::window::set_icon isn't yet implemented");
+        return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto window::set_icon(u16) noexcept -> core::system_result<void> {
+        elog("wayland::window::set_icon isn't yet implemented");
+        return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
     }
 
     /////////////////////////////////////

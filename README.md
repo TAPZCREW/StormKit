@@ -1,8 +1,8 @@
 # StormKit
 
-<p align="center">
+<div align="center">
   <img src="icons/icon.png" alt="Logo StormKit" width="200" height="200"/>
-</p>
+</div>
 
 <div align="center">
   <img src="https://img.shields.io/badge/License-LGPLv3-blue.svg" alt="Logo StormKit" href="https://opensource.org/licenses/lgpl-3-0"/>

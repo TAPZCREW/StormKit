@@ -8,6 +8,8 @@ import stormkit;
 
 #include <stormkit/main/main_macro.hpp>
 
+#include "icon_id.hpp"
+
 using namespace stormkit;
 using namespace stormkit::literals;
 using namespace std::literals;
@@ -19,6 +21,11 @@ constexpr auto LOG_MODULE = log::module { "framebuffer" };
 template<class... Ts>
 inline auto ilog(std::format_string<Ts...> format, Ts&&... args) noexcept -> void {
     LOG_MODULE.ilog(std::move(format), std::forward<Ts>(args)...);
+}
+
+template<class... Ts>
+inline auto elog(std::format_string<Ts...> format, Ts&&... args) noexcept -> void {
+    LOG_MODULE.elog(std::move(format), std::forward<Ts>(args)...);
 }
 
 auto update_pixels(stormkit::thread_pool& pool, dynarray<ucolor_rgb>& pixels, const auto& extent) noexcept {
@@ -66,6 +73,7 @@ auto main(array_view<const string_view> args) -> int {
     ilog("{}", monitors);
 
     auto window = wsi::window::open("Hello world", { 800_u32, 600_u32 }, wsi::window_flag::resizeable);
+    if (auto res = window.set_icon(STORMKIT_EXAMPLE_WINDOW_ICON_ID); not res) elog("Failed to set window icon: {}", res.error());
     ilog("wm: {}", window.wm());
 
     auto pool   = core::thread_pool {};

@@ -38,6 +38,8 @@ namespace impl = stormkit::wsi::ios;
 
 using namespace std::literals;
 
+namespace stdfs = std::filesystem;
+
 namespace stormkit::wsi {
     class window_impl: public impl::window {
       public:
@@ -123,6 +125,18 @@ namespace stormkit::wsi {
     /////////////////////////////////////
     auto window::set_title(string&& title) noexcept -> void {
         m_impl->set_title(std::move(title));
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto window::set_icon(const stdfs::path& path) noexcept -> core::system_result<void> {
+        return m_impl->set_icon(path);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto window::set_icon(u16 resource_id) noexcept -> core::system_result<void> {
+        return m_impl->set_icon(resource_id);
     }
 
     /////////////////////////////////////

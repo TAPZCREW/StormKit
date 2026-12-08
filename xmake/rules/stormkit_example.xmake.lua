@@ -7,6 +7,8 @@ namespace("stormkit", function()
             target:set("kind", "binary")
             target:set("languages", "cxxlatest", "clatest")
             target:add("deps", "stormkit::stormkit", "stormkit::main")
+            -- shared example headers (icon resource ids, used by icon.rc and example sources)
+            target:add("includedirs", path.join("$(projectdir)", "examples/common/Windows"))
             if target:is_plat("windows") then target:add("files", "examples/common/Windows/manifest.manifest") end
             if get_config("apple_bundle") then
                 target:add("rules", "xcode.application")

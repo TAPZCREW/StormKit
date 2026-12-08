@@ -8,6 +8,8 @@ import stormkit;
 
 #include <stormkit/main/main_macro.hpp>
 
+#include "icon_id.hpp"
+
 using namespace stormkit;
 using namespace std::literals;
 
@@ -18,6 +20,11 @@ constexpr auto LOG_MODULE = log::module { "events" };
 template<class... Ts>
 inline auto ilog(std::format_string<Ts...> format, Ts&&... args) noexcept -> void {
     LOG_MODULE.ilog(std::move(format), std::forward<Ts>(args)...);
+}
+
+template<class... Ts>
+inline auto elog(std::format_string<Ts...> format, Ts&&... args) noexcept -> void {
+    LOG_MODULE.elog(std::move(format), std::forward<Ts>(args)...);
 }
 
 ////////////////////////////////////////
@@ -33,6 +40,7 @@ auto main(array_view<const string_view> args) -> int {
     ilog("{}", monitors);
 
     auto window = wsi::window::open("StormKit WSI events Example", { 800u, 600u }, wsi::window_flag::resizeable);
+    if (auto res = window.set_icon(STORMKIT_EXAMPLE_WINDOW_ICON_ID); not res) elog("Failed to set window icon: {}", res.error());
     ilog("wm: {}", window.wm());
 
     window.on<wsi::event_type::closed>([] static noexcept {

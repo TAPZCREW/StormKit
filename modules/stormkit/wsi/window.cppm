@@ -21,6 +21,8 @@ import :monitor;
 import :mouse;
 import :keyboard;
 
+namespace stdfs = std::filesystem;
+
 namespace stormkit::wsi {
     class window_impl;
 }
@@ -171,6 +173,11 @@ export {
             auto title() const noexcept -> const string&;
             auto set_title(const string& title) noexcept -> void;
             auto set_title(string&& title) noexcept -> void;
+
+            [[nodiscard]]
+            auto set_icon(const stdfs::path& path) noexcept -> core::system_result<void>;
+            [[nodiscard]]
+            auto set_icon(u16 resource_id) noexcept -> core::system_result<void>;
 
             auto set_extent(meta::in<math::uextent2> extent) noexcept -> void;
 

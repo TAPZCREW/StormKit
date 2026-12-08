@@ -40,8 +40,9 @@ import :linux.x11.xcb;
 import :linux.x11.log;
 import :linux.x11.utils;
 
-namespace stdr = std::ranges;
-namespace stdv = std::views;
+namespace stdr  = std::ranges;
+namespace stdv  = std::views;
+namespace stdfs = std::filesystem;
 
 namespace stormkit::wsi::linux::x11 {
     namespace {
@@ -632,6 +633,20 @@ namespace stormkit::wsi::linux::x11 {
     /////////////////////////////////////
     auto window::show_virtual_keyboard(bool) noexcept -> void {
         elog("x11::window::show_virtual_keyboard isn't yet implemented");
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto window::set_icon(const stdfs::path&) noexcept -> core::system_result<void> {
+        elog("x11::window::set_icon isn't yet implemented");
+        return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto window::set_icon(u16) noexcept -> core::system_result<void> {
+        elog("x11::window::set_icon isn't yet implemented");
+        return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
     }
 
     /////////////////////////////////////

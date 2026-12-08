@@ -22,8 +22,9 @@ import :win32.log;
 import :win32.keyboard;
 import :win32.mouse;
 
-namespace stdv = std::views;
-namespace stdr = std::ranges;
+namespace stdv  = std::views;
+namespace stdr  = std::ranges;
+namespace stdfs = std::filesystem;
 
 using namespace stormkit;
 
@@ -174,6 +175,11 @@ namespace stormkit::wsi::win32 {
 
         if (window_handle_) ::win32::DestroyWindow(window_handle_);
 
+        if (window_icon_) {
+            ::win32::DestroyIcon(window_icon_);
+            window_icon_ = nullptr;
+        }
+
         keyboard_states_ = {};
         mouse_states_    = {};
 
@@ -230,6 +236,53 @@ namespace stormkit::wsi::win32 {
         window_base::set_title(std::move(title));
 
         ::win32::SetWindowTextA(window_handle_, std::data(state_.title));
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto window::set_icon(const stdfs::path& path) noexcept -> core::system_result<void> {
+        const auto hicon = reinterpret_cast<
+          ::win32::HICON>(::win32::
+                            LoadImageW(nullptr, std::data(path.wstring()), ::win32::IMAGE_ICON, 0, 0, ::win32::LR_LOADFROMFILE));
+
+        if (not hicon) return std::unexpected { core::error_code::from_win32() };
+
+        if (window_icon_) ::win32::DestroyIcon(window_icon_);
+        window_icon_ = hicon;
+
+        apply_window_icon();
+        return {};
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto window::set_icon(u16 resource_id) noexcept -> core::system_result<void> {
+        const auto hicon = reinterpret_cast<
+          ::win32::HICON>(::win32::LoadImageA(::win32::GetModuleHandleA(nullptr),
+                                              ::win32::MakeIntResourceA(::win32::WORD { resource_id }),
+                                              ::win32::IMAGE_ICON,
+                                              0,
+                                              0,
+                                              0));
+
+        if (not hicon) return std::unexpected { core::error_code::from_win32() };
+
+        if (window_icon_) ::win32::DestroyIcon(window_icon_);
+        window_icon_ = hicon;
+
+        apply_window_icon();
+        return {};
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto window::apply_window_icon() noexcept -> void {
+        if (not window_handle_ or not window_icon_) return;
+
+        const auto icon_param = reinterpret_cast<::win32::LPARAM>(window_icon_);
+
+        ::win32::SendMessageA(window_handle_, ::win32::WM_SETICON, ::win32::ICON_SMALL, icon_param);
+        ::win32::SendMessageA(window_handle_, ::win32::WM_SETICON, ::win32::ICON_BIG, icon_param);
     }
 
     /////////////////////////////////////

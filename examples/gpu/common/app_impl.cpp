@@ -9,6 +9,8 @@ module;
 
 #include <stormkit/gpu/vulkan.hpp>
 
+#include "icon_id.hpp"
+
 module gpu_app;
 
 import std;
@@ -33,6 +35,8 @@ namespace base {
         m_window->on(wsi::key_down_event_cb_type { [this](u8 /*id*/, wsi::key key, char /*c*/) noexcept {
             if (key == wsi::key::escape) m_window->close();
         } });
+        if (auto res = m_window->set_icon(STORMKIT_EXAMPLE_WINDOW_ICON_ID); not res)
+            log::logger::elog("Failed to set window icon: {}", res.error());
     }
 
     ////////////////////////////////////////

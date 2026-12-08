@@ -242,6 +242,7 @@ export namespace win32 {
     using ::DeleteSynchronizationBarrier;
     using ::DeleteTimerQueueEx;
     using ::DeleteTimerQueueTimer;
+    using ::DestroyIcon;
     using ::DestroyThreadpoolEnvironment;
     using ::DestroyWindow;
     using ::DEVMODE;
@@ -359,6 +360,7 @@ export namespace win32 {
     using ::HeapValidate;
     using ::HFONT;
     using ::HGLOBAL;
+    using ::HICON;
     using ::HINSTANCE;
     using ::HINSTANCE__;
     using ::HMENU;
@@ -396,6 +398,8 @@ export namespace win32 {
     using ::K32GetModuleFileNameExW;
     using ::LARGE_INTEGER;
     using ::LeaveCriticalSection;
+    using ::LoadImageA;
+    using ::LoadImageW;
     using ::LoadLibraryA;
     using ::LoadLibraryExA;
     using ::LoadLibraryExW;
@@ -697,6 +701,8 @@ export namespace win32 {
     auto GetXButtonWPARAM(WPARAM) noexcept -> int;
 
     auto Rgb(BYTE, BYTE, BYTE) noexcept -> COLORREF;
+
+    auto MakeIntResourceA(WORD resource_id) noexcept -> LPCSTR;
 
     #pragma push_macro("INVALID_HANDLE_VALUE")
     #undef INVALID_HANDLE_VALUE
@@ -1986,6 +1992,32 @@ export namespace win32 {
     #pragma pop_macro("HOVER_DEFAULT")
       = HOVER_DEFAULT;
 
+    #pragma push_macro("ICON_BIG")
+    #undef ICON_BIG
+    inline constexpr auto ICON_BIG
+    #pragma pop_macro("ICON_BIG")
+      = ICON_BIG;
+    #pragma push_macro("ICON_SMALL")
+    #undef ICON_SMALL
+    inline constexpr auto ICON_SMALL
+    #pragma pop_macro("ICON_SMALL")
+      = ICON_SMALL;
+    #pragma push_macro("IMAGE_ICON")
+    #undef IMAGE_ICON
+    inline constexpr auto IMAGE_ICON
+    #pragma pop_macro("IMAGE_ICON")
+      = IMAGE_ICON;
+    #pragma push_macro("LR_DEFAULTSIZE")
+    #undef LR_DEFAULTSIZE
+    inline constexpr auto LR_DEFAULTSIZE
+    #pragma pop_macro("LR_DEFAULTSIZE")
+      = LR_DEFAULTSIZE;
+    #pragma push_macro("LR_LOADFROMFILE")
+    #undef LR_LOADFROMFILE
+    inline constexpr auto LR_LOADFROMFILE
+    #pragma pop_macro("LR_LOADFROMFILE")
+      = LR_LOADFROMFILE;
+
     #pragma push_macro("BI_RGB")
     #undef BI_RGB
     inline constexpr auto BI_RGB
@@ -2134,6 +2166,11 @@ export namespace win32 {
     inline constexpr auto WM_QUIT
     #pragma pop_macro("WM_QUIT")
       = WM_QUIT;
+    #pragma push_macro("WM_SETICON")
+    #undef WM_SETICON
+    inline constexpr auto WM_SETICON
+    #pragma pop_macro("WM_SETICON")
+      = WM_SETICON;
     #pragma push_macro("WM_SHOWWINDOW")
     #undef WM_SHOWWINDOW
     inline constexpr auto WM_SHOWWINDOW
@@ -3501,6 +3538,13 @@ namespace win32 {
     STORMKIT_FORCE_INLINE
     inline auto Rgb(BYTE r, BYTE g, BYTE b) noexcept -> COLORREF {
         return RGB(r, g, b);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    STORMKIT_FORCE_INLINE
+    inline auto MakeIntResourceA(WORD resource_id) noexcept -> LPCSTR {
+        return reinterpret_cast<LPCSTR>(static_cast<std::uintptr_t>(resource_id));
     }
 #endif
 } // namespace win32

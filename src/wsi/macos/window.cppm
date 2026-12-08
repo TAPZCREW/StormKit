@@ -29,8 +29,9 @@ import stormkit.wsi;
 
 import :common.window_base;
 
-namespace stdr = std::ranges;
-namespace stdv = std::views;
+namespace stdr  = std::ranges;
+namespace stdv  = std::views;
+namespace stdfs = std::filesystem;
 
 export namespace stormkit::wsi::macos {
     class window: public ::stormkit::wsi::common::window_base {
@@ -101,6 +102,10 @@ export namespace stormkit::wsi::macos {
         auto set_title(string&& title) noexcept -> void {
             if (window_base::set_title(std::move(title))) { window_->setTitle(swift::String { state_.title }); }
         }
+
+        auto set_icon([[maybe_unused]] const stdfs::path& path) noexcept -> core::system_result<void> { return {}; }
+
+        auto set_icon([[maybe_unused]] u16 resource_id) noexcept -> core::system_result<void> { return {}; }
 
         auto set_extent([[maybe_unused]] const math::uextent2& extent) noexcept -> void {}
 
