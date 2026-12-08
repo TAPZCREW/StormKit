@@ -2,8 +2,11 @@
 
 <p align="center">
   <img src="icons/icon.png" alt="Logo StormKit" width="200" height="200"/>
-  <img src="https://img.shields.io/badge/License-LGPLv3-blue.svg" alt="Logo StormKit" href="https://opensource.org/licenses/lgpl-3-0"/>
 </p>
+
+<div align="center">
+  <img src="https://img.shields.io/badge/License-LGPLv3-blue.svg" alt="Logo StormKit" href="https://opensource.org/licenses/lgpl-3-0"/>
+</div>
 
 <h2 align="center"><em>My personal C++ toolkit</em></h2>
 
