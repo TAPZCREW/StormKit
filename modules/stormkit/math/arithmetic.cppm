@@ -178,8 +178,8 @@ namespace stormkit::math {
     template<meta::floating_point T>
     STORMKIT_CONST STORMKIT_FORCE_INLINE
     constexpr auto scale(T x, T rmin, T rmax, T tmin, T tmax) noexcept -> T {
-        if (x < rmin) return rmin;
-        if (x > rmax) return rmax;
+        if (x < rmin) return tmin;
+        if (x > rmax) return tmax;
         return ((x - rmin) * (tmax - tmin) / (rmax - rmin)) + tmin;
     }
 
