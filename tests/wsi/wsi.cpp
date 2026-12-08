@@ -120,8 +120,8 @@ namespace {
                 m.scale_factor = 2u;
                 m.extents.emplace_back(math::uextent2 { 1920u, 1080u });
 
-                const std::string_view prefix { "[monitor name: test_monitor, flags: monitor::flag::none" };
-                const auto             str = std::format("{}", m);
+                const std::string_view prefix = "[monitor name: test_monitor, flags: monitor::flag::none";
+                const auto             str    = std::format("{}", m);
                 EXPECTS(std::ranges::starts_with(str, prefix));
                 EXPECTS(str.contains("scale_factor: 2"));
             } },
@@ -130,13 +130,15 @@ namespace {
 #if STORMKIT_OS_IS_WINDOWS
                 EXPECTS(wsi::wm() == wsi::window_manager::win32);
 
-                const std::array<std::string_view, 1> args { "--x11" };
+                const std::string_view                arg = "--x11";
+                const std::array<std::string_view, 1> args { arg };
                 wsi::parse_args(args);
                 EXPECTS(wsi::wm() == wsi::window_manager::win32);
 #elif STORMKIT_OS_IS_LINUX
                 EXPECTS((wsi::wm() == wsi::window_manager::x11 or wsi::wm() == wsi::window_manager::wayland));
 
-                const std::array<std::string_view, 1> args { "--x11" };
+                const std::string_view                arg = "--x11";
+                const std::array<std::string_view, 1> args { arg };
                 wsi::parse_args(args);
                 EXPECTS(wsi::wm() == wsi::window_manager::x11);
 #elif STORMKIT_OS_IS_MACOS
