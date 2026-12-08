@@ -1,8 +1,11 @@
+# StormKit
+
 <p align="center">
   <img src="icons/icon.png" alt="Logo StormKit" width="200" height="200"/>
 </p>
 
 <h2 align="center"><em>My personal C++ toolkit</em></h2>
+
 [![License](https://img.shields.io/badge/License-LGPLv3-blue.svg)](https://opensource.org/licenses/lgpl-3-0)
 
 ### Project Health
@@ -15,10 +18,7 @@
 | Windows | [![Windows](https://github.com/TapzCrew/StormKit/actions/workflows/windows.yml/badge.svg)](https://github.com/TapzCrew/StormKit/actions/workflows/windows.yml)
 | macOS   | [![macOS](https://github.com/TapzCrew/StormKit/actions/workflows/macos.yml/badge.svg)](https://github.com/TapzCrew/StormKit/actions/workflows/macos.yml)                                                                   |
 
-
 ---
-
-# StormKit
 
 StormKit is my personal C++ toolkit.
 
@@ -33,6 +33,3 @@ StormKit is my personal C++ toolkit.
 | Windows | [![Windows](https://github.com/TapzCrew/StormKit/actions/workflows/windows.yml/badge.svg)](https://github.com/TapzCrew/StormKit/actions/workflows/windows.yml)
 | macOS   | [![macOS](https://github.com/TapzCrew/StormKit/actions/workflows/macos.yml/badge.svg)](https://github.com/TapzCrew/StormKit/actions/workflows/macos.yml)                                                                   |
 
-### Project Activity
-
-![Alt](https://repobeats.axiom.co/api/embed/b7297b68575a4f2dd77c7464e3ee74bce9b68bdc.svg "Repobeats analytics image")
