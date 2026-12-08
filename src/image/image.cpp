@@ -516,7 +516,7 @@ namespace stormkit::image {
                                                        m_data.extent->height,
                                                        m_data.extent->depth)) {
             const auto inv_z  = m_data.extent->depth - 1u - z;
-            auto       output = new_image.pixel({ x, z, inv_z }, layer, face, mip);
+            auto       output = new_image.pixel({ x, y, inv_z }, layer, face, mip);
 
             stdr::copy(pixel({ x, y, z }, layer, face, mip), stdr::begin(output));
         }
