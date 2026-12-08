@@ -17,7 +17,11 @@ import stormkit.core.hash;
 import stormkit.core.ranges;
 import stormkit.core.types;
 import stormkit.core.typesafe;
+import stormkit.core.containers.accessor;
 import stormkit.core.string.format;
+
+import stormkit.math.arithmetic;
+import stormkit.math.linear.vector;
 
 namespace cmeta = stormkit::core::meta;
 
@@ -26,208 +30,146 @@ using namespace std::literals;
 
 namespace stdr = std::ranges;
 
-export {
-    namespace stormkit::math {
-        template<core::meta::arithmetic T, usize N>
-        struct extent;
+export namespace stormkit::math {
+    template<typename Storage_type, cmeta::arithmetic T>
+    struct extent_width_accessor {
+        element_accessor<Storage_type, T, 0> width;
+    };
 
-        template<core::meta::arithmetic T>
-        struct alignas(array<T, 2>) extent<T, 2> {
-            using value_type    = T;
-            using ordering_type = meta::arithmetic_ordering_type<T>;
-            using size_type     = usize;
+    template<typename Storage_type, cmeta::arithmetic T>
+    struct extent_height_accessor {
+        element_accessor<Storage_type, T, 1> height;
+    };
 
-            static constexpr auto RANK = size_type { 2 };
+    template<typename Storage_type, cmeta::arithmetic T>
+    struct extent_depth_accessor {
+        element_accessor<Storage_type, T, 2> depth;
+    };
 
-            value_type width  = 0;
-            value_type height = 0;
+    template<cmeta::arithmetic T, usize N>
+    struct extent;
+} // namespace stormkit::math
 
-            template<typename Self>
-            constexpr auto operator[](this Self& self, size_type index) noexcept -> cmeta::forward_const_to<Self, value_type>&;
-        };
+namespace stormkit::math {
+    template<cmeta::arithmetic T>
+    using extent2_base = vec_base<T,
+                                  2,
+                                  cmeta::bind_back<extent_width_accessor, T>::template type,
+                                  cmeta::bind_back<extent_height_accessor, T>::template type>;
 
-        template<core::meta::arithmetic T>
-        using extent2 = extent<T, 2>;
+    template<cmeta::arithmetic T>
+    using extent3_base = vec_base<T,
+                                  3,
+                                  cmeta::bind_back<extent_width_accessor, T>::template type,
+                                  cmeta::bind_back<extent_height_accessor, T>::template type,
+                                  cmeta::bind_back<extent_depth_accessor, T>::template type>;
+} // namespace stormkit::math
 
-        using fextent2 = extent2<f32>;
-        using uextent2 = extent2<u32>;
-        using iextent2 = extent2<i32>;
+export namespace stormkit::math {
+    template<cmeta::arithmetic T>
+    struct extent<T, 2>: extent2_base<T> {
+        using value_type    = extent2_base<T>::value_type;
+        using ordering_type = cmeta::arithmetic_ordering_type<T>;
+        using size_type     = extent2_base<T>::size_type;
+        using extent2_base<T>::operator->;
 
-        template<core::meta::arithmetic T>
-        struct alignas(array<T, 3>) extent<T, 3> {
-            using value_type    = T;
-            using ordering_type = meta::arithmetic_ordering_type<T>;
-            using size_type     = usize;
+        static constexpr auto RANK = size_type { 2 };
+    };
 
-            static constexpr auto RANK = size_type { 3 };
+    template<cmeta::arithmetic T>
+    using extent2 = extent<T, 2>;
 
-            value_type width  = 0;
-            value_type height = 0;
-            value_type depth  = 1;
+    using fextent2 = extent2<f32>;
+    using uextent2 = extent2<u32>;
+    using iextent2 = extent2<i32>;
 
-            template<typename Self>
-            constexpr auto operator[](this Self& self, size_type index) noexcept -> cmeta::forward_const_to<Self, value_type>&;
-        };
+    template<cmeta::arithmetic T>
+    struct extent<T, 3>: extent3_base<T> {
+        using value_type    = extent3_base<T>::value_type;
+        using ordering_type = cmeta::arithmetic_ordering_type<T>;
+        using size_type     = extent3_base<T>::size_type;
+        using extent3_base<T>::operator->;
 
-        template<core::meta::arithmetic T>
-        using extent3 = extent<T, 3>;
+        static constexpr auto RANK = size_type { 3 };
+    };
 
-        using fextent3 = extent3<f32>;
-        using uextent3 = extent3<u32>;
-        using iextent3 = extent3<i32>;
+    template<cmeta::arithmetic T>
+    using extent3 = extent<T, 3>;
 
-        template<core::meta::arithmetic T>
-        extent(T, T) -> extent<T, 2>;
+    using fextent3 = extent3<f32>;
+    using uextent3 = extent3<u32>;
+    using iextent3 = extent3<i32>;
 
-        template<core::meta::arithmetic T>
-        extent(T, T, T) -> extent<T, 3>;
+    template<cmeta::arithmetic T>
+    extent(T, T) -> extent<T, 2>;
 
-        namespace meta {
-            template<typename T>
-            concept is_extent = cmeta::specialization_of_nttp_tv<T, extent>;
+    template<cmeta::arithmetic T>
+    extent(T, T, T) -> extent<T, 3>;
 
-            template<typename T>
-            concept is_extent2 = is_extent<T> and requires(T) { requires T::RANK == cmeta::size_type<T> { 2 }; };
+    namespace meta {
+        template<typename T>
+        concept is_extent = cmeta::specialization_of_nttp_tv<T, extent>;
 
-            template<typename T>
-            concept is_extent3 = is_extent<T> and requires(T) { requires T::RANK == cmeta::size_type<T> { 3 }; };
-        } // namespace meta
+        template<typename T>
+        concept is_extent2 = is_extent<T> and requires(T) { requires T::RANK == cmeta::size_type<T> { 2 }; };
 
-        template<meta::is_extent Extent>
-        [[nodiscard]]
-        constexpr auto operator<=>(const Extent& first, const Extent& second) noexcept -> typename Extent::ordering_type;
+        template<typename T>
+        concept is_extent3 = is_extent<T> and requires(T) { requires T::RANK == cmeta::size_type<T> { 3 }; };
+    } // namespace meta
 
-        template<meta::is_extent Extent>
-        [[nodiscard]]
-        constexpr auto operator==(const Extent& first, const Extent& second) noexcept -> bool;
+    template<meta::is_extent Extent>
+    [[nodiscard]]
+    constexpr auto operator<=>(const Extent& first, const Extent& second) noexcept -> typename Extent::ordering_type;
 
-        template<meta::is_extent Extent>
-        [[nodiscard]]
-        constexpr auto operator*(const Extent& extent, typename Extent::value_type factor) noexcept -> Extent;
+    template<meta::is_extent Extent>
+    [[nodiscard]]
+    constexpr auto operator==(const Extent& first, const Extent& second) noexcept -> bool;
 
-        template<meta::is_extent Extent>
-        [[nodiscard]]
-        constexpr auto operator/(const Extent& extent, typename Extent::value_type factor) noexcept -> Extent;
+    template<meta::is_extent Extent>
+    [[nodiscard]]
+    constexpr auto operator*(const Extent& extent, typename Extent::value_type factor) noexcept -> Extent;
 
-        template<meta::is_extent Extent>
-        [[nodiscard]]
-        constexpr auto operator*=(Extent& extent, typename Extent::value_type factor) noexcept -> Extent&;
+    template<meta::is_extent Extent>
+    [[nodiscard]]
+    constexpr auto operator/(const Extent& extent, typename Extent::value_type factor) noexcept -> Extent;
 
-        template<meta::is_extent Extent>
-        [[nodiscard]]
-        constexpr auto operator/=(Extent& extent, typename Extent::value_type factor) noexcept -> Extent&;
+    template<meta::is_extent Extent>
+    [[nodiscard]]
+    constexpr auto operator*=(Extent& extent, typename Extent::value_type factor) noexcept -> Extent&;
 
-        template<typename CharT, cmeta::arithmetic T>
-        constexpr auto tag_invoke(format_as_fn<CharT>, const extent2<T>& matrix, cmeta::format_context auto& ctx) noexcept
-          -> decltype(ctx.out());
+    template<meta::is_extent Extent>
+    [[nodiscard]]
+    constexpr auto operator/=(Extent& extent, typename Extent::value_type factor) noexcept -> Extent&;
 
-        template<typename CharT, cmeta::arithmetic T>
-        constexpr auto tag_invoke(format_as_fn<CharT>, const extent3<T>& matrix, cmeta::format_context auto& ctx) noexcept
-          -> decltype(ctx.out());
+    template<typename CharT, cmeta::arithmetic T>
+    constexpr auto tag_invoke(format_as_fn<CharT>, const extent2<T>& matrix, cmeta::format_context auto& ctx) noexcept
+      -> decltype(ctx.out());
 
-        template<meta::is_extent To, meta::is_extent From>
-        constexpr auto tag_invoke(as_fn<To>, const From& extent, source_location_arg = std::source_location::current()) noexcept
-          -> To;
-    } // namespace stormkit::math
-}
+    template<typename CharT, cmeta::arithmetic T>
+    constexpr auto tag_invoke(format_as_fn<CharT>, const extent3<T>& matrix, cmeta::format_context auto& ctx) noexcept
+      -> decltype(ctx.out());
+
+    template<meta::is_extent To, meta::is_extent From>
+    constexpr auto tag_invoke(as_fn<To>, const From& extent, source_location_arg = std::source_location::current()) noexcept
+      -> To;
+} // namespace stormkit::math
+
+export template<stormkit::math::meta::is_extent Extent>
+inline constexpr auto std::format_kind<Extent> = std::range_format::disabled;
+
+export template<cmeta::arithmetic T, stormkit::usize N>
+struct std::tuple_size<stormkit::math::extent<T, N>>: std::integral_constant<stormkit::usize, N> {};
+
+export template<stormkit::usize Index, cmeta::arithmetic T, stormkit::usize N>
+struct std::tuple_element<Index, stormkit::math::extent<T, N>> {
+    using type = T;
+};
 
 ////////////////////////////////////////////////////////////////////
 ///                      IMPLEMENTATION                          ///
 ////////////////////////////////////////////////////////////////////
 
 namespace stormkit::math {
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<core::meta::arithmetic T>
-    template<typename Self>
-    STORMKIT_FORCE_INLINE
-    constexpr auto extent<T, 2>::operator[](this Self& self, size_type index) noexcept
-      -> cmeta::forward_const_to<Self, value_type>& {
-        EXPECTS(index < 2);
-
-        static constexpr auto accessors = std::array { &extent2<T>::width, &extent2<T>::height };
-
-        return std::forward_like<Self&>(self.*accessors[index]);
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    template<core::meta::arithmetic T>
-    template<typename Self>
-    STORMKIT_FORCE_INLINE
-    constexpr auto extent<T, 3>::operator[](this Self& self, size_type index) noexcept
-      -> cmeta::forward_const_to<Self, value_type>& {
-        EXPECTS(index < 3);
-
-        static constexpr auto accessors = std::array { &extent3<T>::width, &extent3<T>::height, &extent3<T>::depth };
-
-        return std::forward_like<Self&>(self.*accessors[index]);
-    }
-
-    // /////////////////////////////////////
-    // /////////////////////////////////////
-    // template<core::meta::arithmetic T>
-    // template<usize NEW_RANK>
-    // STORMKIT_PURE
-    // constexpr auto extent<T, 2>::to() const noexcept -> extent<T, NEW_RANK> {
-    //     using Out        = extent<value_type, NEW_RANK>;
-    //     using Array      = array<value_type, RANK>;
-    //     using OtherArray = array<typename Out::value_type, Out::RANK>;
-
-    //    auto out = Out {};
-
-    //    auto& values       = *std::bit_cast<Array*>(this);
-    //    auto& other_values = *std::bit_cast<OtherArray*>(&out);
-
-    //    if constexpr (NEW_RANK > RANK) {
-    //        stdr::copy(values, stdr::begin(other_values));
-    //    } else
-    //        stdr::copy_n(stdr::begin(values), NEW_RANK, stdr::begin(other_values));
-
-    //    return out;
-    // }
-
-    // /////////////////////////////////////
-    // /////////////////////////////////////
-    // template<core::meta::arithmetic T>
-    // template<core::meta::arithmetic U>
-    // STORMKIT_PURE
-    // constexpr auto extent<T, 3>::narrow_to() const noexcept -> extent<U, 3> {
-    //     return { .width = narrow<U>(width), .height = narrow<U>(height), .depth = narrow<U>(depth) };
-    // }
-
-    // /////////////////////////////////////
-    // /////////////////////////////////////
-    // template<core::meta::arithmetic T>
-    // template<core::meta::arithmetic U>
-    // STORMKIT_PURE
-    // constexpr auto extent<T, 3>::to(const std::source_location& location) const noexcept -> extent<U, 3> {
-    //     return { .width = as<U>(width, location), .height = as<U>(height, location), .depth = as<U>(depth, location) };
-    // }
-
-    // /////////////////////////////////////
-    // /////////////////////////////////////
-    // template<core::meta::arithmetic T>
-    // template<usize NEW_RANK>
-    // STORMKIT_PURE
-    // constexpr auto extent<T, 3>::to() const noexcept -> extent<T, NEW_RANK> {
-    //     using Out        = extent<value_type, NEW_RANK>;
-    //     using Array      = array<value_type, RANK>;
-    //     using OtherArray = array<typename Out::value_type, Out::RANK>;
-
-    //    auto out = Out {};
-
-    //    auto& values       = *std::bit_cast<Array*>(this);
-    //    auto& other_values = *std::bit_cast<OtherArray*>(&out);
-
-    //    if constexpr (NEW_RANK > RANK) {
-    //        stdr::copy(values, stdr::begin(other_values));
-    //    } else
-    //        stdr::copy_n(stdr::begin(values), NEW_RANK, stdr::begin(other_values));
-
-    //    return out;
-    // }
-
     /////////////////////////////////////
     /////////////////////////////////////
     template<meta::is_extent Extent>
@@ -276,8 +218,6 @@ namespace stormkit::math {
     /////////////////////////////////////
     template<meta::is_extent Extent>
     constexpr auto operator*=(Extent& extent, typename Extent::value_type factor) noexcept -> Extent& {
-        using value_type = cmeta::value_type<Extent>;
-
         for (auto i : range(Extent::RANK)) extent[i] *= factor;
 
         return extent;
@@ -287,8 +227,6 @@ namespace stormkit::math {
     /////////////////////////////////////
     template<meta::is_extent Extent>
     constexpr auto operator/=(Extent& extent, typename Extent::value_type factor) noexcept -> Extent& {
-        using value_type = cmeta::value_type<Extent>;
-
         for (auto i : range(Extent::RANK)) extent[i] /= factor;
 
         return extent;
@@ -300,7 +238,7 @@ namespace stormkit::math {
     STORMKIT_FORCE_INLINE
     constexpr auto tag_invoke(format_as_fn<CharT>, const extent2<T>& extent, cmeta::format_context auto& ctx) noexcept
       -> decltype(ctx.out()) {
-        return std::format_to(ctx.out(), "[extent2 .width = {}, .height = {}]", extent.width, extent.height);
+        return std::format_to(ctx.out(), "[extent2 .width = {}, .height = {}]", extent->width.value(), extent->height.value());
     }
 
     /////////////////////////////////////
@@ -310,18 +248,17 @@ namespace stormkit::math {
     constexpr auto tag_invoke(format_as_fn<CharT>, const extent3<T>& extent, cmeta::format_context auto& ctx) noexcept
       -> decltype(ctx.out()) {
         return std::format_to(ctx.out(),
-                              "[extent2 .width = {}, .height = {}, .depth = {}]",
-                              extent.width,
-                              extent.height,
-                              extent.depth);
+                              "[extent3 .width = {}, .height = {}, .depth = {}]",
+                              extent->width.value(),
+                              extent->height.value(),
+                              extent->depth.value());
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     template<meta::is_extent To, meta::is_extent From>
     constexpr auto tag_invoke(as_fn<To>, const From& extent, source_location_arg) noexcept -> To {
-        using to_value_type   = cmeta::value_type<To>;
-        using from_value_type = cmeta::value_type<From>;
+        using to_value_type = cmeta::value_type<To>;
 
         auto out = To {};
         if constexpr (To::RANK > From::RANK)
@@ -360,4 +297,16 @@ static_assert(not math::meta::is_extent2<math::fextent3>);
 static_assert(math::meta::is_extent3<math::fextent3>);
 static_assert(not math::meta::is_extent3<math::fextent2>);
 
-static_assert(as<math::iextent3>(math::fextent2 { 1.f, 2.f }).width == 1);
+static_assert(as<math::iextent3>(math::fextent2 { 1.f, 2.f })[0] == 1);
+
+constexpr auto ext2_check = math::uextent2 { 1u, 2u };
+constexpr auto ext3_check = math::uextent3 { 1u, 2u, 3u };
+
+static_assert(ext2_check->width == 1u);
+static_assert(ext2_check->height == 2u);
+static_assert(ext3_check->depth == 3u);
+
+static_assert(std::tuple_size_v<math::uextent2> == 2);
+static_assert(std::tuple_size_v<math::uextent3> == 3);
+static_assert(std::same_as<std::tuple_element_t<0, math::fextent2>, float>);
+static_assert(std::same_as<std::tuple_element_t<2, const math::iextent3>, const int>);

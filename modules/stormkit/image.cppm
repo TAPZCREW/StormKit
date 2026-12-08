@@ -115,7 +115,7 @@ export namespace stormkit::image {
         using result = core::system_result<T>;
 
         struct image_data_t {
-            math::uextent3 extent            = { .width = 0u, .height = 0u };
+            math::uextent3 extent            = { 0u, 0u };
             u32            channel_count     = 0u;
             u32            bytes_per_channel = 0u;
             u32            layers            = 1u;
@@ -313,7 +313,7 @@ namespace stormkit::image {
 
         auto&& _data = self.data(layer, face, level);
 
-        EXPECTS(index < self.m_data.extent.width * self.m_data.extent.height * self.m_data.extent.depth);
+        EXPECTS(index < as<u32>(self.m_data.extent->width) * self.m_data.extent->height * self.m_data.extent->depth);
 
         const auto block_size = self.m_data.channel_count * self.m_data.bytes_per_channel;
 
@@ -326,7 +326,9 @@ namespace stormkit::image {
     inline auto image::pixel(this Self& self, meta::in<math::uvec3> position, u32 layer, u32 face, u32 level) noexcept
       -> array_view<meta::forward_const_to<Self, byte>> {
         const auto mip_extent = self.extent(level);
-        const auto id = position.x() + (position.y() * mip_extent.width) + (mip_extent.width * mip_extent.height * position.z());
+        const auto id         = position->x
+                                + (as<u32>(position->y) * mip_extent->width)
+                                + (as<u32>(mip_extent->width) * mip_extent->height * position->z);
 
         return self.pixel(id, layer, face, level);
     }
@@ -337,9 +339,9 @@ namespace stormkit::image {
     inline auto image::extent(u32 level) const noexcept -> math::uextent3 {
         EXPECTS(m_data.mip_levels > level);
 
-        return { .width  = std::max(1u, m_data.extent.width >> level),
-                 .height = std::max(1u, m_data.extent.height >> level),
-                 .depth  = std::max(1u, m_data.extent.depth >> level) };
+        return { std::max(1u, m_data.extent->width >> level),
+                 std::max(1u, m_data.extent->height >> level),
+                 std::max(1u, m_data.extent->depth >> level) };
     }
 
     /////////////////////////////////////
@@ -402,7 +404,11 @@ namespace stormkit::image {
 
         const auto mip_extent = extent(level);
 
-        return mip_extent.width * mip_extent.height * mip_extent.depth * m_data.channel_count * m_data.bytes_per_channel;
+        return as<u32>(mip_extent->width)
+               * mip_extent->height
+               * mip_extent->depth
+               * m_data.channel_count
+               * m_data.bytes_per_channel;
     }
 
     /////////////////////////////////////

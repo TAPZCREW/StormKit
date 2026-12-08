@@ -4,8 +4,12 @@
 
 module;
 
+#include <stormkit/core/contract_macro.hpp>
+#include <stormkit/core/platform_macro.hpp>
 #include <stormkit/core/try_expected.hpp>
 
+#include <stormkit/gpu/api.hpp>
+#define STORMKIT_DEFINE_VK_PLATFORM
 #include <stormkit/gpu/vulkan.hpp>
 
 module stormkit.gpu.execution;
@@ -14,32 +18,32 @@ import std;
 
 import stormkit.core;
 
-import stormkit.gpu.core;
-
 namespace stdr = std::ranges;
-namespace stdv = std::views;
 
 namespace stormkit::gpu {
-    namespace monadic {
-        auto vk_ref() noexcept -> decltype(auto) {
-            return [](auto&& attachment_ref) noexcept -> VkAttachmentReference {
-                return VkAttachmentReference {
-                    .attachment = attachment_ref.attachment_id,
-                    .layout     = vk::to_vk<VkImageLayout>(attachment_ref.layout),
-                };
+    namespace {
+        /////////////////////////////////////
+        /////////////////////////////////////
+        auto to_vk_attachment_ref(const subpass::ref& attachment_ref) noexcept -> VkAttachmentReference {
+            return VkAttachmentReference {
+                .attachment = attachment_ref.attachment_id,
+                .layout     = vk::to_vk<VkImageLayout>(attachment_ref.layout),
             };
         }
-    } // namespace monadic
-
-    template class RenderPassInterface<RenderPassImplementation>;
-    template class RenderPassInterface<view::RenderPassImplementation>;
+    } // namespace
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto RenderPassImplementation::do_init(PrivateTag, const RenderPassDescription& description) noexcept -> expected<void> {
-        m_description = core::allocate_unsafe<RenderPassDescription>(description);
+    render_pass::render_pass(render_pass_handle handle) noexcept : owned<render_pass_trait> { handle } {
+    }
 
-        const auto attachments = transform(m_description->attachments, [](auto&& attachment) static noexcept {
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto render_pass::do_create(view::device device, const render_pass_description& description) noexcept
+      -> expected<creation_result> {
+        const auto element = device.handle();
+
+        const auto attachments = transform(description.attachments, [](const attachment_description& attachment) noexcept {
             return VkAttachmentDescription {
                 .flags          = 0,
                 .format         = vk::to_vk<VkFormat>(attachment.format),
@@ -54,95 +58,130 @@ namespace stormkit::gpu {
         });
 
         auto color_attachment_refs   = dynarray<dynarray<VkAttachmentReference>> {};
-        auto depth_attachment_ref    = std::optional<VkAttachmentReference> {};
         auto resolve_attachment_refs = dynarray<dynarray<VkAttachmentReference>> {};
+        auto depth_attachment_refs   = dynarray<std::optional<VkAttachmentReference>> {};
         auto subpasses               = dynarray<VkSubpassDescription> {};
         auto subpasses_deps          = dynarray<VkSubpassDependency> {};
 
-        color_attachment_refs.reserve(stdr::size(m_description->subpasses));
-        resolve_attachment_refs.reserve(stdr::size(m_description->subpasses));
-        subpasses.reserve(stdr::size(m_description->subpasses));
-        subpasses_deps.reserve(stdr::size(m_description->subpasses));
+        color_attachment_refs.reserve(description.subpasses.size());
+        resolve_attachment_refs.reserve(description.subpasses.size());
+        depth_attachment_refs.reserve(description.subpasses.size());
+        subpasses.reserve(description.subpasses.size());
+        subpasses_deps.reserve(description.subpasses.size() + 1);
 
-        for (const auto& subpass : m_description->subpasses) {
-            auto& color_attachment_ref   = color_attachment_refs.emplace_back(transform(subpass.color_attachment_refs,
-                                                                                        monadic::vk_ref()));
-            auto& resolve_attachment_ref = resolve_attachment_refs.emplace_back(transform(subpass.resolve_attachment_refs,
-                                                                                          monadic::vk_ref()));
-            if (subpass.depth_attachment_ref) depth_attachment_ref = monadic::vk_ref()(*subpass.depth_attachment_ref);
+        for (const auto& current : description.subpasses) {
+            auto& color_attachment_ref = color_attachment_refs.emplace_back(transform(current.color_attachment_refs,
+                                                                                      [](const subpass::ref& ref) noexcept {
+                                                                                          return to_vk_attachment_ref(ref);
+                                                                                      }));
+
+            auto& resolve_attachment_ref = resolve_attachment_refs.emplace_back(transform(current.resolve_attachment_refs,
+                                                                                          [](const subpass::ref& ref) noexcept {
+                                                                                              return to_vk_attachment_ref(ref);
+                                                                                          }));
+
+            depth_attachment_refs.emplace_back(
+              current.depth_attachment_ref
+                ? std::optional<VkAttachmentReference> { to_vk_attachment_ref(*current.depth_attachment_ref) }
+                : std::nullopt);
+
+            const auto& depth_attachment_ref = depth_attachment_refs.back();
 
             subpasses.emplace_back(VkSubpassDescription {
               .flags                   = 0,
-              .pipelineBindPoint       = vk::to_vk<VkPipelineBindPoint>(subpass.bind_point),
-              .inputAttachmentCount    = 0,
+              .pipelineBindPoint       = vk::to_vk<VkPipelineBindPoint>(current.bind_point),
+              .inputAttachmentCount    = 0u,
               .pInputAttachments       = nullptr,
-              .colorAttachmentCount    = as<u32>(stdr::size(color_attachment_ref)),
+              .colorAttachmentCount    = as<u32>(color_attachment_ref.size()),
               .pColorAttachments       = stdr::data(color_attachment_ref),
               .pResolveAttachments     = stdr::data(resolve_attachment_ref),
-              .pDepthStencilAttachment = depth_attachment_ref.has_value() ? &depth_attachment_ref.value() : nullptr,
-              .preserveAttachmentCount = 0,
+              .pDepthStencilAttachment = depth_attachment_ref.has_value() ? &*depth_attachment_ref : nullptr,
+              .preserveAttachmentCount = 0u,
               .pPreserveAttachments    = nullptr,
-            });
-
-            subpasses_deps.emplace_back(VkSubpassDependency {
-              .srcSubpass      = VK_SUBPASS_EXTERNAL,
-              .dstSubpass      = 0,
-              .srcStageMask    = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
-              .dstStageMask    = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
-              .srcAccessMask   = VkAccessFlagBits {},
-              .dstAccessMask   = VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
-              .dependencyFlags = 0,
             });
         }
 
-        const auto create_info = VkRenderPassCreateInfo {
+        if (not description.subpasses.empty()) {
+            subpasses_deps.emplace_back(VkSubpassDependency {
+              .srcSubpass      = VK_SUBPASS_EXTERNAL,
+              .dstSubpass      = 0u,
+              .srcStageMask    = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
+              .dstStageMask    = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
+              .srcAccessMask   = 0,
+              .dstAccessMask   = VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
+              .dependencyFlags = 0,
+            });
+
+            for (auto i = usize { 1u }; i < description.subpasses.size(); ++i)
+                subpasses_deps.emplace_back(VkSubpassDependency {
+                  .srcSubpass      = as<u32>(i - 1),
+                  .dstSubpass      = as<u32>(i),
+                  .srcStageMask    = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+                  .dstStageMask    = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+                  .srcAccessMask   = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT,
+                  .dstAccessMask   = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT,
+                  .dependencyFlags = 0,
+                });
+
+            if (description.subpasses.size() > 1)
+                subpasses_deps.emplace_back(VkSubpassDependency {
+                  .srcSubpass      = as<u32>(description.subpasses.size() - 1),
+                  .dstSubpass      = VK_SUBPASS_EXTERNAL,
+                  .srcStageMask    = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+                  .dstStageMask    = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+                  .srcAccessMask   = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT,
+                  .dstAccessMask   = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT,
+                  .dependencyFlags = 0,
+                });
+        }
+
+        const auto vk_create_info = VkRenderPassCreateInfo {
             .sType           = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO,
             .pNext           = nullptr,
             .flags           = 0,
-            .attachmentCount = as<u32>(stdr::size(attachments)),
+            .attachmentCount = as<u32>(attachments.size()),
             .pAttachments    = stdr::data(attachments),
-            .subpassCount    = as<u32>(stdr::size(subpasses)),
+            .subpassCount    = as<u32>(subpasses.size()),
             .pSubpasses      = stdr::data(subpasses),
-            .dependencyCount = as<u32>(stdr::size(subpasses_deps)),
+            .dependencyCount = as<u32>(subpasses_deps.size()),
             .pDependencies   = stdr::data(subpasses_deps),
         };
 
-        const auto& device       = owner();
-        const auto& device_table = device.device_table();
+        auto out = creation_result {};
 
-        m_vk_handle = TryX(vk::call_checked<VkRenderPass>(device_table.vkCreateRenderPass, device, &create_info, nullptr));
-        Return {};
+        TryTo(handle,
+              vk::call_checked<VkRenderPass>(element.table->vkCreateRenderPass, element.device, &vk_create_info, nullptr));
+        out.handle.handle = handle;
+
+        out.handle.device = element.device;
+        out.handle.table  = element.table;
+
+        out.description                = allocate_unsafe<render_pass_description>(description);
+        out.handle.payload.description = out.description.get();
+
+        return out;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    // TODO finish this
-    auto RenderPassDescription::is_compatible(const RenderPassDescription& description) const noexcept -> bool {
-        if (stdr::size(subpasses) == stdr::size(description.subpasses)) return false;
+    auto render_pass::create(view::device device, const render_pass_description& description) noexcept -> expected<render_pass> {
+        TryTo(result, do_create(device, description));
 
-        for (auto i : range(stdr::size(subpasses))) {
-            const auto& subpass_1 = subpasses[i];
-            const auto& subpass_2 = description.subpasses[i];
+        auto out          = render_pass { std::move(result.handle) };
+        out.m_description = std::move(result.description);
 
-            if (subpass_1.bind_point != subpass_2.bind_point) return false;
+        return expected<render_pass> { std::in_place, std::move(out) };
+    }
 
-            const auto color_attachment_refs_count = std::min(stdr::size(subpass_1.color_attachment_refs),
-                                                              stdr::size(subpass_2.color_attachment_refs));
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto render_pass::allocate(view::device device, const render_pass_description& description) noexcept
+      -> expected<heap_ptr<render_pass>> {
+        TryTo(result, do_create(device, description));
 
-            for (auto j = 0u; j < color_attachment_refs_count; ++j) {
-                const auto& attachment_ref_1 = subpass_1.color_attachment_refs[j];
-                const auto& attachment_ref_2 = subpass_2.color_attachment_refs[j];
+        auto out           = allocate_unsafe<render_pass>(std::move(result.handle));
+        out->m_description = std::move(result.description);
 
-                if (attachment_ref_1.layout != attachment_ref_2.layout) return false;
-
-                const auto& attachment_1 = description.attachments[attachment_ref_1.attachment_id];
-                const auto& attachment_2 = description.attachments[attachment_ref_2.attachment_id];
-
-                if (attachment_1.format != attachment_2.format) return false;
-                if (attachment_1.samples != attachment_2.samples) return false;
-            }
-        }
-
-        return true;
+        return { std::move(out) };
     }
 } // namespace stormkit::gpu

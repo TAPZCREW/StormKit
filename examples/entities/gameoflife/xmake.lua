@@ -4,10 +4,7 @@
 --         set_kind("binary")
 --         set_languages("cxxlatest", "clatest")
 
---         add_packages("nzsl")
 --         add_deps("core", "main", "log", "wsi", "gpu", "image")
-
---         add_rules("stormkit.utils.nzsl2spv")
 
 --         if is_mode("debug") then
 --             add_defines("STORMKIT_BUILD_DEBUG")
@@ -19,7 +16,6 @@
 
 --         add_files("src/*.cpp")
 --         add_files("src/*.cppm")
---         add_files("shaders/*.nzsl")
 --         if is_plat("windows") then add_files("win32/*.manifest") end
 
 --         add_rules("platform.windows.subsystem.windows")

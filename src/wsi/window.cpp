@@ -16,19 +16,19 @@ import stormkit.core;
 
 import :window;
 
-#if defined(STORMKIT_OS_WINDOWS)
+#if STORMKIT_OS_IS_WINDOWS
 import :win32.window;
 
 namespace impl = stormkit::wsi::win32;
-#elif defined(STORMKIT_OS_LINUX)
+#elif STORMKIT_OS_IS_LINUX
 import :linux.window;
 
 namespace impl = stormkit::wsi::linux;
-#elif defined(STORMKIT_OS_MACOS)
+#elif STORMKIT_OS_IS_MACOS
 import :macos.window;
 
 namespace impl = stormkit::wsi::macos;
-#elif defined(STORMKIT_OS_IOS)
+#elif STORMKIT_OS_IS_IOS
 import :ios.window;
 
 namespace impl = stormkit::wsi::ios;
@@ -37,6 +37,8 @@ namespace impl = stormkit::wsi::ios;
 #endif
 
 using namespace std::literals;
+
+namespace stdfs = std::filesystem;
 
 namespace stormkit::wsi {
     class window_impl: public impl::window {
@@ -123,6 +125,18 @@ namespace stormkit::wsi {
     /////////////////////////////////////
     auto window::set_title(string&& title) noexcept -> void {
         m_impl->set_title(std::move(title));
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto window::set_icon(const stdfs::path& path) noexcept -> core::system_result<void> {
+        return m_impl->set_icon(path);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto window::set_icon(u16 resource_id) noexcept -> core::system_result<void> {
+        return m_impl->set_icon(resource_id);
     }
 
     /////////////////////////////////////

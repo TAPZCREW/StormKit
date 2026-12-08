@@ -31,7 +31,7 @@ inline constexpr auto stormkit::core::meta::flag_trait<flag2> = true;
 
 namespace {
     auto _ = test::test_suite {
-        "core.typesafe",
+        "core.typesafe.flags",
         {
           {
             "flags.enum_class.operators",

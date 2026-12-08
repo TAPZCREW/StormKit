@@ -38,7 +38,6 @@ runs:
       with:
         version: system_dependencies
         packages: |
-          build-essential
           cmake
           apt-file
           ninja-build
@@ -49,14 +48,13 @@ runs:
           mold
           nasm
           ninja-build
-          gcc-16
-          g++-16
+          gcc-snapshot
 
-    - name: Update GCC alternatives
+    - name: Setup GCC
       if: ${{ inputs.os == 'linux' }}
       run: |
-        sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-16 60 \
-                                 --slave /usr/bin/g++ g++ /usr/bin/g++-16
+        sudo update-alternatives --install /usr/bin/gcc gcc /usr/lib/gcc-snapshot/bin/gcc 60 \
+                                 --slave /usr/bin/g++ g++ /usr/lib/gcc-snapshot/bin/g++
       shell: bash
 
     - name: Install LLVM
@@ -118,3 +116,4 @@ runs:
         tools: llvm ninja meson cmake mold nasm pkgconf
         key: ${{ matrix.os }}-homebrew-${{ matrix.arch }}
         verbose: false
+

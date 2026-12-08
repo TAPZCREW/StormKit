@@ -6,7 +6,7 @@ export module stormkit.wsi:win32.monitor;
 
 import std;
 
-import stormkit.core.win32;
+import stormkit.platform.win32;
 
 import :core;
 import :monitor;
@@ -33,7 +33,7 @@ export namespace stormkit::wsi::win32 {
         auto dm = ::win32::DEVMODE {};
 
         for (auto i = 0; ::win32::EnumDisplaySettingsA(monitor_info.szDevice, i, &dm) != 0; ++i) {
-            monitor.extents.emplace_back(as<u32>(dm.dmPelsWidth), as<u32>(dm.dmPelsHeight));
+            monitor.extents.emplace_back(math::uextent2 { as<u32>(dm.dmPelsWidth), as<u32>(dm.dmPelsHeight) });
         }
 
         // currently do ICE on clang

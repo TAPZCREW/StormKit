@@ -6,8 +6,9 @@ local allowed_modes = {
     "profile",
 }
 
-add_repositories("nazara-repo https://github.com/NazaraEngine/xmake-repo")
 add_repositories("tapzcrew-repo https://github.com/Tapzcrew/xmake-repo main")
+
+if get_config("examples") and get_config("gpu") then add_requires("slang", { system = false }) end
 
 set_xmakever("3.0.0")
 set_project("StormKit")
@@ -57,7 +58,7 @@ end
 if suffix then set_suffixname(suffix) end
 
 ---------------------------- configvar ----------------------------
-for _, name in ipairs({ "math", "log", "entities", "image", "wsi", "gpu", "lua" }) do
+for _, name in ipairs({ "math", "log", "entities", "image", "wsi", "gpu" }) do
     if get_config(name) then set_configvar("STORMKIT_LIB_" .. string.upper(name) .. "_ENABLED", true) end
 end
 
@@ -70,11 +71,11 @@ namespace("stormkit", function()
     includes("xmake/targets/core.xmake.lua")
     includes("xmake/targets/main.xmake.lua")
 
-    for _, name in ipairs({ "math", "log", "entities", "gpu", "image", "wsi", "lua" }) do
+    for _, name in ipairs({ "math", "log", "entities", "gpu", "image", "wsi" }) do
         if get_config(name) then includes("xmake/targets/" .. name .. ".xmake.lua") end
     end
 
-    includes("xmake/targets/examples.xmake.lua")
+    if get_config("examples") then includes("xmake/targets/examples.xmake.lua") end
 
     if get_config("tests") then
         includes("xmake/targets/test.xmake.lua")
@@ -94,7 +95,7 @@ namespace("stormkit", function()
         add_files("modules/stormkit.cppm", { public = true })
 
         add_deps("stormkit::core")
-        for _, name in ipairs({ "math", "log", "entities", "gpu", "image", "wsi", "lua" }) do
+        for _, name in ipairs({ "math", "log", "entities", "gpu", "image", "wsi" }) do
             if get_config(name) then
                 add_deps("stormkit::" .. name)
                 add_defines("STORMKIT_IMPORT_" .. string.upper(name), { public = true })

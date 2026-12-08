@@ -19,77 +19,233 @@
     #error "Stormkit need a c++ compiler"
 #endif
 
-#if defined(_MSC_VER) and not defined(__clang__)
-    #pragma warning(disable: 4251)
-    #define STORMKIT_COMPILER_MSSTL  "MSSTL"
-    #define STORMKIT_COMPILER_CXXLIB STORMKIT_COMPILER_MSSTL
-    #define STORMKIT_COMPILER_MSVC   "MSVC " STORMKIT_STRINGIRY(_MSC_VER)
-    #define STORMKIT_COMPILER        STORMKIT_COMPILER_MSVC
-    #define STORMKIT_EXPORT          __declspec(dllexport)
-    #define STORMKIT_IMPORT          __declspec(dllimport)
-    #define STORMKIT_RESTRICT        __restrict
-    #define STORMKIT_PRIVATE
-    #define STORMKIT_FORCE_INLINE_IMPL [[msvc::forceinline]]
-    #define STORMKIT_INTRINSIC         [[msvc::intrinsic]]
-    #define STORMKIT_NO_UNIQUE_ADDRESS [[msvc::no_unique_address]]
-    #define STORMKIT_PUSH_WARNINGS     _Pragma("warning(push)")
-    //clang-format off
-    #define STORMKIT_WARNING_IGNORE_MSVC(value) STORMKIT_PRAGMA_FROM_STRING(warning(disable : value))
-    //clang-format on
-    #define STORMKIT_POP_WARNINGS  _Pragma("warning(pop)")
-    #define STORMKIT_ARRAY_IF_MSVC array
-#elif defined(_MSC_VER) and defined(__clang__)
-    #if defined(_LIBCPP_VERSION)
-        #define STORMKIT_COMPILER_LIBCPP "libc++"
-        #define STORMKIT_COMPILER_CXXLIB STORMKIT_COMPILER_LIBCPP
-        #define STORMKIT_ARRAY_IF_MSVC
+#define STORMKIT_OS_IS_NX      false
+#define STORMKIT_OS_IS_WINDOWS false
+#define STORMKIT_OS_IS_WIN32   false
+#define STORMKIT_OS_IS_WIN64   false
+#define STORMKIT_OS_IS_LINUX   false
+#define STORMKIT_OS_IS_ANDROID false
+#define STORMKIT_OS_IS_MACOS   false
+#define STORMKIT_OS_IS_IOS     false
+#define STORMKIT_OS_IS_TVOS    false
+#define STORMKIT_OS_IS_POSIX   false
+#define STORMKIT_OS_IS_DARWIN  false
+
+#define STORMKIT_OS_IS_32_BITS false
+#define STORMKIT_OS_IS_64_BITS false
+
+#define STORMKIT_OS_NX             "Nintendo Switch"
+#define STORMKIT_OS_WIN32          "Windows 32 bits"
+#define STORMKIT_OS_WIN64          "Windows 64 bits"
+#define STORMKIT_OS_ANDROID        "Android"
+#define STORMKIT_OS_LINUX64        "Linux 64 bits"
+#define STORMKIT_OS_LINUX32        "Linux 32 bits"
+#define STORMKIT_OS_MACOS          "Apple macOS"
+#define STORMKIT_OS_IOS            "Apple iOS"
+#define STORMKIT_OS_IOS_SIMULATOR  "Apple iOS (simulator)"
+#define STORMKIT_OS_TVOS           "Apple tvOS"
+#define STORMKIT_OS_TVOS_SIMULATOR "Apple tvOS (simulator)"
+
+#if defined(__SWITCH__)
+    #undef STORMKIT_OS_IS_64_BITS
+    #define STORMKIT_OS_IS_64_BITS true
+    #undef STORMKIT_OS_IS_NX
+    #define STORMKIT_OS_IS_NX true
+
+    #define STORMKIT_OS STORMKIT_OS_NX
+#elif defined(_WIN64)
+    #undef STORMKIT_OS_IS_64_BITS
+    #define STORMKIT_OS_IS_64_BITS true
+    #undef STORMKIT_OS_IS_WIN64
+    #define STORMKIT_OS_IS_WIN64 true
+    #undef STORMKIT_OS_IS_WINDOWS
+    #define STORMKIT_OS_IS_WINDOWS true
+
+    #define STORMKIT_OS STORMKIT_OS_WIN64
+#elif defined(_WIN32)
+    #undef STORMKIT_OS_IS_32_BITS
+    #define STORMKIT_OS_IS_32_BITS true
+    #undef STORMKIT_OS_IS_WIN32
+    #define STORMKIT_OS_IS_WIN32 true
+    #undef STORMKIT_OS_IS_WINDOWS
+    #define STORMKIT_OS_IS_WINDOWS true
+
+    #define STORMKIT_OS STORMKIT_OS_WIN32
+#elif defined(__linux__)
+    #if defined(__x86_64__)
+        #undef STORMKIT_OS_IS_64_BITS
+        #define STORMKIT_OS_IS_64_BITS true
     #else
-        #define STORMKIT_COMPILER_MSSTL  "MSSTL"
-        #define STORMKIT_COMPILER_CXXLIB STORMKIT_COMPILER_MSSTL
-        #define STORMKIT_ARRAY_IF_MSVC   array
+        #undef STORMKIT_OS_IS_32_BITS
+        #define STORMKIT_OS_IS_32_BITS true
     #endif
-    #define STORMKIT_EXPORT                     __declspec(dllexport)
-    #define STORMKIT_IMPORT                     __declspec(dllimport)
-    #define STORMKIT_PRIVATE                    [[gnu::visibility("hidden")]]
-    #define STORMKIT_RESTRICT                   __restrict
-    //clang-format off
-    #define STORMKIT_WARNING_IGNORE_MSVC(value) STORMKIT_PRAGMA_FROM_STRING(warning(disable : value))
-    //clang-format on
-    #define STORMKIT_FORCE_INLINE_IMPL          [[gnu::always_inline]]
-    #define STORMKIT_INTRINSIC
-    #define STORMKIT_NO_UNIQUE_ADDRESS [[msvc::no_unique_address]]
-#elif defined(__MINGW32__)
-    #if defined(_LIBCPP_VERSION)
-        #define STORMKIT_COMPILER_LIBCPP "libc++"
-        #define STORMKIT_COMPILER_CXXLIB STORMKIT_COMPILER_LIBCPP
-    #else
-        #define STORMKIT_COMPILER_LIBSTDCPP "libstdc++"
-        #define STORMKIT_COMPILER_CXXLIB    STORMKIT_COMPILER_LIBSTDCPP
+
+    #undef STORMKIT_OS_IS_LINUX
+    #define STORMKIT_OS_IS_LINUX true
+
+    #if defined(__ANDROID__)
+        #undef STORMKIT_OS_IS_ANDROID
+        #define STORMKIT_OS_IS_ANDROID true
     #endif
-    #define STORMKIT_EXPORT __declspec(dllexport)
-    #define STORMKIT_IMPORT __declspec(dllimport)
-    #define STORMKIT_PRIVATE
-    #define STORMKIT_RESTRICT          __restrict
-    #define STORMKIT_FORCE_INLINE_IMPL [[gnu::always_inline]]
-    #define STORMKIT_INTRINSIC
-    #define STORMKIT_NO_UNIQUE_ADDRESS [[no_unique_address]]
-    #define STORMKIT_ARRAY_IF_MSVC
+
+    #define STORMKIT_OS STORMKIT_OS_LINUX
+#elif defined(__MACH__)
+extern "C" {
+    #include <TargetConditionals.h>
+}
+
+    #undef STORMKIT_OS_IS_64_BITS
+    #define STORMKIT_OS_IS_64_BITS true
+
+    #undef STORMKIT_OS_IS_DARWIN
+    #define STORMKIT_OS_IS_DARWIN true
+    #undef STORMKIT_OS_IS_POSIX
+    #define STORMKIT_OS_IS_POSIX true
+
+    #if TARGET_OS_IPHONE
+        #undef STORMKIT_OS_IS_IOS
+        #define STORMKIT_OS_IS_IOS true
+        #define STORMKIT_OS        STORMKIT_OS_IOS
+    #elif TARGET_OS_MAC
+        #undef STORMKIT_OS_IS_MACOS
+        #define STORMKIT_OS_IS_MACOS true
+        #define STORMKIT_OS          STORMKIT_OS_MACOS
+    #endif
 #else
-    #if defined(_LIBCPP_VERSION)
-        #define STORMKIT_COMPILER_LIBCPP "libc++"
-        #define STORMKIT_COMPILER_CXXLIB STORMKIT_COMPILER_LIBCPP
+    #error "Targeted platform not supported !"
+#endif
+
+#define STORMKIT_CPPLIB_LIBCPP    "libc++"
+#define STORMKIT_CPPLIB_MSSTL     "MSSTL"
+#define STORMKIT_CPPLIB_LIBSTDCPP "libstdc++"
+
+#define STORMKIT_COMPILER_CLANG "clang"
+#define STORMKIT_COMPILER_GCC   "gcc"
+#define STORMKIT_COMPILER_CL    "cl"
+
+#define STORMKIT_COMPILER_IS_CLANG false
+#define STORMKIT_COMPILER_IS_GCC   false
+#define STORMKIT_COMPILER_IS_CL    false
+#define STORMKIT_COMPILER_IS_MINGW false
+
+#define STORMKIT_CPPLIB_IS_LIBCPP    false
+#define STORMKIT_CPPLIB_IS_MSSTL     false
+#define STORMKIT_CPPLIB_IS_LIBSTDCPP false
+
+#ifdef __clang__
+    #undef STORMKIT_COMPILER_IS_CLANG
+    #define STORMKIT_COMPILER_IS_CLANG true
+    #define STORMKIT_COMPILER          STORMKIT_COMPILER_CLANG
+    #ifdef __MINGW32__
+        #undef STORMKIT_COMPILER_IS_MINGW
+        #define STORMKIT_COMPILER_IS_MINGW
+        #define STORMKIT_COMPILER_VERSION string { "MinGW CLang " } + __clang_version__
     #else
-        #define STORMKIT_COMPILER_LIBSTDCPP "libstdc++"
-        #define STORMKIT_COMPILER_CXXLIB    STORMKIT_COMPILER_LIBSTDCPP
+        #define STORMKIT_COMPILER_VERSION string { "CLang " } + __clang_version__
     #endif
+
+    #ifdef _LIBCPP_VERSION
+        #undef STORMKIT_CPPLIB_IS_LIBCPP
+        #define STORMKIT_CPPLIB_IS_LIBCPP true
+        #define STORMKIT_CPPLIB           STORMKIT_CPPLIB_LIBCPP
+    #elifdef _MSC_VER
+        #undef STORMKIT_CPPLIB_IS_MSSTL
+        #define STORMKIT_CPPLIB_IS_MSSTL true
+        #define STORMKIT_CPPLIB          STORMKIT_CPPLIB_MSSTL
+    #else
+        #undef STORMKIT_CPPLIB_IS_LIBSTDCPP
+        #define STORMKIT_CPPLIB_IS_LIBSTDCPP true
+        #define STORMKIT_CPPLIB              STORMKIT_CPPLIB_IS_LIBSTDCPP
+    #endif
+    #define STORMKIT_COMPILER STORMKIT_COMPILER_CLANG
+
+    #define STORMKIT_INTRINSIC
+    #ifdef _MSC_VER
+        #define STORMKIT_FORCE_INLINE [[msvc::forceinline]]
+    #else
+        #define STORMKIT_FORCE_INLINE [[gnu::always_inline]]
+    #endif
+
+    #define STORMKIT_PUSH_WARNINGS _Pragma("clang diagnostic push")
+    #undef STORMKIT_IGNORE_WARNING_CLANG
+    #define STORMKIT_IGNORE_WARNING_CLANG(warning) STORMKIT_PRAGMA_FROM_STRING(clang diagnostic ignore warning)
+    #define STORMKIT_POP_WARNINGS                  _Pragma("clang diagnostic pop")
+#elifdef _MSC_VER
+    #undef STORMKIT_COMPILER_IS_CL
+    #define STORMKIT_COMPILER_IS_CL   true
+    #define STORMKIT_COMPILER         STORMKIT_COMPILER_CL
+    #define STORMKIT_COMPILER_VERSION string { "cl " } + _MSC_VER
+
+    #undef STORMKIT_COMPILER_IS_MSSTL
+    #define STORMKIT_COMPILER_IS_MSSTL true
+    #define STORMKIT_CPPLIB            STORMKIT_CPPLIB_MSSTL
+
+    #define STORMKIT_INTRINSIC    [[msvc::intrinsic]]
+    #define STORMKIT_FORCE_INLINE [[msvc::forceinline]]
+
+    #define STORMKIT_PUSH_WARNINGS _Pragma("warning(push)")
+    #undef STORMKIT_IGNORE_WARNING_MSVC
+    #define STORMKIT_IGNORE_WARNING_MSVC(value) STORMKIT_PRAGMA_FROM_STRING(warning(disable : value))
+    #define STORMKIT_POP_WARNINGS               _Pragma("warning(pop)")
+#elifdef __GNUC__
+    #undef STORMKIT_COMPILER_IS_GCC
+    #define STORMKIT_COMPILER_IS_GCC true
+    #define STORMKIT_COMPILER        STORMKIT_COMPILER_GCC
+    #ifdef __MINGW32__
+        #undef STORMKIT_COMPILER_IS_MINGW
+        #define STORMKIT_COMPILER_IS_MINGW
+        #define STORMKIT_COMPILER_VERSION      \
+            "MinGW GCC "                       \
+              + std::to_string(__GNUC__)       \
+              + "."                            \
+              + std::to_string(__GNUC_MINOR__) \
+              + "."                            \
+              + "."                            \
+              + std::to_string(__GNUC_PATCHLEVEL__)
+    #else
+        #define STORMKIT_COMPILER_VERSION      \
+            "MinGW GCC "                       \
+              + std::to_string(__GNUC__)       \
+              + "."                            \
+              + std::to_string(__GNUC_MINOR__) \
+              + "."                            \
+              + "."                            \
+              + std::to_string(__GNUC_PATCHLEVEL__)
+    #endif
+
+    #if defined(_LIBCPP_VERSION)
+        #undef STORMKIT_CPPLIB_IS_LIBCPP
+        #define STORMKIT_CPPLIB_IS_LIBCPP true
+        #define STORMKIT_CPPLIB           STORMKIT_CPPLIB_LIBCPP
+    #else
+        #undef STORMKIT_CPPLIB_IS_LIBSTDCPP
+        #define STORMKIT_CPPLIB_IS_LIBSTDCPP true
+        #define STORMKIT_CPPLIB              STORMKIT_CPPLIB_LIBSTDCPP
+    #endif
+
+    #define STORMKIT_INTRINSIC
+    #define STORMKIT_FORCE_INLINE [[gnu::always_inline]]
+
+    #define STORMKIT_PUSH_WARNINGS _Pragma("GCC diagnostic push")
+    #undef STORMKIT_IGNORE_WARNING_GCC
+    #define STORMKIT_IGNORE_WARNING_GCC(warning) STORMKIT_PRAGMA_FROM_STRING(GCC diagnostic ignored warning)
+    #define STORMKIT_POP_WARNINGS                _Pragma("GCC diagnostic pop")
+#endif
+
+#if STORMKIT_OS_IS_WINDOWS
+    #define STORMKIT_EXPORT            __declspec(dllexport)
+    #define STORMKIT_IMPORT            __declspec(dllimport)
+    #define STORMKIT_NO_UNIQUE_ADDRESS [[msvc::no_unique_address]]
+    #if STORMKIT_COMPILER_IS_CL
+        #define STORMKIT_PRIVATE [[gnu::visibility("hidden")]]
+    #else
+        #define STORMKIT_PRIVATE
+    #endif
+#else
+    #define STORMKIT_NO_UNIQUE_ADDRESS [[no_unique_address]]
     #define STORMKIT_IMPORT            [[gnu::visibility("default")]]
     #define STORMKIT_EXPORT            [[gnu::visibility("default")]]
     #define STORMKIT_PRIVATE           [[gnu::visibility("hidden")]]
-    #define STORMKIT_RESTRICT          __restrict
-    #define STORMKIT_FORCE_INLINE_IMPL [[gnu::always_inline]]
-    #define STORMKIT_INTRINSIC
-    #define STORMKIT_NO_UNIQUE_ADDRESS [[no_unique_address]]
-    #define STORMKIT_ARRAY_IF_MSVC
 #endif
 
 #if __has_cpp_attribute(lifetimebound)
@@ -98,8 +254,50 @@
     #define STORMKIT_LIFETIMEBOUND [[msvc::lifetimebound]]
 #elif __has_cpp_attribute(clang::lifetimebound)
     #define STORMKIT_LIFETIMEBOUND [[clang::lifetimebound]]
+#elif __has_cpp_attribute(gnu::no_dangling)
+    #define STORMKIT_LIFETIMEBOUND [[gnu::no_dangling]]
 #else
     #define STORMKIT_LIFETIMEBOUND
+#endif
+
+#if __has_cpp_attribute(lifetime_capture_by)
+    #define STORMKIT_LIFETIME_CAPTURE_BY(BY) [[lifetime_capture_by(BY)]]
+#elif __has_cpp_attribute(msvc::lifetime_capture_by)
+    #define STORMKIT_LIFETIME_CAPTURE_BY(BY) [[msvc::lifetime_capture_by(BY)]]
+#elif __has_cpp_attribute(clang::lifetime_capture_by)
+    #define STORMKIT_LIFETIME_CAPTURE_BY(BY) [[clang::lifetime_capture_by(BY)]]
+#else
+    #define STORMKIT_LIFETIME_CAPTURE_BY(BY)
+#endif
+
+#if __has_cpp_attribute(lifetime_capture_by_this)
+    #define STORMKIT_LIFETIME_CAPTURE_BY_THIS [[lifetime_capture_by_this]]
+#elif __has_cpp_attribute(msvc::lifetime_capture_by_this)
+    #define STORMKIT_LIFETIME_CAPTURE_BY_THIS [[msvc::lifetime_capture_by_this]]
+#elif __has_cpp_attribute(clang::lifetime_capture_by_this)
+    #define STORMKIT_LIFETIME_CAPTURE_BY_THIS [[clang::lifetime_capture_by_this]]
+#else
+    #define STORMKIT_LIFETIME_CAPTURE_BY_THIS
+#endif
+
+#if __has_cpp_attribute(lifetime_capture_by_global)
+    #define STORMKIT_LIFETIME_CAPTURE_BY_GLOBAL [[lifetime_capture_by_global]]
+#elif __has_cpp_attribute(msvc::lifetime_capture_by_global)
+    #define STORMKIT_LIFETIME_CAPTURE_BY_GLOBAL [[msvc::lifetime_capture_by_global]]
+#elif __has_cpp_attribute(clang::lifetime_capture_by_global)
+    #define STORMKIT_LIFETIME_CAPTURE_BY_GLOBAL [[clang::lifetime_capture_by_global]]
+#else
+    #define STORMKIT_LIFETIME_CAPTURE_BY_GLOBAL
+#endif
+
+#if __has_cpp_attribute(lifetime_capture_by_unknown)
+    #define STORMKIT_LIFETIME_CAPTURE_BY_UNKNOWN [[lifetime_capture_by_unknown]]
+#elif __has_cpp_attribute(msvc::lifetime_capture_by_unknown)
+    #define STORMKIT_LIFETIME_CAPTURE_BY_UNKNOWN [[msvc::lifetime_capture_by_unknown]]
+#elif __has_cpp_attribute(clang::lifetime_capture_by_unknown)
+    #define STORMKIT_LIFETIME_CAPTURE_BY_UNKNOWN [[clang::lifetime_capture_by_unknown]]
+#else
+    #define STORMKIT_LIFETIME_CAPTURE_BY_UNKNOWN
 #endif
 
 #if __has_cpp_attribute(clang::guarded_by)
@@ -132,7 +330,7 @@
     #define STORMKIT_TRIVIALLY_RELOCATABLE [[clang::trivial_abi]]
 #endif
 
-#if not defined(STORMKIT_COMPILER_MSVC)
+#if not STORMKIT_COMPILER_IS_CL
     #if __has_cpp_attribute(gnu::const)
         #define STORMKIT_CONST [[gnu::const]]
     #endif
@@ -142,109 +340,14 @@
     #define STORMKIT_CONST
 #endif
 
-// #if defined(STORMKIT_BUILD_DEBUG)
-#define STORMKIT_FORCE_INLINE
-// #else
-//     #define STORMKIT_FORCE_INLINE STORMKIT_FORCE_INLINE_IMPL
-// #endif
-
-#if defined(__MINGW32__)
-    #define STORMKIT_COMPILER STORMKIT_COMPILER_MINGW
-    #if defined(__clang__)
-        #define STORMKIT_COMPILER_CLANG string { "MinGW Clang " } + __clang_version__
-        #define STORMKIT_COMPILER       STORMKIT_COMPILER_CLANG
-        #define STORMKIT_PUSH_WARNINGS  _Pragma("clang diagnostic push")
-        #define STORMKIT_POP_WARNINGS   _Pragma("clang diagnostic pop")
-    #elif defined(__GNUC__) or defined(__GNUG__)
-        #define STORMKIT_COMPILER_GCC          \
-            "MinGW GCC "                       \
-              + std::to_string(__GNUC__)       \
-              + "."                            \
-              + std::to_string(__GNUC_MINOR__) \
-              + "."                            \
-              + "."                            \
-              + std::to_string(__GNUC_PATCHLEVEL__)
-        #define STORMKIT_COMPILER_MINGW STORMKIT_COMPILER_GCC
-        #define STORMKIT_PUSH_WARNINGS  _Pragma("GCC diagnostic push")
-        #define STORMKIT_POP_WARNINGS   _Pragma("GCC diagnostic pop")
-    #endif
-    #define STORMKIT_COMPILER_MINGW STORMKIT_COMPILER
-#elif defined(__clang__)
-    #define STORMKIT_COMPILER_CLANG string { "Clang " } + __clang_version__
-    #define STORMKIT_COMPILER       STORMKIT_COMPILER_CLANG
-    #define STORMKIT_PUSH_WARNINGS  _Pragma("clang diagnostic push")
-    #define STORMKIT_WARNING_IGNORE_GCC(_)
-    #ifndef STORMKIT_WARNING_IGNORE_MSVC
-        #define STORMKIT_WARNING_IGNORE_MSVC(_)
-    #endif
-    #define STORMKIT_WARNING_IGNORE_CLANG(warning) STORMKIT_PRAGMA_FROM_STRING(clang diagnostic ignore warning)
-    #define STORMKIT_POP_WARNINGS                  _Pragma("clang diagnostic pop")
-#elif defined(__GNUC__) or defined(__GNUG__)
-    #define STORMKIT_COMPILER_GCC \
-        "GCC " + std::to_string(__GNUC__) + "." + std::to_string(__GNUC_MINOR__) + "." + "." + std::to_string(__GNUC_PATCHLEVEL__)
-    #define STORMKIT_COMPILER      STORMKIT_COMPILER_GCC
-    #define STORMKIT_PUSH_WARNINGS _Pragma("GCC diagnostic push")
-    #define STORMKIT_WARNING_IGNORE_CLANG(_)
-    #ifndef STORMKIT_WARNING_IGNORE_MSVC
-        #define STORMKIT_WARNING_IGNORE_MSVC(_)
-    #endif
-    #define STORMKIT_WARNING_IGNORE_GCC(warning) STORMKIT_PRAGMA_FROM_STRING(GCC diagnostic ignored warning)
-    #define STORMKIT_POP_WARNINGS                _Pragma("GCC diagnostic pop")
+#if not defined(STORMKIT_PACKED_BEGIN)
+    #define STORMKIT_PACKED_AS_BEGIN(x) _Pragma("pack(push, " STORMKIT_STRINGIRY(x) ")")
+    #define STORMKIT_PACKED_AS_END      _Pragma("pack(pop)")
 #endif
 
-#define STORMKIT_WARNING_IGNORE_GCC_CLANG(warning) \
+#define STORMKIT_IGNORE_WARNING_GCC_CLANG(warning) \
     STORMKIT_WARNING_IGNORE_GCC(warning)           \
     STORMKIT_WARNING_IGNORE_CLANG(warning)
-
-#if defined(__SWITCH__)
-    #define STORMKIT_OS_NX "Nintendo Switch"
-    #define STORMKIT_BITS_64
-    #define STORMKIT_OS STORMKIT_OS_NX
-#elif defined(_WIN64)
-    #define STORMKIT_OS_WIN64   "Windows 64 bits" A
-    #define STORMKIT_OS_WINDOWS STORMKIT_OS_WIN64
-    #define STORMKIT_BITS_64
-    #define STORMKIT_OS STORMKIT_OS_WIN64
-#elif defined(_WIN32)
-    #define STORMKIT_OS_WIN32   "Windows 32 bits"
-    #define STORMKIT_OS_WINDOWS STORMKIT_OS_WIN32
-    #define STORMKIT_BITS_32
-    #define STORMKIT_PRIVATE
-    #define STORMKIT_OS STORMKIT_OS_WIN32
-#elif defined(__ANDROID__)
-    #define STORMKIT_OS_ANDROID "Android"
-    #define STORMKIT_OS         STORMKIT_OS_ANDROID
-#elif defined(__linux__)
-    #if defined(__x86_64__)
-        #define STORMKIT_OS_LINUX64 "Linux 64 bits"
-        #define STORMKIT_OS_LINUX   STORMKIT_OS_LINUX64
-        #define STORMKIT_BITS_64
-    #else
-        #define STORMKIT_OS_LINUX32 "Linux 32 bits"
-        #define STORMKIT_OS_LINUX   STORMKIT_OS_LINUX32
-        #define STORMKIT_BITS_32
-    #endif
-
-    #define STORMKIT_OS STORMKIT_OS_LINUX
-#elif defined(__MACH__)
-extern "C" {
-    #include <TargetConditionals.h>
-}
-    #if TARGET_OS_IPHONE
-        #define STORMKIT_OS_IOS   "IOS"
-        #define STORMKIT_OS_APPLE STORMKIT_OS_IOS
-    #elif TARGET_OS_SIMULATOR
-        #define STORMKIT_OS_IOS_SIMULATOR "IOS Simulator"
-        #define STORMKIT_OS_IOS           STORMKIT_OS_IOS_SIMULATOR
-        #define STORMKIT_OS_APPLE         STORMKIT_OS_IOS
-    #elif TARGET_OS_MAC
-        #define STORMKIT_OS_MACOS "OSX 64 bits"
-        #define STORMKIT_OS_APPLE STORMKIT_OS_MACOS
-    #endif
-    #define STORMKIT_OS STORMKIT_OS_APPLE
-#else
-    #error "Targeted platform not supported !"
-#endif
 
 #ifdef STORMKIT_BUILD
     #define STORMKIT_API STORMKIT_EXPORT
@@ -252,24 +355,7 @@ extern "C" {
     #define STORMKIT_API STORMKIT_IMPORT
 #endif
 
-#ifdef _POSIX_VERSION
-    #define STORMKIT_POSIX
-#endif
-
-#ifdef __GLIBC__
-    #define STORMKIT_GLIBC
-#endif
-
-#ifdef _LIBCPP_VERSION
-    #define STORMKIT_LIBCXX "libc++"
-inline constexpr auto STORMKIT_CXX_LIBRARY = STORMKIT_LIBCXX;
-#elif defined(STORMKIT_COMPILER_MSVC)
-    #define STORMKIT_MSSTL "libc++"
-inline constexpr auto STORMKIT_CXX_LIBRARY = STORMKIT_MSSTL;
-#else
-    #define STORMKIT_LIBSTDCXX "libstdc++"
-inline constexpr auto STORMKIT_CXX_LIBRARY = STORMKIT_LIBSTDCXX;
-#endif
+inline constexpr auto stormkit_cpplib = STORMKIT_CPPLIB;
 
 #ifdef NDEBUG
     #define STORMKIT_RELEASE_MODE

@@ -8,6 +8,8 @@ import stormkit;
 
 #include <stormkit/main/main_macro.hpp>
 
+#include "icon_id.hpp"
+
 using namespace stormkit;
 using namespace std::literals;
 
@@ -18,6 +20,11 @@ constexpr auto LOG_MODULE = log::module { "events" };
 template<class... Ts>
 inline auto ilog(std::format_string<Ts...> format, Ts&&... args) noexcept -> void {
     LOG_MODULE.ilog(std::move(format), std::forward<Ts>(args)...);
+}
+
+template<class... Ts>
+inline auto elog(std::format_string<Ts...> format, Ts&&... args) noexcept -> void {
+    LOG_MODULE.elog(std::move(format), std::forward<Ts>(args)...);
 }
 
 ////////////////////////////////////////
@@ -32,9 +39,8 @@ auto main(array_view<const string_view> args) -> int {
     ilog("--- Monitors ---");
     ilog("{}", monitors);
 
-    auto window = wsi::window::open("StormKit WSI events Example",
-                                    { .width = 800u, .height = 600u },
-                                    wsi::window_flag::resizeable);
+    auto window = wsi::window::open("StormKit WSI events Example", { 800u, 600u }, wsi::window_flag::resizeable);
+    if (auto res = window.set_icon(STORMKIT_EXAMPLE_WINDOW_ICON_ID); not res) elog("Failed to set window icon: {}", res.error());
     ilog("wm: {}", window.wm());
 
     window.on<wsi::event_type::closed>([] static noexcept {
@@ -71,7 +77,7 @@ auto main(array_view<const string_view> args) -> int {
                           break;
                       case wsi::key::w: {
                           auto extent = window.extent();
-                          extent.width += 10;
+                          extent->width += 10;
                           window.set_extent(extent);
                       } break;
                       case wsi::key::t: {
@@ -79,7 +85,7 @@ auto main(array_view<const string_view> args) -> int {
                       } break;
                       case wsi::key::h: {
                           auto extent = window.extent();
-                          extent.height += 10;
+                          extent->height += 10;
                           window.set_extent(extent);
                       } break;
                       case wsi::key::f11:

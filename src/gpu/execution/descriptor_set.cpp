@@ -4,8 +4,12 @@
 
 module;
 
+#include <stormkit/core/contract_macro.hpp>
+#include <stormkit/core/platform_macro.hpp>
 #include <stormkit/core/try_expected.hpp>
 
+#include <stormkit/gpu/api.hpp>
+#define STORMKIT_DEFINE_VK_PLATFORM
 #include <stormkit/gpu/vulkan.hpp>
 
 module stormkit.gpu.execution;
@@ -14,91 +18,88 @@ import std;
 
 import stormkit.core;
 
-import stormkit.gpu.core;
-
-namespace stdr = std::ranges;
-namespace stdv = std::views;
-
-using namespace std::literals;
-
 namespace stormkit::gpu {
+    namespace {
+        /////////////////////////////////////
+        /////////////////////////////////////
+        auto allocate_vk_descriptor_sets(view::descriptor_pool pool, usize count, view::descriptor_set_layout layout) noexcept
+          -> expected<dynarray<VkDescriptorSet>> {
+            const auto element   = pool.handle();
+            const auto vk_layout = layout.handle().handle;
+
+            const auto allocate_info = VkDescriptorSetAllocateInfo {
+                .sType              = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO,
+                .pNext              = nullptr,
+                .descriptorPool     = element.handle,
+                .descriptorSetCount = as<u32>(count),
+                .pSetLayouts        = &vk_layout,
+            };
+
+            return vk::allocate_checked<
+              VkDescriptorSet>(count, element.table->vkAllocateDescriptorSets, element.device, &allocate_info);
+        }
+    } // namespace
+
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Base>
-    auto DescriptorSetInterface<Base>::update(array_view<const Descriptor> descriptors) const noexcept -> void {
-        const auto& device       = Base::owner();
-        const auto& device_table = device.device_table();
-
-        auto&& [_, _, _writes] = [this, descriptors = std::move(descriptors)] noexcept -> decltype(auto) {
-            auto buffers = dynarray<VkDescriptorBufferInfo> {};
-            auto images  = dynarray<VkDescriptorImageInfo> {};
-            auto writes  = dynarray<VkWriteDescriptorSet> {};
-            buffers.reserve(std::size(descriptors));
-            images.reserve(std::size(descriptors));
-            writes.reserve(std::size(descriptors));
-
-            stdr::for_each(std::move(descriptors),
-                           core::monadic::either(
-                             [this, &buffers, &writes](const BufferDescriptor& descriptor) noexcept -> decltype(auto) {
-                                 buffers.push_back(VkDescriptorBufferInfo {
-                                   .buffer = descriptor.buffer,
-                                   .offset = descriptor.offset,
-                                   .range  = descriptor.range.value_or(VK_WHOLE_SIZE),
-                                 });
-                                 const auto& buffer_descriptor = buffers.back();
-
-                                 writes.push_back(VkWriteDescriptorSet {
-                                   .sType            = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
-                                   .pNext            = nullptr,
-                                   .dstSet           = *this,
-                                   .dstBinding       = descriptor.binding,
-                                   .dstArrayElement  = 0,
-                                   .descriptorCount  = 1,
-                                   .descriptorType   = vk::to_vk<VkDescriptorType>(descriptor.type),
-                                   .pImageInfo       = nullptr,
-                                   .pBufferInfo      = &buffer_descriptor,
-                                   .pTexelBufferView = nullptr,
-                                 });
-                             },
-                             [this, &images, &writes](const ImageDescriptor& descriptor) noexcept -> decltype(auto) {
-                                 images.push_back(VkDescriptorImageInfo {
-                                   .sampler     = descriptor.sampler,
-                                   .imageView   = descriptor.image_view,
-                                   .imageLayout = vk::to_vk<VkImageLayout>(descriptor.layout),
-                                 });
-                                 const auto& image_descriptor = images.back();
-
-                                 writes.push_back(VkWriteDescriptorSet {
-                                   .sType            = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
-                                   .pNext            = nullptr,
-                                   .dstSet           = *this,
-                                   .dstBinding       = descriptor.binding,
-                                   .dstArrayElement  = 0,
-                                   .descriptorCount  = 1,
-                                   .descriptorType   = vk::to_vk<VkDescriptorType>(descriptor.type),
-                                   .pImageInfo       = &image_descriptor,
-                                   .pBufferInfo      = nullptr,
-                                   .pTexelBufferView = nullptr,
-                                 });
-                             }));
-
-            return std::tuple { std::move(buffers), std::move(images), std::move(writes) };
-        }();
-
-        vk::call(device_table.vkUpdateDescriptorSets, device, stdr::size(_writes), stdr::data(_writes), 0, nullptr);
+    descriptor_set::descriptor_set(descriptor_set_handle handle) noexcept : owned<descriptor_set_trait> { handle } {
     }
 
-    template class DescriptorSetInterface<DescriptorSetImplementation>;
-    template class DescriptorSetInterface<view::DescriptorSetImplementation>;
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto descriptor_set::create(view::descriptor_pool pool, view::descriptor_set_layout layout) noexcept
+      -> expected<descriptor_set> {
+        const auto element = pool.handle();
+        TryTo(handles, allocate_vk_descriptor_sets(pool, 1, layout));
+
+        return descriptor_set {
+            descriptor_set_handle { .device = element.device, .table = element.table, .handle = handles.front() }
+        };
+    }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto DescriptorSetImplementation::do_init(PrivateTag,
-                                              VkDescriptorSet&&      descriptor_set,
-                                              DescriptorSetDeleter&& deleter) noexcept -> expected<void> {
-        m_vk_handle = std::move(descriptor_set);
-        m_deleter   = std::move(deleter);
+    auto descriptor_set::create_many(view::descriptor_pool pool, usize count, view::descriptor_set_layout layout) noexcept
+      -> expected<dynarray<descriptor_set>> {
+        const auto element = pool.handle();
+        TryTo(handles, allocate_vk_descriptor_sets(pool, count, layout));
 
-        return {};
+        auto out = dynarray<descriptor_set> {};
+        for (const auto& handle : handles)
+            out.emplace_back(descriptor_set {
+              descriptor_set_handle { .device = element.device, .table = element.table, .handle = handle }
+            });
+
+        return out;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto descriptor_set::allocate(view::descriptor_pool pool, view::descriptor_set_layout layout) noexcept
+      -> expected<heap_ptr<descriptor_set>> {
+        const auto element = pool.handle();
+        TryTo(handles, allocate_vk_descriptor_sets(pool, 1, layout));
+
+        return { allocate_unsafe<descriptor_set>(descriptor_set_handle {
+          .device = element.device,
+          .table  = element.table,
+          .handle = handles.front() }) };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto descriptor_set::allocate_many(view::descriptor_pool pool, usize count, view::descriptor_set_layout layout) noexcept
+      -> expected<dynarray<heap_ptr<descriptor_set>>> {
+        const auto element = pool.handle();
+        TryTo(handles, allocate_vk_descriptor_sets(pool, count, layout));
+
+        auto out = dynarray<heap_ptr<descriptor_set>> {};
+        for (const auto& handle : handles)
+            out.emplace_back(allocate_unsafe<descriptor_set>(descriptor_set_handle {
+              .device = element.device,
+              .table  = element.table,
+              .handle = handle }));
+
+        return out;
     }
 } // namespace stormkit::gpu

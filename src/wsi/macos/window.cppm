@@ -29,8 +29,9 @@ import stormkit.wsi;
 
 import :common.window_base;
 
-namespace stdr = std::ranges;
-namespace stdv = std::views;
+namespace stdr  = std::ranges;
+namespace stdv  = std::views;
+namespace stdfs = std::filesystem;
 
 export namespace stormkit::wsi::macos {
     class window: public ::stormkit::wsi::common::window_base {
@@ -61,8 +62,8 @@ export namespace stormkit::wsi::macos {
             const auto borderless  = has_flag_bit(flags, window_flag::borderless);
             const auto metal_layer = has_flag_bit(flags, window_flag::external_context);
             window_                = macOS::Window::init(swift::String { title },
-                                                         as<f64>(size.width),
-                                                         as<f64>(size.height),
+                                                         as<f64>(size->width),
+                                                         as<f64>(size->height),
                                                          resizeable,
                                                          borderless,
                                                          metal_layer,
@@ -88,8 +89,8 @@ export namespace stormkit::wsi::macos {
         }
 
         auto fill_framebuffer(array_view<const ucolor_rgb> pixels) noexcept -> void {
-            const auto [width, height] = extent();
-            const auto count           = std::min(as<u32>(stdr::size(pixels)), height * width);
+            const auto& ext   = extent();
+            const auto  count = std::min(as<u32>(stdr::size(pixels)), ext->height * ext->width);
             if (stdr::size(pixels) > stdr::size(pixels_)) pixels_.resize(stdr::size(pixels));
             stdr::copy(pixels | stdv::reverse | stdv::take(count) | stdv::transform([](const auto& col) static noexcept {
                            return as<u32>(col.r) << 16 | as<u32>(col.g) << 8 | col.b;
@@ -101,6 +102,10 @@ export namespace stormkit::wsi::macos {
         auto set_title(string&& title) noexcept -> void {
             if (window_base::set_title(std::move(title))) { window_->setTitle(swift::String { state_.title }); }
         }
+
+        auto set_icon([[maybe_unused]] const stdfs::path& path) noexcept -> core::system_result<void> { return {}; }
+
+        auto set_icon([[maybe_unused]] u16 resource_id) noexcept -> core::system_result<void> { return {}; }
 
         auto set_extent([[maybe_unused]] const math::uextent2& extent) noexcept -> void {}
 

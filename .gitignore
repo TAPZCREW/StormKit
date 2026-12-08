@@ -596,3 +596,9 @@ builddir-release
 migrate.nu
 imgui.ini
 .xmake_run_target
+
+slopo.conf.yaml
+slopo*
+
+reports/
+proposals/

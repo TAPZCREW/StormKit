@@ -101,8 +101,10 @@ export {
         constexpr auto format(const T& value, stormkit::meta::format_context auto& ctx) const noexcept -> decltype(ctx.out());
     };
 
+#if not(STORMKIT_CPPLIB_IS_LIBSTDCPP and STORMKIT_COMPILER_IS_CLANG)
     template<stormkit::core::meta::format_as_string_view_enabled T>
     constexpr auto std::enable_nonlocking_formatter_optimization<T> = true;
+#endif
 }
 
 ////////////////////////////////////////////////////////////////////

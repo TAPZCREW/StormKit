@@ -4,9 +4,8 @@
 
 module;
 
-#include <stormkit/core/contract_macro.hpp>
 #include <stormkit/core/platform_macro.hpp>
-#include <stormkit/core/try_expected.hpp>
+#include <stormkit/core/private_tag_macro.hpp>
 
 #include <stormkit/gpu/api.hpp>
 #include <stormkit/gpu/vulkan.hpp>
@@ -20,79 +19,46 @@ import stormkit.wsi;
 
 import :vulkan;
 import :base;
-
 import :structs;
-import :objects;
-
 import :instance;
+
+namespace cmeta = stormkit::core::meta;
 
 namespace stormkit::gpu {
     export {
-        struct SurfaceInterfaceBase {
-            struct OffscreenCreateInfo {};
+        struct surface_interface: gpu_object_interface {};
 
-            struct CreateInfo {
-                ref<const wsi::window> window;
-            };
+        inline constexpr auto destroy_surface = +[](const instance_handle<VkSurfaceKHR>& handle) noexcept {
+            if (handle.handle != VK_NULL_HANDLE) vkDestroySurfaceKHR(handle.instance, handle.handle, nullptr);
         };
 
-        template<typename Base>
-        class SurfaceInterface final: public InstanceObject<Base> {
+        using surface_trait = gpu_object_trait<instance_handle<VkSurfaceKHR>, destroy_surface, surface_interface>;
+
+        class STORMKIT_GPU_API surface: public owned<surface_trait> {
           public:
-            using InstanceObject<Base>::InstanceObject;
-            using InstanceObject<Base>::operator=;
-            using TagType = SurfaceTag;
+            [[nodiscard]]
+            static auto create_from_window(view::instance instance, const wsi::window& window) noexcept -> expected<surface>;
+
+            [[nodiscard]]
+            static auto allocate_from_window(view::instance instance, const wsi::window& window) noexcept
+              -> expected<heap_ptr<surface>>;
+
+          private:
+            surface(instance_handle<VkSurfaceKHR> handle) noexcept;
+
+            STORMKIT_PRIVATE_ALLOCATABLE;
         };
+
+        namespace view {
+            using surface = core::view<surface_trait>;
+        } // namespace view
+
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const surface& value) noexcept -> view::surface;
+
+        [[nodiscard]]
+        constexpr auto tag_invoke(cmeta::tag<view_of>, const view::surface& value) noexcept -> view::surface;
     }
-
-    class STORMKIT_GPU_API SurfaceImplementation
-        : public GpuObjectImplementation<SurfaceTag, const SurfaceInterfaceBase::CreateInfo&>,
-          public core::NamedConstructor<SurfaceImplementation,
-                                        ConstructorTs<view::Instance>,
-                                        DoInitTs<const SurfaceInterfaceBase::OffscreenCreateInfo&>> {
-      public:
-        using CreateInfo                = SurfaceInterfaceBase::CreateInfo;
-        using OffscreenCreateInfo       = SurfaceInterfaceBase::OffscreenCreateInfo;
-        using OffscreenNamedConstructor = core::
-          NamedConstructor<SurfaceImplementation, ConstructorTs<view::Instance>, DoInitTs<const OffscreenCreateInfo&>>;
-
-        using OffscreenNamedConstructor::allocate;
-        using OffscreenNamedConstructor::create;
-
-        SurfaceImplementation(PrivateTag, view::Instance&&) noexcept;
-        ~SurfaceImplementation() noexcept;
-
-        SurfaceImplementation(const SurfaceImplementation&) noexcept                    = delete;
-        auto operator=(const SurfaceImplementation&) noexcept -> SurfaceImplementation& = delete;
-
-        SurfaceImplementation(SurfaceImplementation&&) noexcept;
-        auto operator=(SurfaceImplementation&&) noexcept -> SurfaceImplementation&;
-
-#if false
-        [[nodiscard]]
-        static auto create_offscreen(view::Instance instance) noexcept 
-          -> expected<Surface>;
-        [[nodiscard]]
-        static auto allocate_offscreen(view::Instance instance) noexcept
-          -> expected<heap_ptr<Surface>>;
-#endif
-
-        [[nodiscard]]
-        static auto create_from_window(view::Instance instance, const wsi::window& window) noexcept -> expected<Surface>;
-        [[nodiscard]]
-        static auto allocate_from_window(view::Instance instance, const wsi::window& window) noexcept -> expected<heap_ptr<Surface>>;
-
-        auto do_init(PrivateTag, const CreateInfo&) noexcept -> expected<void>;
-        auto do_init(PrivateTag, const OffscreenCreateInfo&) noexcept -> expected<void>;
-    };
-
-    namespace view {
-        class SurfaceImplementation: public GpuObjectViewImplementation<SurfaceTag> {
-          public:
-            using GpuObjectViewImplementation<SurfaceTag>::GpuObjectViewImplementation;
-            using GpuObjectViewImplementation<SurfaceTag>::operator=;
-        };
-    } // namespace view
 } // namespace stormkit::gpu
 
 ////////////////////////////////////////////////////////////////////
@@ -102,55 +68,15 @@ namespace stormkit::gpu {
 namespace stormkit::gpu {
     /////////////////////////////////////
     /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline SurfaceImplementation::SurfaceImplementation(PrivateTag, view::Instance&& instance) noexcept
-        : GpuObjectImplementation { std::move(instance), auto(vkDestroySurfaceKHR) } {
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const surface& value) noexcept -> view::surface {
+        return view::surface { value };
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline SurfaceImplementation::~SurfaceImplementation() noexcept = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline SurfaceImplementation::SurfaceImplementation(SurfaceImplementation&&) noexcept = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline auto SurfaceImplementation::operator=(SurfaceImplementation&&) noexcept -> SurfaceImplementation& = default;
-
-#if false
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE inline auto SurfaceImplementation::create_offscreen(view::Instance instance) noexcept
-        -> expected<Surface> {
-        return OffScreenNamedConstructor::create(std::move(instance), OffscreenCreateInfo{});
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE inline auto SurfaceImplementation::allocate_offscreen(view::Instance instance) noexcept
-        -> expected<heap_ptr<Surface>> {
-        return OffScreenNamedConstructor::allocate(std::move(instance), OffscreenCreateInfo{});
-    }
-#endif
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline auto SurfaceImplementation::create_from_window(view::Instance instance, const wsi::window& window) noexcept
-      -> expected<Surface> {
-        return GpuObjectImplementation::create(std::move(instance), CreateInfo { as_ref(window) });
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline auto SurfaceImplementation::allocate_from_window(view::Instance instance, const wsi::window& window) noexcept
-      -> expected<heap_ptr<Surface>> {
-        return GpuObjectImplementation::allocate(std::move(instance), CreateInfo { as_ref(window) });
+    [[nodiscard]]
+    constexpr auto tag_invoke(cmeta::tag<view_of>, const view::surface& value) noexcept -> view::surface {
+        return value;
     }
 } // namespace stormkit::gpu

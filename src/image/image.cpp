@@ -356,7 +356,7 @@ namespace stormkit::image {
     /////////////////////////////////////
     /////////////////////////////////////
     auto image::create(meta::in<math::uextent3> extent, image_format format) noexcept -> void {
-        EXPECTS(extent.width > 0u and extent.height > 0u and extent.depth > 0u and format != image_format::undefined);
+        EXPECTS(extent->width > 0u and extent->height > 0u and extent->depth > 0u and format != image_format::undefined);
         m_data.data.clear();
 
         m_data.extent            = extent;
@@ -367,9 +367,9 @@ namespace stormkit::image {
         m_data.mip_levels        = 1u;
         m_data.format            = format;
 
-        m_data.data.resize(m_data.extent.width
-                           * m_data.extent.height
-                           * m_data.extent.depth
+        m_data.data.resize(as<u32>(m_data.extent->width)
+                           * m_data.extent->height
+                           * m_data.extent->depth
                            * m_data.layers
                            * m_data.faces
                            * m_data.mip_levels
@@ -399,7 +399,7 @@ namespace stormkit::image {
             static_cast<u8>(std::max(0,
                                               static_cast<i8>(image_data.channel_count) -
                                                   static_cast<i8>(m_data.channel_count)));*/
-        const auto pixel_count = m_data.extent.width * m_data.extent.height * m_data.extent.depth;
+        const auto pixel_count = as<u32>(m_data.extent->width) * m_data.extent->height * m_data.extent->depth;
 
         image_data.data.resize(pixel_count * image_data.channel_count * image_data.bytes_per_channel, byte { 255u });
 
@@ -443,13 +443,13 @@ namespace stormkit::image {
         auto new_image = image { std::move(image_data) };
 
         for (auto [layer, face, mip, x, y, z] :
-             multi_range(m_data.layers,
-                         m_data.faces,
-                         m_data.mip_levels,
-                         m_data.extent.width,
-                         m_data.extent.height,
-                         m_data.extent.depth)) {
-            const auto inv_x  = m_data.extent.width - x - 1u;
+             multi_range<u32, u32, u32, u32, u32, u32>(m_data.layers,
+                                                       m_data.faces,
+                                                       m_data.mip_levels,
+                                                       m_data.extent->width,
+                                                       m_data.extent->height,
+                                                       m_data.extent->depth)) {
+            const auto inv_x  = m_data.extent->width - x - 1u;
             auto       output = new_image.pixel({ inv_x, y, z }, layer, face, mip);
             // const auto data  = pixel({ x, y, z }, layer, face, mip);
 
@@ -477,13 +477,13 @@ namespace stormkit::image {
         auto new_image = image { std::move(image_data) };
 
         for (auto [layer, face, mip, x, y, z] :
-             multi_range(m_data.layers,
-                         m_data.faces,
-                         m_data.mip_levels,
-                         m_data.extent.width,
-                         m_data.extent.height,
-                         m_data.extent.depth)) {
-            const auto inv_y  = m_data.extent.height - 1u - y;
+             multi_range<u32, u32, u32, u32, u32, u32>(m_data.layers,
+                                                       m_data.faces,
+                                                       m_data.mip_levels,
+                                                       m_data.extent->width,
+                                                       m_data.extent->height,
+                                                       m_data.extent->depth)) {
+            const auto inv_y  = m_data.extent->height - 1u - y;
             auto       output = new_image.pixel({ x, inv_y, z }, layer, face, mip);
 
             stdr::copy(pixel({ x, y, z }, layer, face, mip), stdr::begin(output));
@@ -509,13 +509,13 @@ namespace stormkit::image {
         auto new_image = image { std::move(image_data) };
 
         for (auto [layer, face, mip, x, y, z] :
-             multi_range(m_data.layers,
-                         m_data.faces,
-                         m_data.mip_levels,
-                         m_data.extent.width,
-                         m_data.extent.height,
-                         m_data.extent.depth)) {
-            const auto inv_z  = m_data.extent.depth - 1u - z;
+             multi_range<u32, u32, u32, u32, u32, u32>(m_data.layers,
+                                                       m_data.faces,
+                                                       m_data.mip_levels,
+                                                       m_data.extent->width,
+                                                       m_data.extent->height,
+                                                       m_data.extent->depth)) {
+            const auto inv_z  = m_data.extent->depth - 1u - z;
             auto       output = new_image.pixel({ x, z, inv_z }, layer, face, mip);
 
             stdr::copy(pixel({ x, y, z }, layer, face, mip), stdr::begin(output));

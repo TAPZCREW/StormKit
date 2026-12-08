@@ -11,7 +11,7 @@ module;
 
 module stormkit.wsi;
 
-import stormkit.core.win32;
+import stormkit.platform.win32;
 
 import :win32.window;
 import :win32.keyboard;
@@ -22,8 +22,9 @@ import :win32.log;
 import :win32.keyboard;
 import :win32.mouse;
 
-namespace stdv = std::views;
-namespace stdr = std::ranges;
+namespace stdv  = std::views;
+namespace stdr  = std::ranges;
+namespace stdfs = std::filesystem;
 
 using namespace stormkit;
 
@@ -49,8 +50,8 @@ auto adjust_extent(const math::uextent2& extent, ::win32::DWORD style, ::win32::
     auto rect = ::win32::RECT {
         .left   = 0,
         .top    = 0,
-        .right  = as<::win32::LONG>(extent.width),
-        .bottom = as<::win32::LONG>(extent.height)
+        .right  = as<::win32::LONG>(extent->width),
+        .bottom = as<::win32::LONG>(extent->height)
     };
 
     ::win32::AdjustWindowRectEx(&rect, style, ::win32::FALSE, style_ex);
@@ -133,21 +134,20 @@ namespace stormkit::wsi::win32 {
 
         ::win32::SetThreadDpiAwarenessContext(::win32::DPI_AWARENESS_CONTEXT_SYSTEM_AWARE);
 
-        const auto adjusted = adjust_extent(extent, style, style_ex);
-        window_handle_     = ::win32::
-          CreateWindowExA(style_ex,
-                          class_name,
-                          std::data(title),
-                          style,
-                          ::win32::CW_USEDEFAULT,
-                          ::win32::CW_USEDEFAULT,
-                          adjusted.width,
-                          adjusted.height,
-                          nullptr,
-                          nullptr,
-                          h_instance,
-                          this);
-        state_.open              = true;
+        const auto adjusted       = adjust_extent(extent, style, style_ex);
+        window_handle_            = ::win32::CreateWindowExA(style_ex,
+                                                             class_name,
+                                                             std::data(title),
+                                                             style,
+                                                             ::win32::CW_USEDEFAULT,
+                                                             ::win32::CW_USEDEFAULT,
+                                                             as<::win32::LONG>(adjusted->width),
+                                                             as<::win32::LONG>(adjusted->height),
+                                                             nullptr,
+                                                             nullptr,
+                                                             h_instance,
+                                                             this);
+        state_.open               = true;
         auto        win32_monitor = ::win32::MonitorFromWindow(window_handle_, ::win32::MONITOR_DEFAULTTOPRIMARY);
         const auto  monitors      = get_monitors();
         const auto& monitor       = *stdr::find_if(monitors, [&win32_monitor](const auto& monitor) noexcept {
@@ -175,6 +175,11 @@ namespace stormkit::wsi::win32 {
 
         if (window_handle_) ::win32::DestroyWindow(window_handle_);
 
+        if (window_icon_) {
+            ::win32::DestroyIcon(window_icon_);
+            window_icon_ = nullptr;
+        }
+
         keyboard_states_ = {};
         mouse_states_    = {};
 
@@ -188,7 +193,7 @@ namespace stormkit::wsi::win32 {
 
         auto hbrush = hbrush::create(::win32::Rgb(color.r, color.g, color.b));
         const auto
-          rect = ::win32::RECT { 0, 0, as<::win32::LONG>(state_.extent.width), as<::win32::LONG>(state_.extent.height) };
+          rect = ::win32::RECT { 0, 0, as<::win32::LONG>(state_.extent->width), as<::win32::LONG>(state_.extent->height) };
 
         ::win32::FillRect(gdi_frame_data_.context, &rect, hbrush);
         ::win32::InvalidateRect(window_handle_, nullptr, ::win32::FALSE);
@@ -200,8 +205,10 @@ namespace stormkit::wsi::win32 {
     auto window::fill_framebuffer(array_view<const ucolor_rgb> pixels) noexcept -> void {
         if (win32_state_.external_context) return;
 
-        const auto [width, height] = extent();
-        const auto count           = std::min(as<u32>(stdr::size(pixels)), height * width);
+        const auto& ext    = extent();
+        const auto  width  = as<u32>(ext->width);
+        const auto  height = as<u32>(ext->height);
+        const auto  count  = std::min(as<u32>(stdr::size(pixels)), height * width);
         stdr::copy(pixels | stdv::take(count) | stdv::transform([](const auto& col) static noexcept {
                        return as<u32>(col.r) << 16 | as<u32>(col.g) << 8 | col.b;
                    }),
@@ -233,21 +240,68 @@ namespace stormkit::wsi::win32 {
 
     /////////////////////////////////////
     /////////////////////////////////////
+    auto window::set_icon(const stdfs::path& path) noexcept -> core::system_result<void> {
+        const auto hicon = reinterpret_cast<
+          ::win32::HICON>(::win32::
+                            LoadImageW(nullptr, std::data(path.wstring()), ::win32::IMAGE_ICON, 0, 0, ::win32::LR_LOADFROMFILE));
+
+        if (not hicon) return std::unexpected { core::error_code::from_win32() };
+
+        if (window_icon_) ::win32::DestroyIcon(window_icon_);
+        window_icon_ = hicon;
+
+        apply_window_icon();
+        return {};
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto window::set_icon(u16 resource_id) noexcept -> core::system_result<void> {
+        const auto hicon = reinterpret_cast<
+          ::win32::HICON>(::win32::LoadImageA(::win32::GetModuleHandleA(nullptr),
+                                              ::win32::MakeIntResourceA(::win32::WORD { resource_id }),
+                                              ::win32::IMAGE_ICON,
+                                              0,
+                                              0,
+                                              0));
+
+        if (not hicon) return std::unexpected { core::error_code::from_win32() };
+
+        if (window_icon_) ::win32::DestroyIcon(window_icon_);
+        window_icon_ = hicon;
+
+        apply_window_icon();
+        return {};
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto window::apply_window_icon() noexcept -> void {
+        if (not window_handle_ or not window_icon_) return;
+
+        const auto icon_param = reinterpret_cast<::win32::LPARAM>(window_icon_);
+
+        ::win32::SendMessageA(window_handle_, ::win32::WM_SETICON, ::win32::ICON_SMALL, icon_param);
+        ::win32::SendMessageA(window_handle_, ::win32::WM_SETICON, ::win32::ICON_BIG, icon_param);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
     auto window::set_extent(const math::uextent2& extent) noexcept -> void {
         const auto adjusted = adjust_extent(extent, win32_state_.style, win32_state_.style_ex);
         ::win32::SetWindowPos(window_handle_,
                               ::win32::HWND_TOP,
                               0,
                               0,
-                              adjusted.width,
-                              adjusted.height,
+                              as<::win32::LONG>(adjusted->width),
+                              as<::win32::LONG>(adjusted->height),
                               ::win32::SWP_NOACTIVATE | ::win32::SWP_NOZORDER | ::win32::SWP_NOMOVE | ::win32::SWP_NOOWNERZORDER);
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     auto window::set_fullscreen(bool fullscreen) noexcept -> void {
-        auto [x, y] = state_.position.storage;
+        auto [x, y] = state_.position;
 
         auto style    = win32_state_.style;
         auto style_ex = win32_state_.style_ex;
@@ -269,8 +323,8 @@ namespace stormkit::wsi::win32 {
                               nullptr,
                               x,
                               y,
-                              as<i32>(state_.extent.width),
-                              as<i32>(state_.extent.height),
+                              as<i32>(state_.extent->width),
+                              as<i32>(state_.extent->height),
                               ::win32::SWP_NOZORDER | ::win32::SWP_NOACTIVATE | ::win32::SWP_FRAMECHANGED);
 
         window_base::set_fullscreen(fullscreen);
@@ -327,8 +381,8 @@ namespace stormkit::wsi::win32 {
 
             ::win32::ScreenToClient(window_handle_, &mouse_position);
 
-            state.locked_at.x() = as<u32>(mouse_position.x);
-            state.locked_at.y() = as<u32>(mouse_position.y);
+            state.locked_at->x = as<u32>(mouse_position.x);
+            state.locked_at->y = as<u32>(mouse_position.y);
         } else
             ::win32::ClipCursor(nullptr);
 
@@ -372,7 +426,7 @@ namespace stormkit::wsi::win32 {
         auto& state = mouse_states_[global_mouse_id];
 
         if (state.locked) {
-            auto locked_at = ::win32::POINT { as<i32>(state.locked_at.x()), as<i32>(state.locked_at.y()) };
+            auto locked_at = ::win32::POINT { as<i32>(state.locked_at->x), as<i32>(state.locked_at->y) };
 
             ::win32::ClientToScreen(window_handle_, &locked_at);
 
@@ -436,7 +490,7 @@ namespace stormkit::wsi::win32 {
     /////////////////////////////////////
     auto window::set_mouse_position(const math::ivec2& position, u8 id) noexcept -> void {
         expects(id == global_mouse_id, "stormkit::wsi win32 backend only support one mouse");
-        auto mouse_position = ::win32::POINT { as<long>(position.x()), as<long>(position.y()) };
+        auto mouse_position = ::win32::POINT { as<long>(position->x), as<long>(position->y) };
         ::win32::ClientToScreen(window_handle_, &mouse_position);
         ::win32::SetCursorPos(mouse_position.x, mouse_position.y);
     }
@@ -446,12 +500,13 @@ namespace stormkit::wsi::win32 {
     auto window::gdiinit() noexcept -> void {
         const auto hdesktop = ::win32::GetDC(nullptr);
 
-        gdi_frame_data_               = GDIFrameData {};
-        gdi_frame_data_.extent.width  = as<::win32::LONG>(extent().width);
-        gdi_frame_data_.extent.height = as<::win32::LONG>(extent().height);
+        gdi_frame_data_                = GDIFrameData {};
+        gdi_frame_data_.extent->width  = as<::win32::LONG>(extent()->width);
+        gdi_frame_data_.extent->height = as<::win32::LONG>(extent()->height);
         // as<math::extent2<::win32::LONG>>(extent());
 
-        const auto [width, height] = gdi_frame_data_.extent;
+        const auto width  = as<::win32::LONG>(gdi_frame_data_.extent->width);
+        const auto height = as<::win32::LONG>(gdi_frame_data_.extent->height);
 
         const auto byte_count = as<usize>(width * height) * sizeof(u32);
 
@@ -469,14 +524,14 @@ namespace stormkit::wsi::win32 {
             .biClrImportant  = 0,
         };
 
-        auto ptr                    = raw_ptr<void> { nullptr };
+        auto ptr                   = raw_ptr<void> { nullptr };
         gdi_frame_data_.context    = hdc::create(hdesktop);
         gdi_frame_data_.bitmap     = hbitmap::create(gdi_frame_data_.context,
-                                                      reinterpret_cast<const ::win32::BITMAPINFO*>(&frame_bitmap_info),
-                                                      as<::win32::UINT>(::win32::DIB_RGB_COLORS),
-                                                      &ptr,
-                                                      nullptr,
-                                                      as<::win32::DWORD>(0));
+                                                     reinterpret_cast<const ::win32::BITMAPINFO*>(&frame_bitmap_info),
+                                                     as<::win32::UINT>(::win32::DIB_RGB_COLORS),
+                                                     &ptr,
+                                                     nullptr,
+                                                     as<::win32::DWORD>(0));
         gdi_frame_data_.pixels_ptr = ptr;
         gdi_frame_data_.extent     = { width, height };
         ::win32::SelectObject(gdi_frame_data_.context, gdi_frame_data_.bitmap);
@@ -609,8 +664,8 @@ namespace stormkit::wsi::win32 {
                         auto& gdi_frame_data = window.gdi_frame_data();
                         window.gdiinit();
 
-                        const auto width  = as<i32>(gdi_frame_data.extent.width);
-                        const auto height = as<i32>(gdi_frame_data.extent.height);
+                        const auto width  = as<i32>(gdi_frame_data.extent->width);
+                        const auto height = as<i32>(gdi_frame_data.extent->height);
 
                         auto ps  = ::win32::PAINTSTRUCT {};
                         auto hdc = ::win32::BeginPaint(window_handle, &ps);
@@ -645,7 +700,7 @@ namespace stormkit::wsi::win32 {
                 case ::win32::WM_RBUTTONDOWN: [[fallthrough]];
                 case ::win32::WM_MBUTTONDOWN: [[fallthrough]];
                 case ::win32::WM_XBUTTONDOWN: {
-                    const auto [x, y] = extract_mouse_position(window_handle, w_param, l_param, false).storage;
+                    const auto [x, y] = extract_mouse_position(window_handle, w_param, l_param, false);
                     const auto button = extract_mouse_button(message, w_param, l_param);
                     window.mouse_button_down_event(global_mouse_id, button, math::ivec2 { x, y });
                 } break;
@@ -653,7 +708,7 @@ namespace stormkit::wsi::win32 {
                 case ::win32::WM_RBUTTONUP: [[fallthrough]];
                 case ::win32::WM_MBUTTONUP: [[fallthrough]];
                 case ::win32::WM_XBUTTONUP: {
-                    const auto [x, y] = extract_mouse_position(window_handle, w_param, l_param, false).storage;
+                    const auto [x, y] = extract_mouse_position(window_handle, w_param, l_param, false);
                     const auto button = extract_mouse_button(message, w_param, l_param);
                     window.mouse_button_up_event(global_mouse_id, button, math::ivec2 { x, y });
                 } break;
@@ -696,15 +751,15 @@ namespace stormkit::wsi::win32 {
                             window.win32_state().mouse_tracked = true;
                     }
 
-                    const auto [x, y] = extract_mouse_position(window_handle, w_param, l_param, false).storage;
+                    const auto [x, y] = extract_mouse_position(window_handle, w_param, l_param, false);
 
                     if (state.locked and state.relative) {
-                        const auto relative_x = x - as<i32>(state.locked_at.x());
-                        const auto relative_y = y - as<i32>(state.locked_at.y());
+                        const auto relative_x = x - as<i32>(state.locked_at->x);
+                        const auto relative_y = y - as<i32>(state.locked_at->y);
                         window.mouse_moved_event(global_mouse_id, math::ivec2 { relative_x, relative_y });
                     } else if (state.relative) {
-                        const auto relative_x = x - as<i32>(state.last_position.x());
-                        const auto relative_y = y - as<i32>(state.last_position.y());
+                        const auto relative_x = x - as<i32>(state.last_position->x);
+                        const auto relative_y = y - as<i32>(state.last_position->y);
                         window.mouse_moved_event(global_mouse_id, math::ivec2 { relative_x, relative_y });
                     } else
                         window.mouse_moved_event(global_mouse_id, math::ivec2 { x, y });

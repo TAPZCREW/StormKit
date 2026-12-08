@@ -16,6 +16,7 @@ import stormkit.core.types;
 
 export namespace stormkit { inline namespace core {
     template<typename T>
+
     using defer_init_default_storage = array<byte, sizeof(T)>;
 
     template<typename T, typename Storage = defer_init_default_storage<T>>

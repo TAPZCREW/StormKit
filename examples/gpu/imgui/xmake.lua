@@ -1,5 +1,13 @@
 add_requires("imgui", {
-    configs = { vulkan = true, debug = true, cxxflags = { "-DIMGUI_IMPL_VULKAN_NO_PROTOTYPES" } },
+    configs = {
+        vulkan = true,
+        debug = true,
+        cxxflags = {
+            "-DIMGUI_IMPL_VULKAN_NO_PROTOTYPES",
+            -- must match the stormkit::flags define, otherwise lld-link fails on _CRT_STDIO_ISO_WIDE_SPECIFIERS
+            "-D_CRT_STDIO_ISO_WIDE_SPECIFIERS=1",
+        },
+    },
     system = false,
     debug = true,
 })
@@ -7,13 +15,9 @@ add_requires("imgui", {
 target("imgui", function()
     add_rules("stormkit::example")
 
-    add_files("src/*.cpp", "src/*.cppm", "../common/app.cppm")
+    add_files("src/*.cpp", "src/*.cppm", "../common/app.cppm", "../common/app_impl.cpp")
 
-    if get_config("devmode") then
-        add_defines(format('RESOURCE_DIR="%s"', path.unix(path.join(os.projectdir(), "gpu/imgui"))))
-        add_defines(format('SHADER_DIR="%s"', path.unix("$(builddir)/shader")))
-    end
-    add_embeddirs("$(builddir)/shaders")
+    if is_plat("windows") then add_files("$(projectdir)/examples/common/Windows/icon.rc") end
 
     if get_config("devmode") then set_rundir("$(projectdir)") end
 

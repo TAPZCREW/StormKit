@@ -1,9 +1,16 @@
+// Copyright (C) 2026 Arthur LAURENT <arthur.laurent4@gmail.com>
+// This file is subject to the license terms in the LICENSE file
+// found in the top-level of this distribution
+
 module;
 
 #include <stormkit/core/contract_macro.hpp>
+#include <stormkit/core/platform_macro.hpp>
 #include <stormkit/core/try_expected.hpp>
 
-#include <volk.h>
+#include <stormkit/gpu/api.hpp>
+#define STORMKIT_DEFINE_VK_PLATFORM
+#include <stormkit/gpu/vulkan.hpp>
 
 module stormkit.gpu.execution;
 
@@ -11,152 +18,186 @@ import std;
 
 import stormkit.core;
 
-import stormkit.gpu.core;
-import stormkit.gpu.resource;
+namespace stdr = std::ranges;
 
 namespace stormkit::gpu {
     namespace {
         /////////////////////////////////////
         /////////////////////////////////////
-        auto choose_swap_surface_format(array_view<const VkSurfaceFormatKHR> formats) noexcept -> VkSurfaceFormatKHR {
-            for (const auto& format : formats) {
-                if (format.format == VK_FORMAT_B8G8R8A8_UNORM && format.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
+        auto choose_surface_format(array_view<const VkSurfaceFormatKHR> formats) noexcept -> VkSurfaceFormatKHR {
+            for (const auto& format : formats)
+                if (format.format == VK_FORMAT_B8G8R8A8_UNORM and format.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
                     return format;
-            }
 
-            return formats[0];
+            return formats.front();
         }
 
         /////////////////////////////////////
         /////////////////////////////////////
-        auto choose_swap_present_mode(array_view<const VkPresentModeKHR> present_modes) noexcept -> VkPresentModeKHR {
-            auto present_mode_ = VK_PRESENT_MODE_FIFO_KHR;
-
+        auto choose_present_mode(array_view<const VkPresentModeKHR> present_modes) noexcept -> VkPresentModeKHR {
             for (const auto& present_mode : present_modes) {
-                if (present_mode == VK_PRESENT_MODE_IMMEDIATE_KHR) return present_mode;
-                else if (present_mode == VK_PRESENT_MODE_MAILBOX_KHR)
+                if (present_mode == VK_PRESENT_MODE_IMMEDIATE_KHR or present_mode == VK_PRESENT_MODE_MAILBOX_KHR)
                     return present_mode;
             }
 
-            return present_mode_;
+            return VK_PRESENT_MODE_FIFO_KHR;
         }
 
         /////////////////////////////////////
         /////////////////////////////////////
-        auto choose_swap_extent(const VkSurfaceCapabilitiesKHR& capabilities, const math::uextent2& extent) noexcept
-          -> VkExtent2D {
-            static constexpr auto int_max = std::numeric_limits<u32>::max();
+        auto choose_extent(const VkSurfaceCapabilitiesKHR& capabilities, const math::uextent2& extent) noexcept -> VkExtent2D {
+            constexpr auto int_max = std::numeric_limits<u32>::max();
 
-            if (capabilities.currentExtent.width != int_max && capabilities.currentExtent.height != int_max)
+            if (capabilities.currentExtent.width != int_max and capabilities.currentExtent.height != int_max)
                 return capabilities.currentExtent;
 
-            auto actual_extent   = vk::to_vk(extent);
-            actual_extent.width  = std::max(capabilities.minImageExtent.width,
-                                            std::min(capabilities.maxImageExtent.width, actual_extent.width));
-            actual_extent.height = std::max(capabilities.minImageExtent.height,
-                                            std::min(capabilities.maxImageExtent.height, actual_extent.height));
+            auto out = VkExtent2D { .width = extent->width, .height = extent->height };
 
-            return actual_extent;
+            out.width  = std::max(capabilities.minImageExtent.width, std::min(capabilities.maxImageExtent.width, out.width));
+            out.height = std::max(capabilities.minImageExtent.height, std::min(capabilities.maxImageExtent.height, out.height));
+
+            return out;
         }
 
         /////////////////////////////////////
         /////////////////////////////////////
         auto choose_image_count(const VkSurfaceCapabilitiesKHR& capabilities) noexcept -> u32 {
-            auto image_count = capabilities.minImageCount + 1;
+            auto image_count = capabilities.minImageCount + 1u;
 
-            if (capabilities.maxImageCount > 0 && image_count > capabilities.maxImageCount)
+            if (capabilities.maxImageCount > 0 and image_count > capabilities.maxImageCount)
                 image_count = capabilities.maxImageCount;
 
             return image_count;
+        }
+
+        /////////////////////////////////////
+        /////////////////////////////////////
+        auto make_swapchain_image(const device_element& element,
+                                  const math::uextent2& extent,
+                                  pixel_format          format,
+                                  VkImage               image) noexcept -> view::image {
+            auto payload = image_payload {};
+
+            payload.extent     = math::uextent3 { extent->width, extent->height, 1u };
+            payload.format     = format;
+            payload.type       = image_type::t2d;
+            payload.samples    = sample_count_flag::c1;
+            payload.usages     = image_usage_flag::color_attachment | image_usage_flag::transfer_dst;
+            payload.layers     = 1u;
+            payload.faces      = 1u;
+            payload.mip_levels = 1u;
+
+            return view::image {
+                image_handle { .device = element.device, .table = element.table, .handle = image, .payload = payload }
+            };
         }
     } // namespace
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename Base>
-    auto SwapChainInterface<Base>::acquire_next_image(std::chrono::nanoseconds wait,
-                                                      view::Semaphore image_available) const noexcept -> expected<NextImage> {
-        const auto& device       = Base::owner();
-        const auto& device_table = device.device_table();
-
-        auto       id     = u32 { 0 };
-        const auto result = TryX((vk::call_checked<VkResult, VK_ERROR_OUT_OF_DATE_KHR, VK_SUBOPTIMAL_KHR>(
-          device_table.vkAcquireNextImageKHR,
-          device,
-          *this,
-          wait.count(),
-          image_available,
-          nullptr,
-          &id)));
-        Return     SwapChain::NextImage { .result = vk::from_vk<Result>(result), .id = id };
+    swapchain::swapchain(swapchain_handle handle) noexcept : owned<swapchain_trait> { handle } {
     }
 
-    template class SwapChainInterface<SwapChainImplementation>;
-    template class SwapChainInterface<view::SwapChainImplementation>;
-
     /////////////////////////////////////
     /////////////////////////////////////
-    auto SwapChainImplementation::do_init(PrivateTag, const CreateInfo& create_info) noexcept -> expected<void> {
-        const auto& device          = owner();
-        const auto& device_table    = device.device_table();
-        const auto& physical_device = device.physical_device();
+    auto swapchain::do_create(view::device device, const create_info& info) noexcept -> expected<creation_result> {
+        const auto element = device.handle();
 
-        const auto capabilities  = TryX(vk::call_checked<VkSurfaceCapabilitiesKHR>(vkGetPhysicalDeviceSurfaceCapabilitiesKHR,
-                                                                                  physical_device,
-                                                                                  create_info.surface));
-        const auto formats       = TryX(vk::enumerate_checked<VkSurfaceFormatKHR>(vkGetPhysicalDeviceSurfaceFormatsKHR,
-                                                                                 physical_device,
-                                                                                 create_info.surface));
-        const auto present_modes = TryX(vk::enumerate_checked<VkPresentModeKHR>(vkGetPhysicalDeviceSurfacePresentModesKHR,
-                                                                               physical_device,
-                                                                               create_info.surface));
+        const auto physical_device = info.physical_device.handle();
 
-        const auto format             = choose_swap_surface_format(formats);
-        const auto present_mode       = choose_swap_present_mode(present_modes);
-        const auto swapchain_extent   = choose_swap_extent(capabilities, create_info.extent.to<2>());
-        const auto image_count        = choose_image_count(capabilities);
-        const auto image_sharing_mode = VK_SHARING_MODE_EXCLUSIVE;
-        const auto image_usage        = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+        TryTo(capabilities,
+              vk::call_checked<VkSurfaceCapabilitiesKHR>(vkGetPhysicalDeviceSurfaceCapabilitiesKHR,
+                                                         physical_device.handle,
+                                                         info.surface.native_handle()));
 
-        m_extent       = create_info.extent;
-        m_pixel_format = vk::from_vk<PixelFormat>(format.format);
+        TryTo(formats,
+              vk::enumerate_checked<VkSurfaceFormatKHR>(vkGetPhysicalDeviceSurfaceFormatsKHR,
+                                                        physical_device.handle,
+                                                        info.surface.native_handle()));
+
+        TryTo(present_modes,
+              vk::enumerate_checked<VkPresentModeKHR>(vkGetPhysicalDeviceSurfacePresentModesKHR,
+                                                      physical_device.handle,
+                                                      info.surface.native_handle()));
+
+        if (formats.empty()) return expected<creation_result> { std::unexpect, result::error_format_not_supported };
+
+        const auto surface_format = choose_surface_format(formats);
+        const auto present_mode   = choose_present_mode(present_modes);
+        const auto swap_extent    = choose_extent(capabilities, info.extent);
+        const auto image_count    = choose_image_count(capabilities);
+
+        const math::uextent2 image_extent { swap_extent.width, swap_extent.height };
 
         const auto vk_create_info = VkSwapchainCreateInfoKHR {
             .sType                 = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
-            .pNext                 = VK_NULL_HANDLE,
+            .pNext                 = nullptr,
             .flags                 = 0,
-            .surface               = create_info.surface,
+            .surface               = info.surface.native_handle(),
             .minImageCount         = image_count,
-            .imageFormat           = format.format,
-            .imageColorSpace       = format.colorSpace,
-            .imageExtent           = swapchain_extent,
-            .imageArrayLayers      = 1,
-            .imageUsage            = image_usage,
-            .imageSharingMode      = image_sharing_mode,
-            .queueFamilyIndexCount = 0,
+            .imageFormat           = surface_format.format,
+            .imageColorSpace       = surface_format.colorSpace,
+            .imageExtent           = swap_extent,
+            .imageArrayLayers      = 1u,
+            .imageUsage            = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+            .imageSharingMode      = VK_SHARING_MODE_EXCLUSIVE,
+            .queueFamilyIndexCount = 0u,
             .pQueueFamilyIndices   = nullptr,
             .preTransform          = capabilities.currentTransform,
             .compositeAlpha        = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
             .presentMode           = present_mode,
-            .clipped               = true,
-            .oldSwapchain          = create_info.old,
+            .clipped               = VK_TRUE,
+            .oldSwapchain          = info.old.native_handle(),
         };
 
-        ENSURES(device_table.vkCreateSwapchainKHR != nullptr);
-        ENSURES(device_table.vkGetSwapchainImagesKHR != nullptr);
+        EXPECTS(element.table->vkCreateSwapchainKHR != nullptr);
+        EXPECTS(element.table->vkGetSwapchainImagesKHR != nullptr);
 
-        m_vk_handle = TryX(vk::call_checked<VkSwapchainKHR>(device_table.vkCreateSwapchainKHR, device, &vk_create_info, nullptr));
-        const auto vk_images = TryX(vk::enumerate_checked<VkImage>(device_table.vkGetSwapchainImagesKHR, device, m_vk_handle));
+        auto out = creation_result {};
 
-        m_image_count = as<u32>(stdr::size(vk_images));
-        m_images      = transform(vk_images, [this, &device](auto image) noexcept {
-            const auto create_info = Image::CreateInfo {
-                .extent = { m_extent.width, m_extent.height, 1_u32 },
-                .format = m_pixel_format
-            };
-            return Image::from_existing(device, create_info, image);
-        });
+        TryTo(handle,
+              vk::call_checked<VkSwapchainKHR>(element.table->vkCreateSwapchainKHR, element.device, &vk_create_info, nullptr));
+        out.handle.handle = handle;
 
-        Return {};
+        TryTo(vk_images,
+              vk::enumerate_checked<VkImage>(element.table->vkGetSwapchainImagesKHR, element.device, out.handle.handle));
+
+        out.handle.device         = element.device;
+        out.handle.table          = element.table;
+        out.handle.payload.extent = image_extent;
+        out.handle.payload.format = as<pixel_format>(surface_format.format);
+
+        out.images = allocate_unsafe<dynarray<view::image>>();
+        out.images->reserve(vk_images.size());
+
+        for (const auto& image : vk_images)
+            out.images->emplace_back(make_swapchain_image(element, image_extent, out.handle.payload.format, image));
+
+        out.handle.payload.image_count = as<u32>(out.images->size());
+        out.handle.payload.images      = out.images.get();
+
+        return out;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto swapchain::create(view::device device, const create_info& info) noexcept -> expected<swapchain> {
+        TryTo(result, do_create(device, info));
+
+        auto out     = swapchain { std::move(result.handle) };
+        out.m_images = std::move(result.images);
+
+        return expected<swapchain> { std::in_place, std::move(out) };
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto swapchain::allocate(view::device device, const create_info& info) noexcept -> expected<heap_ptr<swapchain>> {
+        TryTo(result, do_create(device, info));
+
+        auto out      = allocate_unsafe<swapchain>(std::move(result.handle));
+        out->m_images = std::move(result.images);
+
+        return { std::move(out) };
     }
 } // namespace stormkit::gpu

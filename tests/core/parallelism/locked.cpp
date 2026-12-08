@@ -13,7 +13,7 @@ using namespace stormkit::core;
 
 namespace {
     auto _ = test::test_suite {
-        "core.parallelism",
+        "core.parallelism.locked",
         {
           { "locked.write",
             [] static noexcept {
