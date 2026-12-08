@@ -623,7 +623,8 @@ namespace stormkit::image {
             case image_format::rgb8u:
             case image_format::rgba8_snorm:
             case image_format::rgba8_unorm:
-            case image_format::rgba16_snorm:
+            case image_format::rgba8i:
+            case image_format::rgba8u:
             case image_format::bgra8_unorm:
             case image_format::srgb8:
             case image_format::sbgr8:
@@ -639,9 +640,13 @@ namespace stormkit::image {
             case image_format::rg16i:
             case image_format::rg16u:
             case image_format::rg16f:
+            case image_format::rgb16_snorm:
+            case image_format::rgb16_unorm:
             case image_format::rgb16i:
             case image_format::rgb16u:
             case image_format::rgb16f:
+            case image_format::rgba16_snorm:
+            case image_format::rgba16_unorm:
             case image_format::rgba16i:
             case image_format::rgba16u:
             case image_format::rgba16f:
@@ -653,12 +658,9 @@ namespace stormkit::image {
             case image_format::rg32i:
             case image_format::rg32u:
             case image_format::rg32f:
-            case image_format::rgb16_snorm:
             case image_format::rgb32i:
             case image_format::rgb32u:
             case image_format::rgb32f:
-            case image_format::rgba8i:
-            case image_format::rgba8u:
             case image_format::rgba32i:
             case image_format::rgba32u:
             case image_format::rgba32f: return 4u;
