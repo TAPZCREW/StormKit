@@ -93,7 +93,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macOS-26]
+        os: [xcode-27]
         compiler: [llvm]
         cpplib: [libc++]
         arch: [arm64]
