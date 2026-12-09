@@ -138,6 +138,27 @@ jobs:
            --sc="/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend" \
            --mold=n
 
+      - name: Debug failing tests
+        if: ${{ failure() && matrix.kind == 'shared' && matrix.mode == 'releasedbg' }}
+        env:
+          DYLD_LIBRARY_PATH: "${{ runner.workspace }}/StormKit/build/macosx/${{ matrix.arch }}/${{ matrix.mode }}/stormkit/"
+        run: |
+          set +e
+          binary=""
+          for f in "$DYLD_LIBRARY_PATH"stormkit-tests*; do
+            if [[ -f "$f" && -x "$f" ]]; then binary="$f"; break; fi
+          done
+          if [[ -z "$binary" ]]; then echo "tests binary not found in $DYLD_LIBRARY_PATH"; exit 0; fi
+          for test in image.load_from_file.invalid_format log.logger.file log.logger.mask; do
+            echo "=== Debugging $test ==="
+            xcrun lldb --batch \
+              -o "settings set target.env-vars DYLD_LIBRARY_PATH=$DYLD_LIBRARY_PATH" \
+              -o run -k 'thread backtrace all' \
+              -- "$binary" "--test_name=$test"
+            echo "$test lldb exit status: $?"
+          done
+          exit 0
+
       - name: Upload artifacts
         id: upload
         uses: ./.github/actions/upload
