@@ -18,8 +18,6 @@ import std;
 
 import stormkit.core;
 
-import :linux.x11.log;
-
 export namespace stormkit::wsi::linux::x11 {
     struct error {
         string message;
@@ -55,19 +53,5 @@ export namespace stormkit::wsi::linux::x11 {
         using key_symbols
           = raii_capsule<xcb_key_symbols_t*, xcb_key_symbols_alloc, xcb_key_symbols_free, struct key_symbols_tag, nullptr>;
 
-        constexpr auto atom_error(string_view msg, string_view atom_name) -> decltype(auto);
     } // namespace xcb
 } // namespace stormkit::wsi::linux::x11
-
-export namespace stormkit::wsi::linux::x11::xcb {
-    STORMKIT_FORCE_INLINE STORMKIT_PURE
-    constexpr auto atom_error(string_view atom_name) -> decltype(auto) {
-        return [atom_name]<typename Error>(Error&& error) noexcept -> Error {
-            elog("Failed to get atom "
-                 "{}\n        > reason: {}",
-                 atom_name,
-                 error.message);
-            return std::forward<Error>(error);
-        };
-    }
-} // namespace stormkit::wsi::linux::x11::xcb

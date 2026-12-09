@@ -74,45 +74,23 @@ class View: NSView {
         swiftKeyUpEvent(id, event.keyCode, c)
     }
 
-    func drawBitmap(data: UnsafeMutablePointer<CUnsignedChar>, frame: NSRect, offset_y: CGFloat) {
-        guard wantsLayer != false else {
-            let colorSpace = CGColorSpaceCreateDeviceRGB()
-            let width = frame.width
-            let height = frame.height - offset_y
-            let bitmapContext = CGContext.init(
-                data: data,
-                width: width.i,
-                height: height.i,
-                bitsPerComponent: 8,
-                bytesPerRow: (4 * width).i,
-                space: colorSpace,
+    func drawBitmap(data: UnsafeMutablePointer<CUnsignedChar>, width: Int, height: Int) -> Bool {
+        guard !wantsLayer,
+            let context = CGContext(
+                data: data, width: width, height: height, bitsPerComponent: 8,
+                bytesPerRow: 4 * width, space: CGColorSpaceCreateDeviceRGB(),
                 bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
-            )
-            if let bitmapContext {
-                if let _bitmap = bitmapContext.makeImage() {
-                    bitmap = _bitmap
-                    rect = CGRect(x: 0, y: 0, width: width, height: height)
-                } else {
-                    print("Failed to create bitmap image, can't fill framebuffer")
-                }
-            } else {
-                print("Failed to create bitmap context, can't fill framebuffer")
-            }
-            updateLayer()
-            return
-        }
+            ),
+            let image = context.makeImage()
+        else { return false }
+        bitmap = image
+        rect = CGRect(x: 0, y: 0, width: width, height: height)
+        needsDisplay = true
+        return true
     }
 
     override func draw(_ dirtyRect: NSRect) {
-        guard wantsLayer != false else {
-            if let bitmap {
-                if let drawContext = NSGraphicsContext.current?.cgContext {
-                    drawContext.draw(bitmap, in: rect)
-                } else {
-                    print("Failed to get draw context, can't fill framebuffer")
-                }
-            }
-            return
-        }
+        guard !wantsLayer, let bitmap else { return }
+        NSGraphicsContext.current?.cgContext.draw(bitmap, in: rect)
     }
 }

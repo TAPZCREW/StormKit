@@ -37,7 +37,7 @@ export namespace stormkit::wsi::linux {
         window(window&&) noexcept;
         auto operator=(window&&) noexcept -> window&;
 
-        auto open(string&& title, const math::uextent2& size, window_flag flags) noexcept -> void;
+        auto open(string&& title, const math::uextent2& size, window_flag flags) noexcept -> core::system_result<void>;
         auto close() noexcept -> void;
 
         [[nodiscard]]
@@ -49,10 +49,10 @@ export namespace stormkit::wsi::linux {
         [[nodiscard]]
         auto current_monitor() const noexcept -> const monitor&;
 
-        auto handle_events() noexcept -> void;
+        auto handle_events() noexcept -> core::system_result<void>;
 
-        auto clear(const ucolor_rgb& color) noexcept -> void;
-        auto fill_framebuffer(array_view<const ucolor_rgb> colors) noexcept -> void;
+        auto clear(const ucolor_rgb& color) noexcept -> core::system_result<void>;
+        auto fill_framebuffer(array_view<const ucolor_rgb> colors) noexcept -> core::system_result<void>;
 
         auto set_title(string&& title) noexcept -> void;
         [[nodiscard]]
@@ -67,15 +67,15 @@ export namespace stormkit::wsi::linux {
         [[nodiscard]]
         auto extent() const noexcept -> const math::uextent2&;
 
-        auto set_fullscreen(bool fullscreen) noexcept -> void;
+        auto set_fullscreen(bool fullscreen) noexcept -> core::system_result<void>;
         [[nodiscard]]
         auto fullscreen() const noexcept -> bool;
 
-        auto confine_mouse(bool confined = true, u8 mouse_id = 0) noexcept -> void;
+        auto confine_mouse(bool confined = true, u8 mouse_id = 0) noexcept -> core::system_result<void>;
         [[nodiscard]]
         auto is_mouse_confined(u8 mouse_id) const noexcept -> bool;
 
-        auto lock_mouse(bool locked = true, u8 mouse_id = 0) noexcept -> void;
+        auto lock_mouse(bool locked = true, u8 mouse_id = 0) noexcept -> core::system_result<void>;
         [[nodiscard]]
         auto is_mouse_locked(u8 mouse_id) const noexcept -> bool;
 
@@ -83,7 +83,7 @@ export namespace stormkit::wsi::linux {
         [[nodiscard]]
         auto is_mouse_hidden(u8 mouse_id) const noexcept -> bool;
 
-        auto set_relative_mouse(bool enabled, u8 mouse_id = 0) noexcept -> void;
+        auto set_relative_mouse(bool enabled, u8 mouse_id = 0) noexcept -> core::system_result<void>;
         [[nodiscard]]
         auto is_mouse_relative(u8 mouse_id = 0) const noexcept -> bool;
 
@@ -91,11 +91,11 @@ export namespace stormkit::wsi::linux {
         [[nodiscard]]
         auto is_key_repeat_enabled(u8 keyboard_id = 0) const noexcept -> bool;
 
-        auto show_virtual_keyboard(bool visible = true) noexcept -> void;
+        auto show_virtual_keyboard(bool visible = true) noexcept -> core::system_result<void>;
         [[nodiscard]]
-        auto is_virtual_keyboard_visible() const noexcept -> bool;
+        auto is_virtual_keyboard_visible() const noexcept -> core::system_result<bool>;
 
-        auto set_mouse_position(const math::ivec2& position, u8 mouse_id = 0) noexcept -> void;
+        auto set_mouse_position(const math::ivec2& position, u8 mouse_id = 0) noexcept -> core::system_result<void>;
 
         [[nodiscard]]
         auto native_handle() const noexcept -> native_handle_type;
@@ -125,9 +125,9 @@ namespace stormkit::wsi::linux {
     STORMKIT_FORCE_INLINE
     inline window::window(window_manager wm) noexcept
         : m_wm { wm } {
-        if (m_wm == window_manager::x11) m_impl = x11::window {};
+        if (m_wm == window_manager::x11) m_impl.emplace<x11::window>();
         else if (m_wm == window_manager::wayland)
-            m_impl = wayland::window {};
+            m_impl.emplace<wayland::window>();
     }
 
     /////////////////////////////////////
@@ -148,10 +148,11 @@ namespace stormkit::wsi::linux {
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline auto window::open(string&& title, const math::uextent2& extent, window_flag flags) noexcept -> void {
+    inline auto window::open(string&& title, const math::uextent2& extent, window_flag flags) noexcept
+      -> core::system_result<void> {
         switch (m_wm) {
-            case window_manager::x11: as<x11::window>(m_impl).open(std::move(title), extent, flags); break;
-            case window_manager::wayland: as<wayland::window>(m_impl).open(std::move(title), extent, flags); break;
+            case window_manager::x11: return as<x11::window>(m_impl).open(std::move(title), extent, flags);
+            case window_manager::wayland: return as<wayland::window>(m_impl).open(std::move(title), extent, flags);
 
             default: std::unreachable();
         }
@@ -214,10 +215,10 @@ namespace stormkit::wsi::linux {
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline auto window::handle_events() noexcept -> void {
+    inline auto window::handle_events() noexcept -> core::system_result<void> {
         switch (m_wm) {
-            case window_manager::x11: as<x11::window>(m_impl).handle_events(); break;
-            case window_manager::wayland: as<wayland::window>(m_impl).handle_events(); break;
+            case window_manager::x11: return as<x11::window>(m_impl).handle_events();
+            case window_manager::wayland: return as<wayland::window>(m_impl).handle_events();
 
             default: std::unreachable();
         }
@@ -226,10 +227,10 @@ namespace stormkit::wsi::linux {
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline auto window::clear(const ucolor_rgb& color) noexcept -> void {
+    inline auto window::clear(const ucolor_rgb& color) noexcept -> core::system_result<void> {
         switch (m_wm) {
-            case window_manager::x11: as<x11::window>(m_impl).clear(color); break;
-            case window_manager::wayland: as<wayland::window>(m_impl).clear(color); break;
+            case window_manager::x11: return as<x11::window>(m_impl).clear(color);
+            case window_manager::wayland: return as<wayland::window>(m_impl).clear(color);
 
             default: std::unreachable();
         }
@@ -238,10 +239,10 @@ namespace stormkit::wsi::linux {
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline auto window::fill_framebuffer(array_view<const ucolor_rgb> colors) noexcept -> void {
+    inline auto window::fill_framebuffer(array_view<const ucolor_rgb> colors) noexcept -> core::system_result<void> {
         switch (m_wm) {
-            case window_manager::x11: as<x11::window>(m_impl).fill_framebuffer(colors); break;
-            case window_manager::wayland: as<wayland::window>(m_impl).fill_framebuffer(colors); break;
+            case window_manager::x11: return as<x11::window>(m_impl).fill_framebuffer(colors);
+            case window_manager::wayland: return as<wayland::window>(m_impl).fill_framebuffer(colors);
 
             default: std::unreachable();
         }
@@ -330,10 +331,10 @@ namespace stormkit::wsi::linux {
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline auto window::set_fullscreen(bool enabled) noexcept -> void {
+    inline auto window::set_fullscreen(bool enabled) noexcept -> core::system_result<void> {
         switch (m_wm) {
-            case window_manager::x11: as<x11::window>(m_impl).set_fullscreen(enabled); break;
-            case window_manager::wayland: as<wayland::window>(m_impl).set_fullscreen(enabled); break;
+            case window_manager::x11: return as<x11::window>(m_impl).set_fullscreen(enabled);
+            case window_manager::wayland: return as<wayland::window>(m_impl).set_fullscreen(enabled);
 
             default: std::unreachable();
         }
@@ -356,10 +357,10 @@ namespace stormkit::wsi::linux {
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline auto window::confine_mouse(bool confined, u8 mouse_id) noexcept -> void {
+    inline auto window::confine_mouse(bool confined, u8 mouse_id) noexcept -> core::system_result<void> {
         switch (m_wm) {
-            case window_manager::x11: as<x11::window>(m_impl).confine_mouse(confined, mouse_id); break;
-            case window_manager::wayland: as<wayland::window>(m_impl).confine_mouse(confined, mouse_id); break;
+            case window_manager::x11: return as<x11::window>(m_impl).confine_mouse(confined, mouse_id);
+            case window_manager::wayland: return as<wayland::window>(m_impl).confine_mouse(confined, mouse_id);
 
             default: std::unreachable();
         }
@@ -382,10 +383,10 @@ namespace stormkit::wsi::linux {
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline auto window::lock_mouse(bool locked, u8 mouse_id) noexcept -> void {
+    inline auto window::lock_mouse(bool locked, u8 mouse_id) noexcept -> core::system_result<void> {
         switch (m_wm) {
-            case window_manager::x11: as<x11::window>(m_impl).lock_mouse(locked, mouse_id); break;
-            case window_manager::wayland: as<wayland::window>(m_impl).lock_mouse(locked, mouse_id); break;
+            case window_manager::x11: return as<x11::window>(m_impl).lock_mouse(locked, mouse_id);
+            case window_manager::wayland: return as<wayland::window>(m_impl).lock_mouse(locked, mouse_id);
 
             default: std::unreachable();
         }
@@ -434,10 +435,10 @@ namespace stormkit::wsi::linux {
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline auto window::set_relative_mouse(bool enabled, u8 mouse_id) noexcept -> void {
+    inline auto window::set_relative_mouse(bool enabled, u8 mouse_id) noexcept -> core::system_result<void> {
         switch (m_wm) {
-            case window_manager::x11: as<x11::window>(m_impl).set_relative_mouse(enabled, mouse_id); break;
-            case window_manager::wayland: as<wayland::window>(m_impl).set_relative_mouse(enabled, mouse_id); break;
+            case window_manager::x11: return as<x11::window>(m_impl).set_relative_mouse(enabled, mouse_id);
+            case window_manager::wayland: return as<wayland::window>(m_impl).set_relative_mouse(enabled, mouse_id);
 
             default: std::unreachable();
         }
@@ -488,10 +489,10 @@ namespace stormkit::wsi::linux {
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline auto window::show_virtual_keyboard(bool visible) noexcept -> void {
+    inline auto window::show_virtual_keyboard(bool visible) noexcept -> core::system_result<void> {
         switch (m_wm) {
-            case window_manager::x11: as<x11::window>(m_impl).show_virtual_keyboard(visible); break;
-            case window_manager::wayland: as<wayland::window>(m_impl).show_virtual_keyboard(visible); break;
+            case window_manager::x11: return as<x11::window>(m_impl).show_virtual_keyboard(visible);
+            case window_manager::wayland: return as<wayland::window>(m_impl).show_virtual_keyboard(visible);
 
             default: std::unreachable();
         }
@@ -500,7 +501,7 @@ namespace stormkit::wsi::linux {
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE STORMKIT_PURE
-    inline auto window::is_virtual_keyboard_visible() const noexcept -> bool {
+    inline auto window::is_virtual_keyboard_visible() const noexcept -> core::system_result<bool> {
         switch (m_wm) {
             case window_manager::x11: return as<x11::window>(m_impl).is_virtual_keyboard_visible();
             case window_manager::wayland: return as<wayland::window>(m_impl).is_virtual_keyboard_visible();
@@ -514,10 +515,10 @@ namespace stormkit::wsi::linux {
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline auto window::set_mouse_position(const math::ivec2& position, u8 mouse_id) noexcept -> void {
+    inline auto window::set_mouse_position(const math::ivec2& position, u8 mouse_id) noexcept -> core::system_result<void> {
         switch (m_wm) {
-            case window_manager::x11: as<x11::window>(m_impl).set_mouse_position(position, mouse_id); break;
-            case window_manager::wayland: as<wayland::window>(m_impl).set_mouse_position(position, mouse_id); break;
+            case window_manager::x11: return as<x11::window>(m_impl).set_mouse_position(position, mouse_id);
+            case window_manager::wayland: return as<wayland::window>(m_impl).set_mouse_position(position, mouse_id);
 
             default: std::unreachable();
         }

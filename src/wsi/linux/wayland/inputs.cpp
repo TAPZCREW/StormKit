@@ -27,7 +27,6 @@ import :linux.wayland;
 import :linux.wayland.context;
 import :linux.wayland.input;
 import :linux.wayland.window;
-import :linux.wayland.log;
 
 namespace stormkit::wsi::linux::wayland::wl {
     auto keyboard_enter_handler(void*, wl_keyboard*, u32, wl_surface*, wl_array*) noexcept -> void;
@@ -36,7 +35,7 @@ namespace stormkit::wsi::linux::wayland::wl {
     auto keyboard_key_handler(void*, wl_keyboard*, u32, u32, u32, u32) noexcept -> void;
     auto keyboard_modifiers_handler(void*, wl_keyboard*, u32, u32, u32, u32, u32) noexcept -> void;
     auto keyboard_repeat_info_handler(void*, wl_keyboard*, i32, i32) noexcept -> void;
-    auto update_keymap(keyboard_state&, string_view) noexcept -> void;
+    auto update_keymap(keyboard_state&, string_view) noexcept -> core::system_result<void>;
 
     auto pointer_enter_handler(void*, wl_pointer*, u32, wl_surface*, wl_fixed_t, wl_fixed_t) noexcept -> void;
     auto pointer_leave_handler(void*, wl_pointer*, u32, wl_surface*) noexcept -> void;
@@ -77,17 +76,27 @@ namespace stormkit::wsi::linux::wayland::wl {
     /////////////////////////////////////
     auto seat_capabilities_handler(void* data, wl_seat* seat, u32 capabilities) noexcept -> void {
         if (data == nullptr) return;
-        // auto& globals = get_globals();
         auto&      globals       = *reinterpret_cast<wl_globals*>(data);
         const auto capabilities_ = as<wl_seat_capability>(capabilities);
         if (has_flag_bit(capabilities_, WL_SEAT_CAPABILITY_KEYBOARD)) {
             auto& [keyboard, state] = globals.keyboards.emplace_back(wl::keyboard::create(seat), keyboard_state {});
+            if (not keyboard) {
+                globals.keyboards.pop_back();
+                record_callback_result(std::unexpected { core::error_code::from_stderrc(std::errc::not_enough_memory) });
+                return;
+            }
             wl_keyboard_add_listener(keyboard, &g_keyboard_listener, &state);
 
             state.repeat.timer_fd = common::fd::take(timerfd_create(CLOCK_MONOTONIC, TFD_CLOEXEC | TFD_NONBLOCK));
+            if (state.repeat.timer_fd == -1) record_callback_result(std::unexpected { core::error_code::from_errno() });
         }
         if (has_flag_bit(capabilities_, WL_SEAT_CAPABILITY_POINTER)) {
             auto& [pointer, state] = globals.pointers.emplace_back(wl::pointer::create(seat), pointer_state {});
+            if (not pointer) {
+                globals.pointers.pop_back();
+                record_callback_result(std::unexpected { core::error_code::from_stderrc(std::errc::not_enough_memory) });
+                return;
+            }
             wl_pointer_add_listener(pointer, &g_pointer_listener, &state);
             state.cursor.surface = wl::surface::create(globals.compositor);
             if (globals.cursor_shape_manager)
@@ -101,9 +110,7 @@ namespace stormkit::wsi::linux::wayland::wl {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto seat_name_handler(void*, wl_seat*, const char* name) noexcept -> void {
-        dlog("seat {}", name);
-    }
+    auto seat_name_handler(void*, wl_seat*, const char*) noexcept -> void {}
 
     /////////////////////////////////////
     /////////////////////////////////////
@@ -134,19 +141,25 @@ namespace stormkit::wsi::linux::wayland::wl {
     /////////////////////////////////////
     /////////////////////////////////////
     auto keyboard_keymap_handler(void* data, wl_keyboard*, u32 format, i32 fd, u32 size) noexcept -> void {
-        if (data == nullptr) return;
+        const auto keymap_fd = common::fd::take(std::move(fd));
+        if (not data or format != WL_KEYBOARD_KEYMAP_FORMAT_XKB_V1) return;
         auto& globals = get_globals();
         if (not globals.xkb_context) globals.xkb_context = common::xkb::context::create(XKB_CONTEXT_NO_FLAGS);
-
-        if (format == WL_KEYBOARD_KEYMAP_FORMAT_XKB_V1) {
-            auto map_shm = std::bit_cast<char*>(mmap(nullptr, size, PROT_READ, MAP_PRIVATE, fd, 0));
-
-            auto& state = *std::bit_cast<keyboard_state*>(data);
-            update_keymap(state, string_view { map_shm, size });
-
-            munmap(map_shm, size);
-            ::close(fd);
+        if (not globals.xkb_context) {
+            record_callback_result(std::unexpected { core::error_code::from_stderrc(std::errc::not_enough_memory) });
+            return;
         }
+        auto* mapping = static_cast<char*>(mmap(nullptr, size, PROT_READ, MAP_PRIVATE, keymap_fd, 0));
+        if (mapping == MAP_FAILED) {
+            record_callback_result(std::unexpected { core::error_code::from_errno() });
+            return;
+        }
+        const auto unmap = at_scope_exit_do([&] noexcept { munmap(mapping, size); });
+        if (mapping[size - 1] != '\0') {
+            record_callback_result(std::unexpected { core::error_code::from_stderrc(std::errc::invalid_argument) });
+            return;
+        }
+        record_callback_result(update_keymap(*static_cast<keyboard_state*>(data), { mapping, size }));
     }
 
     /////////////////////////////////////
@@ -220,24 +233,18 @@ namespace stormkit::wsi::linux::wayland::wl {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto update_keymap(keyboard_state& state, string_view keymap) noexcept -> void {
+    auto update_keymap(keyboard_state& state, string_view keymap) noexcept -> core::system_result<void> {
         auto& globals    = get_globals();
-        state.xkb_keymap = common::xkb::keymap::create(globals.xkb_context,
+        auto compiled = common::xkb::keymap::create(globals.xkb_context,
                                                        std::data(keymap),
                                                        XKB_KEYMAP_FORMAT_TEXT_V1,
                                                        XKB_KEYMAP_COMPILE_NO_FLAGS);
 
-        if (not state.xkb_keymap) {
-            elog("Failed to compile a keymap");
-            return;
-        }
-
-        state.xkb_state = common::xkb::state::create(state.xkb_keymap);
-
-        if (not state.xkb_state) {
-            elog("Failed to create XKB state");
-            return;
-        }
+        if (not compiled) return std::unexpected { core::error_code::from_stderrc(std::errc::invalid_argument) };
+        auto xkb_state = common::xkb::state::create(compiled);
+        if (not xkb_state) return std::unexpected { core::error_code::from_stderrc(std::errc::not_enough_memory) };
+        state.xkb_state.reset(xkb_state.release());
+        state.xkb_keymap.reset(compiled.release());
 
         state.xkb_mods = common::xkb::mods {
             .shift   = xkb_keymap_mod_get_index(state.xkb_keymap, XKB_MOD_NAME_SHIFT),
@@ -249,6 +256,7 @@ namespace stormkit::wsi::linux::wayland::wl {
             .mod4    = xkb_keymap_mod_get_index(state.xkb_keymap, "Mod4"),
             .mod5    = xkb_keymap_mod_get_index(state.xkb_keymap, "Mod5")
         };
+        return {};
     }
 
     /////////////////////////////////////

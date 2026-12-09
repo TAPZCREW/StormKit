@@ -1,3 +1,7 @@
+// Copyright (C) 2026 Arthur LAURENT <arthur.laurent4@gmail.com>
+// This file is subject to the license terms in the LICENSE file
+// found in the top-level of this distribution
+
 module;
 
 #include <linux/input-event-codes.h>
@@ -19,6 +23,7 @@ module;
 #include <xdg-decoration-unstable-v1.h>
 
 #include <stormkit/core/contract_macro.hpp>
+#include <stormkit/core/try_expected.hpp>
 
 module stormkit.wsi;
 
@@ -30,7 +35,6 @@ import :linux.wayland.window;
 import :linux.wayland;
 import :linux.wayland.context;
 import :linux.wayland.input;
-import :linux.wayland.log;
 
 namespace stdr  = std::ranges;
 namespace stdv  = std::views;
@@ -45,8 +49,6 @@ namespace stormkit::wsi::linux::wayland {
         auto xdg_top_level_close_handler(void*, ::xdg_toplevel*) noexcept -> void;
 
         auto xdg_top_level_decoration_configure_handler(void*, ::zxdg_toplevel_decoration_v1*, u32) noexcept -> void;
-
-        auto buffer_release_handler(void*, wl_buffer*) noexcept -> void;
 
         auto surface_enter_handler(void*, wl_surface*, wl_output*) noexcept -> void;
         auto surface_leave_handler(void*, wl_surface*, wl_output*) noexcept -> void;
@@ -66,8 +68,6 @@ namespace stormkit::wsi::linux::wayland {
             constexpr auto g_xdg_top_level_decoration_listener = zxdg_toplevel_decoration_v1_listener {
                 .configure = xdg_top_level_decoration_configure_handler,
             };
-
-            constexpr auto g_buffer_listener = wl_buffer_listener { .release = buffer_release_handler };
 
             constexpr auto g_surface_listener = wl_surface_listener {
                 .enter                      = surface_enter_handler,
@@ -94,37 +94,77 @@ namespace stormkit::wsi::linux::wayland {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    window::window() noexcept {
-        wl::init();
-    }
+    window::window() noexcept = default;
 
     /////////////////////////////////////
     /////////////////////////////////////
     window::~window() noexcept {
-        auto& globals = wl::get_globals();
-        if (globals.display) wl_display_flush(globals.display);
+        if (surface_) close();
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    window::window(window&&) noexcept = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    auto window::operator=(window&&) noexcept -> window& = default;
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    auto window::open(string&& title, const math::uextent2& extent, window_flag flags) noexcept -> void {
+    window::window(window&& other) noexcept
+        : window_base(std::move(other)),
+          m_scale(other.m_scale),
+          configured_(other.configured_),
+          scale_content_(other.scale_content_),
+          flags_(other.flags_),
+          current_output_(other.current_output_),
+          handles_(std::exchange(other.handles_, {})),
+          surface_(std::move(other.surface_)),
+          xdg_surface_(std::move(other.xdg_surface_)),
+          xdg_top_level_(std::move(other.xdg_top_level_)),
+          xdg_top_level_decoration_(std::move(other.xdg_top_level_decoration_)),
+          content_type_(std::move(other.content_type_)),
+          viewport_(std::move(other.viewport_)),
+          shm_buffer_(std::move(other.shm_buffer_)),
+          shm_pool_(std::move(other.shm_pool_)),
+          pixel_buffer_(std::move(other.pixel_buffer_)),
+          pending_state_(std::move(other.pending_state_)) {
+        other.state_.open = false;
+        if (not surface_) return;
+        wl_surface_set_user_data(surface_, this);
+        xdg_surface_set_user_data(xdg_surface_, this);
+        xdg_toplevel_set_user_data(xdg_top_level_, this);
         auto& globals = wl::get_globals();
+        for (auto& [_, owner] : globals.windows)
+            if (owner == &other) owner = this;
+        for (auto& [_, state] : globals.keyboards)
+            if (state.focused_window == &other) state.focused_window = this;
+        for (auto& [_, state] : globals.pointers)
+            if (state.focused_window == &other) state.focused_window = this;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto window::operator=(window&& other) noexcept -> window& {
+        if (this != &other) {
+            std::destroy_at(this);
+            std::construct_at(this, std::move(other));
+        }
+        return *this;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto window::open(string&& title, const math::uextent2& extent, window_flag flags) noexcept -> core::system_result<void> {
+        Try(wl::init());
+        if (surface_) close();
+        auto& globals = wl::get_globals();
+        auto opened = false;
+        const auto cleanup = at_scope_exit_do([&] noexcept { if (not opened) close(); });
 
         surface_ = wl::surface::create(globals.compositor);
+        if (not surface_) return std::unexpected { core::error_code::from_errno() };
         wl_surface_add_listener(surface_, &wl::g_surface_listener, this);
 
         xdg_surface_ = wl::xdg_surface::create(globals.xdg_wm_base, surface_);
+        if (not xdg_surface_) return std::unexpected { core::error_code::from_errno() };
         xdg_surface_add_listener(xdg_surface_, &wl::g_xdg_surface_listener, this);
 
         xdg_top_level_ = wl::xdg_top_level::create(xdg_surface_);
+        if (not xdg_top_level_) return std::unexpected { core::error_code::from_errno() };
         xdg_toplevel_add_listener(xdg_top_level_, &wl::g_xdg_top_level_listener, this);
 
         const auto app_id = std::format("StormKit/{}", title);
@@ -132,6 +172,7 @@ namespace stormkit::wsi::linux::wayland {
 
         if (globals.decoration_manager) {
             xdg_top_level_decoration_ = wl::xdg_top_level_decoration::create(globals.decoration_manager, xdg_top_level_);
+            if (not xdg_top_level_decoration_) return std::unexpected { core::error_code::from_errno() };
             zxdg_toplevel_decoration_v1_set_mode(xdg_top_level_decoration_, ZXDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE);
             zxdg_toplevel_decoration_v1_add_listener(xdg_top_level_decoration_,
                                                      &wl::g_xdg_top_level_decoration_listener,
@@ -140,6 +181,7 @@ namespace stormkit::wsi::linux::wayland {
 
         if (globals.content_type_manager) {
             content_type_ = wl::content_type::create(globals.content_type_manager, surface_);
+            if (not content_type_) return std::unexpected { core::error_code::from_errno() };
             // game
             wp_content_type_v1_set_content_type(content_type_, 3);
         }
@@ -156,21 +198,46 @@ namespace stormkit::wsi::linux::wayland {
 
         if (globals.viewporter) {
             viewport_         = wl::viewport::create(globals.viewporter, surface_);
+            if (not viewport_) return std::unexpected { core::error_code::from_errno() };
             const auto extent = as<math::iextent2>(state_.extent);
             wp_viewport_set_destination(viewport_, extent->width, extent->height);
         }
 
-        if (not has_flag_bit(flags_, window_flag::external_context)) reallocate_pixel_buffer();
+        if (not has_flag_bit(flags_, window_flag::external_context)) {
+            Try(reallocate_pixel_buffer());
+        }
 
         wl_surface_commit(surface_);
-        wl_display_roundtrip(globals.display);
+        Try(wl::dispatch_result(wl_display_roundtrip(globals.display)));
+        opened = true;
+        return {};
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     auto window::close() noexcept -> void {
         auto& globals = wl::get_globals();
-        wl_display_flush(globals.display);
+        std::erase_if(globals.windows, [&](const auto& entry) noexcept { return entry.second == this; });
+        for (auto& [_, state] : globals.keyboards)
+            if (state.focused_window == this) state.focused_window = nullptr;
+        for (auto& [_, state] : globals.pointers)
+            if (state.focused_window == this) {
+                state.focused_window = nullptr;
+                state.serial.reset();
+            }
+        pixel_buffer_.reset();
+        shm_pool_.reset();
+        shm_buffer_.reset();
+        viewport_.reset();
+        content_type_.reset();
+        xdg_top_level_decoration_.reset();
+        xdg_top_level_.reset();
+        xdg_surface_.reset();
+        surface_.reset();
+        if (globals.display) wl_display_flush(globals.display);
+        handles_ = {};
+        current_output_ = nullptr;
+        pending_state_ = {};
 
         state_      = {};
         flags_      = {};
@@ -179,21 +246,18 @@ namespace stormkit::wsi::linux::wayland {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::handle_events() noexcept -> void {
+    auto window::handle_events() noexcept -> core::system_result<void> {
+        if (not state_.open) return {};
         auto& globals = wl::get_globals();
-
-        while (wl_display_prepare_read(globals.display) != 0) wl_display_dispatch_pending(globals.display);
-
-        wl_display_flush(globals.display);
-        wl_display_read_events(globals.display);
-        wl_display_dispatch_pending(globals.display);
-
+        Try(wl::dispatch_result(wl_display_dispatch(globals.display)));
         handle_key_repeat();
+        return {};
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::clear(const ucolor_rgb& color) noexcept -> void {
+    auto window::clear(const ucolor_rgb& color) noexcept -> core::system_result<void> {
+        if (not shm_buffer_) return std::unexpected { core::error_code::from_stderrc(std::errc::operation_not_permitted) };
         const auto value = (255 << 24) + (color.r << 16) + (color.g << 8) + (color.b);
 
         auto view = array_view<i32> { std::bit_cast<i32*>(shm_buffer_.value().begin()), shm_buffer_->size() / sizeof(i32) };
@@ -202,12 +266,15 @@ namespace stormkit::wsi::linux::wayland {
         const auto ext = as<math::iextent2>(extent());
 
         wl_surface_damage(surface_, 0, 0, ext->width, ext->height);
+        return {};
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::fill_framebuffer(array_view<const ucolor_rgb> colors) noexcept -> void {
+    auto window::fill_framebuffer(array_view<const ucolor_rgb> colors) noexcept -> core::system_result<void> {
+        if (not shm_buffer_) return std::unexpected { core::error_code::from_stderrc(std::errc::operation_not_permitted) };
         auto view = array_view<i32> { std::bit_cast<i32*>(shm_buffer_.value().begin()), shm_buffer_->size() / sizeof(i32) };
+        if (colors.size() > view.size()) return std::unexpected { core::error_code::from_stderrc(std::errc::invalid_argument) };
         stdr::copy(colors | stdv::transform([](const auto& color) static noexcept {
                        return (255 << 24) + (color.r << 16) + (color.g << 8) + (color.b);
                    }),
@@ -216,6 +283,7 @@ namespace stormkit::wsi::linux::wayland {
         const auto ext = as<math::iextent2>(extent());
 
         wl_surface_damage(surface_, 0, 0, ext->width, ext->height);
+        return {};
     }
 
     /////////////////////////////////////
@@ -233,34 +301,33 @@ namespace stormkit::wsi::linux::wayland {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::set_fullscreen(bool enabled) noexcept -> void {
-        if (not state_.open or not current_output_) return;
+    auto window::set_fullscreen(bool enabled) noexcept -> core::system_result<void> {
+        if (not state_.open or not current_output_) return {};
 
         if (enabled) xdg_toplevel_set_fullscreen(xdg_top_level_, current_output_);
         else
             xdg_toplevel_unset_fullscreen(xdg_top_level_);
+        return {};
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::confine_mouse(bool confined, u8 mouse_id) noexcept -> void {
-        if (not state_.open) return;
+    auto window::confine_mouse(bool confined, u8 mouse_id) noexcept -> core::system_result<void> {
+        if (not state_.open) return {};
 
         auto& globals = wl::get_globals();
-        if (not globals.pointer_constraints) {
-            elog("{} protocol is not supported by this DE, can't confine mouse.", zwp_pointer_constraints_v1_interface.name);
-            return;
-        }
+        if (not globals.pointer_constraints) return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
 
         EXPECTS(mouse_id < globals.pointers.size());
         auto& [pointer, state] = globals.pointers[mouse_id];
 
-        if (not state.serial or has_flag_bit(state.flags, wl::pointer_state::flag::locked)) return;
+        if (not state.serial or has_flag_bit(state.flags, wl::pointer_state::flag::locked)) return {};
 
         if (confined) {
             if (not has_flag_bit(state.flags, wl::pointer_state::flag::confined)) {
                 state.confined_pointer = wl::confined_pointer::
                   create(globals.pointer_constraints, surface_, pointer, nullptr, ZWP_POINTER_CONSTRAINTS_V1_LIFETIME_ONESHOT);
+                if (not state.confined_pointer) return std::unexpected { core::error_code::from_errno() };
 
                 zwp_confined_pointer_v1_add_listener(state.confined_pointer, &wl::g_confined_pointer_listener, &state);
                 state.flags |= wl::pointer_state::flag::confined;
@@ -270,6 +337,7 @@ namespace stormkit::wsi::linux::wayland {
 
             state.flags &= ~wl::pointer_state::flag::confined;
         }
+        return {};
     }
 
     /////////////////////////////////////
@@ -286,24 +354,22 @@ namespace stormkit::wsi::linux::wayland {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::lock_mouse(bool locked, u8 mouse_id) noexcept -> void {
-        if (not state_.open) return;
+    auto window::lock_mouse(bool locked, u8 mouse_id) noexcept -> core::system_result<void> {
+        if (not state_.open) return {};
 
         auto& globals = wl::get_globals();
-        if (not globals.pointer_constraints) {
-            elog("{} protocol is not supported by this DE, can't lock mouse.", zwp_pointer_constraints_v1_interface.name);
-            return;
-        }
+        if (not globals.pointer_constraints) return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
 
         EXPECTS(mouse_id < globals.pointers.size());
         auto& [pointer, state] = globals.pointers[mouse_id];
 
-        if (not state.serial or has_flag_bit(state.flags, wl::pointer_state::flag::confined)) return;
+        if (not state.serial or has_flag_bit(state.flags, wl::pointer_state::flag::confined)) return {};
 
         if (locked) {
             if (not has_flag_bit(state.flags, wl::pointer_state::flag::locked)) {
                 state.locked_pointer = wl::locked_pointer::
                   create(globals.pointer_constraints, surface_, pointer, nullptr, ZWP_POINTER_CONSTRAINTS_V1_LIFETIME_PERSISTENT);
+                if (not state.locked_pointer) return std::unexpected { core::error_code::from_errno() };
 
                 zwp_locked_pointer_v1_add_listener(state.locked_pointer, &wl::g_locked_pointer_listener, &state);
 
@@ -314,6 +380,7 @@ namespace stormkit::wsi::linux::wayland {
 
             state.flags &= ~wl::pointer_state::flag::locked;
         }
+        return {};
     }
 
     /////////////////////////////////////
@@ -353,15 +420,11 @@ namespace stormkit::wsi::linux::wayland {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::set_relative_mouse(bool enabled, u8 mouse_id) noexcept -> void {
-        if (not state_.open) return;
+    auto window::set_relative_mouse(bool enabled, u8 mouse_id) noexcept -> core::system_result<void> {
+        if (not state_.open) return {};
 
         auto& globals = wl::get_globals();
-        if (not globals.relative_pointer_manager) {
-            elog("{} protocol is not supported by this DE, can't enable relative mouse.",
-                 zwp_relative_pointer_manager_v1_interface.name);
-            return;
-        }
+        if (not globals.relative_pointer_manager) return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
 
         EXPECTS(mouse_id < globals.pointers.size());
         auto& [pointer, state] = globals.pointers[mouse_id];
@@ -369,6 +432,7 @@ namespace stormkit::wsi::linux::wayland {
         if (enabled) {
             if (not has_flag_bit(state.flags, wl::pointer_state::flag::relative)) {
                 state.relative_pointer = wl::relative_pointer::create(globals.relative_pointer_manager, pointer);
+                if (not state.relative_pointer) return std::unexpected { core::error_code::from_errno() };
                 zwp_relative_pointer_v1_add_listener(state.relative_pointer, &wl::g_relative_pointer_listener, &state);
 
                 state.flags |= wl::pointer_state::flag::relative;
@@ -377,6 +441,7 @@ namespace stormkit::wsi::linux::wayland {
             state.relative_pointer.reset();
             state.flags &= ~wl::pointer_state::flag::relative;
         }
+        return {};
     }
 
     /////////////////////////////////////
@@ -416,35 +481,33 @@ namespace stormkit::wsi::linux::wayland {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::show_virtual_keyboard(bool) noexcept -> void {
-        elog("wayland::window::show_virtual_keyboard isn't yet implemented");
+    auto window::show_virtual_keyboard(bool) noexcept -> core::system_result<void> {
+        return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     auto window::set_icon(const stdfs::path&) noexcept -> core::system_result<void> {
-        elog("wayland::window::set_icon isn't yet implemented");
         return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     auto window::set_icon(u16) noexcept -> core::system_result<void> {
-        elog("wayland::window::set_icon isn't yet implemented");
         return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::set_mouse_position(const math::ivec2& position, u8 mouse_id) noexcept -> void {
-        if (not state_.open) return;
+    auto window::set_mouse_position(const math::ivec2& position, u8 mouse_id) noexcept -> core::system_result<void> {
+        if (not state_.open) return {};
 
         auto& globals = wl::get_globals();
 
         EXPECTS(mouse_id < globals.pointers.size());
         auto& [pointer, state] = globals.pointers[mouse_id];
 
-        if (not state.serial) return;
+        if (not state.serial) return {};
 
         if (has_flag_bit(state.flags, wl::pointer_state::flag::locked))
             zwp_locked_pointer_v1_set_cursor_position_hint(state.locked_pointer,
@@ -458,7 +521,8 @@ namespace stormkit::wsi::linux::wayland {
                                             wl_fixed_from_int(position->y),
                                             state.serial.value());
         else
-            elog("{} protocol is not supported by this DE, can't warp mouse.", wp_pointer_warp_v1_interface.name);
+            return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
+        return {};
     }
 
     /////////////////////////////////////
@@ -475,7 +539,7 @@ namespace stormkit::wsi::linux::wayland {
         if (pending_state_.resizing) {
             state_.extent = pending_state_.resizing.value();
 
-            if (not has_flag_bit(flags_, window_flag::external_context)) reallocate_pixel_buffer();
+            if (not has_flag_bit(flags_, window_flag::external_context)) wl::record_callback_result(reallocate_pixel_buffer());
 
             if (viewport_) {
                 const auto extent = as<math::iextent2>(state_.extent);
@@ -540,7 +604,7 @@ namespace stormkit::wsi::linux::wayland {
         const auto& monitor = wl::get_monitor(wl::get_globals(), output);
         if (as<f32>(monitor.scale_factor) != state_.dpi) {
             state_.dpi = as<f32>(monitor.scale_factor);
-            if (not has_flag_bit(flags_, window_flag::external_context)) reallocate_pixel_buffer();
+            if (not has_flag_bit(flags_, window_flag::external_context)) wl::record_callback_result(reallocate_pixel_buffer());
         }
     }
 
@@ -600,39 +664,36 @@ namespace stormkit::wsi::linux::wayland {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::reallocate_pixel_buffer() noexcept -> void {
+    auto window::reallocate_pixel_buffer() noexcept -> core::system_result<void> {
         auto& globals = wl::get_globals();
+        if (not globals.shm) return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
 
         const auto& extent = state_.extent;
-        const auto  stride = as<usize>(extent->width * sizeof(u32));
-        const auto  size   = as<usize>(stride * extent->height);
-
-        auto old_shm_buffer   = defer_init<shm_buffer> {};
-        auto old_shm_pool     = defer_init<wl::shm_pool> {};
-        auto old_pixel_buffer = defer_init<wl::Buffer> {};
+        const auto  width  = extent->width.value();
+        const auto  height = extent->height.value();
+        const auto  stride = as<usize>(width * sizeof(u32));
+        if (not stride or not height or stride > std::numeric_limits<i32>::max() / height)
+            return std::unexpected { core::error_code::from_stderrc(std::errc::invalid_argument) };
+        const auto size = stride * height;
 
         const auto ext = as<math::iextent2>(extent);
-        if (not shm_buffer_ or stdr::size(shm_buffer_.value()) < size) {
-            old_shm_buffer   = std::move(shm_buffer_);
-            old_shm_pool     = std::move(shm_pool_);
-            old_pixel_buffer = std::move(pixel_buffer_);
-
-            auto _ = shm_buffer::create(size, std::format("StormKit::{}::PixelBuffer", state_.title))
-                       .transform(bind_front(&defer_init<shm_buffer>::construct<shm_buffer&&>, &shm_buffer_))
-                       .transform_error(monadic::assert());
-
-            shm_pool_ = wl::shm_pool::create(globals.shm,
-                                             unchecked_narrow<i32>(std::bit_cast<uptr>(shm_buffer_->native_handle())),
+        {
+            TryTo(buffer, shm_buffer::create(size, std::format("StormKit::{}::PixelBuffer", state_.title)));
+            auto pool = wl::shm_pool::create(globals.shm,
+                                             unchecked_narrow<i32>(std::bit_cast<uptr>(buffer.native_handle())),
                                              unchecked_narrow<i32>(size));
-
-            pixel_buffer_ = wl::Buffer::take(wl_shm_pool_create_buffer(shm_pool_,
+            if (not pool) return std::unexpected { core::error_code::from_errno() };
+            auto pixel = wl::Buffer::take(wl_shm_pool_create_buffer(pool,
                                                                        0,
                                                                        ext->width,
                                                                        ext->height,
                                                                        unchecked_narrow<i32>(stride),
                                                                        WL_SHM_FORMAT_XRGB8888));
 
-            wl_buffer_add_listener(pixel_buffer_, &wl::g_buffer_listener, &pixel_buffer_);
+            if (not pixel) return std::unexpected { core::error_code::from_errno() };
+            pixel_buffer_.reset(pixel.release());
+            shm_pool_.reset(pool.release());
+            shm_buffer_.emplace(std::move(buffer));
         }
 
         if (viewport_) {
@@ -645,6 +706,7 @@ namespace stormkit::wsi::linux::wayland {
 
         wl_surface_commit(surface_);
         wl_surface_attach(surface_, pixel_buffer_, 0, 0);
+        return {};
     }
 
     /////////////////////////////////////
@@ -679,7 +741,9 @@ namespace stormkit::wsi::linux::wayland {
         auto cursor_theme = globals.cursor_theme.handle();
         if (globals.cursor_theme_high_dpi) cursor_theme = globals.cursor_theme_high_dpi.handle();
 
+        if (not cursor_theme) return;
         auto cursor = wl_cursor_theme_get_cursor(cursor_theme, stdr::data(name));
+        if (not cursor or not cursor->image_count) return;
 
         const auto cursor_image = cursor->images[0];
 
@@ -739,20 +803,13 @@ namespace stormkit::wsi::linux::wayland {
             auto& window = *reinterpret_cast<wayland::window*>(data);
             window.handle_xdg_top_level_configure(as<u32>(width),
                                                   as<u32>(height),
-                                                  { std::bit_cast<const xdg_toplevel_state*>(state->data), state->size });
+                                                  { std::bit_cast<const xdg_toplevel_state*>(state->data), state->size / sizeof(xdg_toplevel_state) });
         }
 
         /////////////////////////////////////
         /////////////////////////////////////
         auto xdg_top_level_close_handler(void*, ::xdg_toplevel*) noexcept -> void {
             // nothing
-        }
-
-        /////////////////////////////////////
-        /////////////////////////////////////
-        auto buffer_release_handler(void* data, wl_buffer*) noexcept -> void {
-            auto& buffer = *std::bit_cast<wl::Buffer*>(data);
-            buffer.reset();
         }
 
         /////////////////////////////////////
