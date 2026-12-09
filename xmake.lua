@@ -61,10 +61,8 @@ for _, name in ipairs({ "math", "log", "entities", "image", "wsi", "gpu" }) do
 end
 
 ---------------------------- exampels dependencies ----------------------------
-if get_config("examples") then
-    if get_config("gpu") then
-        add_requires("slang", { system = false, configs = { slang_glslang = true } })
-    end
+if get_config("examples") and get_config("examples_gpu") and get_config("log") and get_config("gpu") then
+    add_requires("slang", { system = false, configs = { slang_glslang = true } })
 end
 
 ---------------------------- targets ----------------------------
