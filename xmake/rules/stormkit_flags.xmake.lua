@@ -18,6 +18,17 @@ namespace("stormkit", function()
                     lto_signaled = true
                 end
             end
+            if is_plat("macosx") and target:is_shared() then
+                -- each dylib embeds its own copy of the static libc++; exporting those
+                -- symbols lets the linker bind C++ runtime references (fstream, locale,
+                -- typeinfo...) across DSO boundaries, mixing runtime copies in a single
+                -- process and corrupting the heap at destruction time. Hide everything
+                -- but the explicitly marked STORMKIT_*_API surface so each image keeps
+                -- its runtime private.
+                target:add("cxflags", "-fvisibility=hidden", { force = true })
+                target:add("cxxflags", "-fvisibility=hidden", { force = true })
+                target:add("mxxflags", "-fvisibility=hidden", { force = true })
+            end
             if not is_plat("macosx") then
                 if get_config("mold") and not is_subhost("windows") then
                     local arg = "-fuse-ld=mold"
