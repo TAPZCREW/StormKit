@@ -57,7 +57,7 @@ export namespace stormkit::wsi::macos {
             return *this;
         }
 
-        auto open(string&& title, const math::uextent2& size, window_flag flags) noexcept -> void {
+        auto open(string&& title, const math::uextent2& size, window_flag flags) noexcept -> core::system_result<void> {
             const auto resizeable  = has_flag_bit(flags, window_flag::resizeable);
             const auto borderless  = has_flag_bit(flags, window_flag::borderless);
             const auto metal_layer = has_flag_bit(flags, window_flag::external_context);
@@ -69,10 +69,15 @@ export namespace stormkit::wsi::macos {
                                                          metal_layer,
                                                          std::bit_cast<u64>(std::bit_cast<uptr>(this)));
 
+            if (not window_->isOpen()) {
+                close();
+                return std::unexpected { core::error_code::from_stderrc(std::errc::io_error) };
+            }
             window_base::set_title(std::move(title));
             state_.active = true;
             state_.open   = true;
             state_.extent = size;
+            return {};
         }
 
         auto close() noexcept -> void {
@@ -80,23 +85,29 @@ export namespace stormkit::wsi::macos {
             state_  = {};
         }
 
-        auto handle_events() noexcept -> void { macOS::processEvents(); }
-
-        auto clear([[maybe_unused]] const ucolor_rgb& color) noexcept -> void {
-            const auto value = as<u32>(color.r) << 16 | as<u32>(color.g) << 8 | color.b;
-            stdr::fill(pixels_, value);
-            window_->drawBitmap(reinterpret_cast<uchar*>(stdr::data(pixels_)));
+        auto handle_events() noexcept -> core::system_result<void> {
+            macOS::processEvents();
+            return {};
         }
 
-        auto fill_framebuffer(array_view<const ucolor_rgb> pixels) noexcept -> void {
-            const auto& ext   = extent();
-            const auto  count = std::min(as<u32>(stdr::size(pixels)), ext->height * ext->width);
-            if (stdr::size(pixels) > stdr::size(pixels_)) pixels_.resize(stdr::size(pixels));
+        auto clear(const ucolor_rgb& color) noexcept -> core::system_result<void> {
+            if (not state_.open) return std::unexpected { core::error_code::from_stderrc(std::errc::bad_file_descriptor) };
+            const auto value = as<u32>(color.r) << 16 | as<u32>(color.g) << 8 | color.b;
+            pixels_.resize(as<usize>(extent()->width) * extent()->height);
+            stdr::fill(pixels_, value);
+            return draw_bitmap();
+        }
+
+        auto fill_framebuffer(array_view<const ucolor_rgb> pixels) noexcept -> core::system_result<void> {
+            if (not state_.open) return std::unexpected { core::error_code::from_stderrc(std::errc::bad_file_descriptor) };
+            const auto& ext = extent();
+            pixels_.resize(as<usize>(ext->width) * ext->height);
+            const auto count = std::min(stdr::size(pixels), stdr::size(pixels_));
             stdr::copy(pixels | stdv::reverse | stdv::take(count) | stdv::transform([](const auto& col) static noexcept {
                            return as<u32>(col.r) << 16 | as<u32>(col.g) << 8 | col.b;
                        }),
                        stdr::begin(pixels_));
-            window_->drawBitmap(reinterpret_cast<uchar*>(stdr::data(pixels_)));
+            return draw_bitmap();
         }
 
         auto set_title(string&& title) noexcept -> void {
@@ -109,11 +120,13 @@ export namespace stormkit::wsi::macos {
 
         auto set_extent([[maybe_unused]] const math::uextent2& extent) noexcept -> void {}
 
-        auto set_fullscreen(bool fullscreen) noexcept -> void {
-            if (window_base::set_fullscreen(fullscreen)) {}
+        auto set_fullscreen(bool) noexcept -> core::system_result<void> {
+            return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
         }
 
-        auto confine_mouse([[maybe_unused]] bool confined, u8) noexcept -> void {}
+        auto confine_mouse(bool, u8) noexcept -> core::system_result<void> {
+            return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
+        }
 
         [[nodiscard]]
         STORMKIT_FORCE_INLINE
@@ -123,7 +136,9 @@ export namespace stormkit::wsi::macos {
             return state.confined;
         }
 
-        auto lock_mouse([[maybe_unused]] bool locked, u8) noexcept -> void {}
+        auto lock_mouse(bool, u8) noexcept -> core::system_result<void> {
+            return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
+        }
 
         [[nodiscard]]
         STORMKIT_FORCE_INLINE
@@ -143,7 +158,9 @@ export namespace stormkit::wsi::macos {
             return state.hidden;
         }
 
-        auto set_relative_mouse([[maybe_unused]] bool enabled, [[maybe_unused]] u8 mouse_id) noexcept -> void {}
+        auto set_relative_mouse(bool, u8) noexcept -> core::system_result<void> {
+            return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
+        }
 
         [[nodiscard]]
         STORMKIT_FORCE_INLINE
@@ -163,15 +180,19 @@ export namespace stormkit::wsi::macos {
             return state.key_repeat;
         }
 
-        auto show_virtual_keyboard([[maybe_unused]] bool visible) noexcept -> void {}
+        auto show_virtual_keyboard(bool) noexcept -> core::system_result<void> {
+            return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
+        }
 
         [[nodiscard]]
         STORMKIT_FORCE_INLINE
-        auto is_virtual_keyboard_visible() const noexcept -> bool {
+        auto is_virtual_keyboard_visible() const noexcept -> core::system_result<bool> {
             return false;
         }
 
-        auto set_mouse_position([[maybe_unused]] const math::ivec2& position, [[maybe_unused]] u8 mouse_id) noexcept -> void {}
+        auto set_mouse_position(const math::ivec2&, u8) noexcept -> core::system_result<void> {
+            return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
+        }
 
         [[nodiscard]]
         STORMKIT_FORCE_INLINE
@@ -191,8 +212,22 @@ export namespace stormkit::wsi::macos {
         }
 
       private:
+        auto                      draw_bitmap() noexcept -> core::system_result<void>;
         defer_init<macOS::Window> window_;
 
         dynarray<u32> pixels_;
     };
+} // namespace stormkit::wsi::macos
+
+////////////////////////////////////////////////////////////////////
+///                      IMPLEMENTATION                          ///
+////////////////////////////////////////////////////////////////////
+
+namespace stormkit::wsi::macos {
+    inline auto window::draw_bitmap() noexcept -> core::system_result<void> {
+        if (pixels_.empty()) return {};
+        if (not window_->drawBitmap(reinterpret_cast<uchar*>(pixels_.data()), extent()->width, extent()->height))
+            return std::unexpected { core::error_code::from_stderrc(std::errc::io_error) };
+        return {};
+    }
 } // namespace stormkit::wsi::macos

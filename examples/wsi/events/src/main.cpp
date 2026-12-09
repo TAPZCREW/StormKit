@@ -11,9 +11,6 @@ import stormkit;
 #include "icon_id.hpp"
 
 using namespace stormkit;
-using namespace std::literals;
-
-namespace stdr = std::ranges;
 
 constexpr auto LOG_MODULE = log::module { "events" };
 
@@ -36,10 +33,19 @@ auto main(array_view<const string_view> args) -> int {
     auto logger = log::logger::create_logger_instance<log::console_logger>();
 
     const auto monitors = wsi::get_monitors();
+    if (not monitors) {
+        elog("Failed to enumerate monitors: {}", monitors.error());
+        return 1;
+    }
     ilog("--- Monitors ---");
-    ilog("{}", monitors);
+    ilog("{}", *monitors);
 
-    auto window = wsi::window::open("StormKit WSI events Example", { 800u, 600u }, wsi::window_flag::resizeable);
+    auto opened = wsi::window::open("StormKit WSI events Example", { 800u, 600u }, wsi::window_flag::resizeable);
+    if (not opened) {
+        elog("Failed to open window: {}", opened.error());
+        return 1;
+    }
+    auto& window = *opened;
     if (auto res = window.set_icon(STORMKIT_EXAMPLE_WINDOW_ICON_ID); not res) elog("Failed to set window icon: {}", res.error());
     ilog("wm: {}", window.wm());
 
@@ -89,7 +95,10 @@ auto main(array_view<const string_view> args) -> int {
                           window.set_extent(extent);
                       } break;
                       case wsi::key::f11:
-                          window.toggle_fullscreen();
+                          if (auto res = window.toggle_fullscreen(); not res) {
+                              elog("Failed to toggle fullscreen: {}", res.error());
+                              break;
+                          }
                           ilog("Toggling fullscreen to {}", window.fullscreen());
                           break;
                       case wsi::key::f1:
@@ -97,15 +106,24 @@ auto main(array_view<const string_view> args) -> int {
                           ilog("Toggling hidden mouse to {}", window.is_mouse_hidden());
                           break;
                       case wsi::key::f2:
-                          window.toggle_locked_mouse();
+                          if (auto res = window.toggle_locked_mouse(); not res) {
+                              elog("Failed to toggle locked mouse: {}", res.error());
+                              break;
+                          }
                           ilog("Toggling locked mouse to {}", window.is_mouse_locked());
                           break;
                       case wsi::key::f3:
-                          window.toggle_confined_mouse();
+                          if (auto res = window.toggle_confined_mouse(); not res) {
+                              elog("Failed to toggle confined mouse: {}", res.error());
+                              break;
+                          }
                           ilog("Toggling confined mouse to {}", window.is_mouse_confined());
                           break;
                       case wsi::key::f4:
-                          window.toggle_relative_mouse();
+                          if (auto res = window.toggle_relative_mouse(); not res) {
+                              elog("Failed to toggle relative mouse: {}", res.error());
+                              break;
+                          }
                           ilog("Toggling relative mouse to {}", window.is_mouse_relative());
                           break;
                       case wsi::key::f5:
@@ -121,7 +139,16 @@ auto main(array_view<const string_view> args) -> int {
                   ilog("key up --\n    code: {}", key);
               } });
 
-    window.event_loop([&] mutable { window.clear(); });
+    while (window.is_open()) {
+        if (auto res = window.clear(); not res) {
+            elog("Failed to clear window: {}", res.error());
+            return 1;
+        }
+        if (auto res = window.handle_events(); not res) {
+            elog("Failed to handle events: {}", res.error());
+            return 1;
+        }
+    }
 
     return 0;
 }

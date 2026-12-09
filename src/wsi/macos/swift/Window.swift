@@ -19,7 +19,7 @@ final class WindowController: NSWindowController, NSWindowDelegate {
     var view: View
     var id: WindowID
     let metalLayer: Bool
-    init(
+    init?(
         title: String,
         width: CDouble,
         height: CDouble,
@@ -68,18 +68,12 @@ final class WindowController: NSWindowController, NSWindowDelegate {
             window_.center()
             window_.makeKeyAndOrderFront(self)
         } else {
-            fatalError("Swift: init(title: String, width: CDouble, height: CDouble, id: WindowID) failed to open window")
+            return nil
         }
     }
 
     required init?(coder aCoder: NSCoder) {
         fatalError("Swift: init(coder:) not implemented!")
-    }
-
-    func drawBitmap(data: UnsafeMutablePointer<CUnsignedChar>) {
-        if let window {
-            view.drawBitmap(data: data, frame: window.frame, offset_y: window.titlebarHeight)
-        }
     }
 
     /* NSWindowDelegate */
@@ -119,7 +113,7 @@ final class WindowController: NSWindowController, NSWindowDelegate {
 }
 
 public final class Window {
-    let controller: WindowController
+    let controller: WindowController?
     public init(
         title: String,
         width: CDouble,
@@ -140,22 +134,26 @@ public final class Window {
         )
     }
 
+    public func isOpen() -> Bool {
+        controller != nil
+    }
+
     public func updateID(id: WindowID) {
-        controller.id = id
-        controller.view.updateID(id: id)
+        controller?.id = id
+        controller?.view.updateID(id: id)
     }
 
     public func setTitle(title: String) {
-        if let window = self.controller.window {
+        if let window = self.controller?.window {
             window.title = title
         }
     }
 
-    public func drawBitmap(data: UnsafeMutablePointer<CUnsignedChar>) {
-        controller.drawBitmap(data: data)
+    public func drawBitmap(data: UnsafeMutablePointer<CUnsignedChar>, width: UInt32, height: UInt32) -> Bool {
+        controller?.view.drawBitmap(data: data, width: Int(width), height: Int(height)) ?? false
     }
 
-    public var nativeHandle: UnsafeRawPointer {
-        return toCPtr(controller.view.layer)
+    public var nativeHandle: UnsafeRawPointer? {
+        return toCPtr(controller?.view.layer)
     }
 }

@@ -69,20 +69,30 @@ auto main(array_view<const string_view> args) -> int {
     auto logger = log::logger::create_logger_instance<log::console_logger>();
 
     const auto monitors = wsi::get_monitors();
+    if (not monitors) {
+        elog("Failed to enumerate monitors: {}", monitors.error());
+        return 1;
+    }
     ilog("--- Monitors ---");
-    ilog("{}", monitors);
+    ilog("{}", *monitors);
 
-    auto window = wsi::window::open("Hello world", { 800_u32, 600_u32 }, wsi::window_flag::resizeable);
+    auto opened = wsi::window::open("Hello world", { 800_u32, 600_u32 }, wsi::window_flag::resizeable);
+    if (not opened) {
+        elog("Failed to open window: {}", opened.error());
+        return 1;
+    }
+    auto& window = *opened;
     if (auto res = window.set_icon(STORMKIT_EXAMPLE_WINDOW_ICON_ID); not res) elog("Failed to set window icon: {}", res.error());
     ilog("wm: {}", window.wm());
 
     auto pool   = core::thread_pool {};
     auto pixels = dynarray<ucolor_rgb> {};
     update_pixels(pool, pixels, window.extent());
-    auto active = true;
+    auto active        = true;
+    auto resize_result = core::system_result<void> {};
     window.on(wsi::resized_event_cb_type { [&](const math::uextent2& extent) mutable noexcept {
                   update_pixels(pool, pixels, extent);
-                  window.fill_framebuffer(pixels);
+                  if (resize_result) resize_result = window.fill_framebuffer(pixels);
               } },
               wsi::restored_event_cb_type { [&active] mutable noexcept { active = true; } },
               wsi::minimized_event_cb_type { [&active] mutable noexcept { active = false; } },
@@ -90,11 +100,21 @@ auto main(array_view<const string_view> args) -> int {
                   if (k == wsi::key::escape) window.close();
               } });
 
-    window.event_loop([&] noexcept {
+    while (window.is_open()) {
         if (not active) std::this_thread::yield();
-        else
-            window.fill_framebuffer(pixels);
-    });
+        else if (auto res = window.fill_framebuffer(pixels); not res) {
+            elog("Failed to fill framebuffer: {}", res.error());
+            return 1;
+        }
+        if (auto res = window.handle_events(); not res) {
+            elog("Failed to handle events: {}", res.error());
+            return 1;
+        }
+        if (not resize_result) {
+            elog("Failed to fill resized framebuffer: {}", resize_result.error());
+            return 1;
+        }
+    }
 
     return 0;
 }

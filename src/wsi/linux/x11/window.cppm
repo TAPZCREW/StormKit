@@ -31,7 +31,6 @@ import :linux.common.xkb;
 
 import :linux.x11.context;
 import :linux.x11.xcb;
-import :linux.x11.log;
 import :linux.x11.utils;
 
 namespace stdr  = std::ranges;
@@ -73,13 +72,13 @@ export namespace stormkit::wsi::linux::x11 {
         window(window&&) noexcept;
         auto operator=(window&&) noexcept -> window&;
 
-        auto open(string title, const math::uextent2& size, window_flag flags) noexcept -> void;
+        auto open(string title, const math::uextent2& size, window_flag flags) noexcept -> core::system_result<void>;
         auto close() noexcept -> void;
 
-        auto handle_events() noexcept -> void;
+        auto handle_events() noexcept -> core::system_result<void>;
 
-        auto clear(const ucolor_rgb& color) noexcept -> void;
-        auto fill_framebuffer(array_view<const ucolor_rgb> colors) noexcept -> void;
+        auto clear(const ucolor_rgb& color) noexcept -> core::system_result<void>;
+        auto fill_framebuffer(array_view<const ucolor_rgb> colors) noexcept -> core::system_result<void>;
 
         auto set_title(string title) noexcept -> void;
         [[nodiscard]]
@@ -87,13 +86,13 @@ export namespace stormkit::wsi::linux::x11 {
         [[nodiscard]]
         auto set_icon(u16 resource_id) noexcept -> core::system_result<void>;
         auto set_extent(const math::uextent2& extent) noexcept -> void;
-        auto set_fullscreen(bool fullscreen) noexcept -> void;
+        auto set_fullscreen(bool fullscreen) noexcept -> core::system_result<void>;
 
-        auto confine_mouse(bool confined, u8 mouse_id) noexcept -> void;
+        auto confine_mouse(bool confined, u8 mouse_id) noexcept -> core::system_result<void>;
         [[nodiscard]]
         auto is_mouse_confined(u8 mouse_id) const noexcept -> bool;
 
-        auto lock_mouse(bool locked, u8 mouse_id) noexcept -> void;
+        auto lock_mouse(bool locked, u8 mouse_id) noexcept -> core::system_result<void>;
         [[nodiscard]]
         auto is_mouse_locked(u8 mouse_id) const noexcept -> bool;
 
@@ -101,7 +100,7 @@ export namespace stormkit::wsi::linux::x11 {
         [[nodiscard]]
         auto is_mouse_hidden(u8 mouse_id) const noexcept -> bool;
 
-        auto set_relative_mouse(bool enabled, u8 mouse_id) noexcept -> void;
+        auto set_relative_mouse(bool enabled, u8 mouse_id) noexcept -> core::system_result<void>;
         [[nodiscard]]
         auto is_mouse_relative(u8 mouse_id) const noexcept -> bool;
 
@@ -109,26 +108,26 @@ export namespace stormkit::wsi::linux::x11 {
         [[nodiscard]]
         auto is_key_repeat_enabled(u8 keyboard_id) const noexcept -> bool;
 
-        auto show_virtual_keyboard(bool visible) noexcept -> void;
+        auto show_virtual_keyboard(bool visible) noexcept -> core::system_result<void>;
         [[nodiscard]]
         auto is_virtual_keyboard_visible() const noexcept -> bool;
 
-        auto set_mouse_position(const math::ivec2& position, u8 mouse_id) noexcept -> void;
+        auto set_mouse_position(const math::ivec2& position, u8 mouse_id) noexcept -> core::system_result<void>;
 
         [[nodiscard]]
         auto native_handle() const noexcept -> native_handle_type;
 
       private:
-        auto process_events(xcb_generic_event_t* xevent) -> void;
-        auto update_keymap() -> void;
+        auto process_events(xcb_generic_event_t* xevent) -> core::system_result<void>;
+        auto update_keymap() -> core::system_result<void>;
 
         auto handle_key_event(xcb_keycode_t keycode, bool up) noexcept -> void;
 
-        auto update_framebuffer() noexcept -> void;
+        auto update_framebuffer(const math::uextent2& extent) noexcept -> core::system_result<void>;
 
         int m_xi_opcode = 0;
 
-        handles handles_;
+        handles handles_ {};
 
         xcb::window           window_       = xcb::window::empty();
         xcb::color_map        color_map_    = xcb::color_map::empty();
@@ -152,9 +151,7 @@ namespace stormkit::wsi::linux::x11 {
     /////////////////////////////////////
     /////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline window::window() noexcept {
-        xcb::init();
-    }
+    inline window::window() noexcept = default;
 
     /////////////////////////////////////
     /////////////////////////////////////

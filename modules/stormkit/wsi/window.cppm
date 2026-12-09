@@ -5,6 +5,7 @@
 module;
 
 #include <stormkit/core/platform_macro.hpp>
+#include <stormkit/core/try_expected.hpp>
 
 #include <stormkit/wsi/api.hpp>
 
@@ -142,18 +143,26 @@ export {
             window(window&&) noexcept;
             auto operator=(window&&) noexcept -> window&;
 
-            static auto open(const string& title, meta::in<math::uextent2> size, window_flag flags) noexcept -> window;
-            static auto open(string&& title, meta::in<math::uextent2> size, window_flag flags) noexcept -> window;
+            [[nodiscard]]
+            static auto open(const string& title, meta::in<math::uextent2> size, window_flag flags) noexcept
+              -> core::system_result<window>;
+            [[nodiscard]]
+            static auto open(string&& title, meta::in<math::uextent2> size, window_flag flags) noexcept
+              -> core::system_result<window>;
+            [[nodiscard]]
             static auto allocate_and_open(string title, meta::in<math::uextent2> size, window_flag flags) noexcept
-              -> heap_ptr<window>;
+              -> core::system_result<heap_ptr<window>>;
 
             auto close() noexcept -> void;
             [[nodiscard]]
             auto is_open() const noexcept -> bool;
-            auto handle_events() noexcept -> void;
+            [[nodiscard]]
+            auto handle_events() noexcept -> core::system_result<void>;
 
-            auto clear(meta::in<ucolor_rgb> color = colors::black<u8>) noexcept -> void;
-            auto fill_framebuffer(array_view<const ucolor_rgb> colors) noexcept -> void;
+            [[nodiscard]]
+            auto clear(meta::in<ucolor_rgb> color = colors::black<u8>) noexcept -> core::system_result<void>;
+            [[nodiscard]]
+            auto fill_framebuffer(array_view<const ucolor_rgb> colors) noexcept -> core::system_result<void>;
 
             template<event_cb_type T>
             auto on(T&& callback) noexcept -> void;
@@ -186,20 +195,28 @@ export {
             [[nodiscard]]
             auto extent() const noexcept -> const math::uextent2&;
 
-            auto set_fullscreen(bool fullscreen) noexcept -> void;
-            auto toggle_fullscreen() noexcept -> void;
+            [[nodiscard]]
+            auto set_fullscreen(bool fullscreen) noexcept -> core::system_result<void>;
+            [[nodiscard]]
+            auto toggle_fullscreen() noexcept -> core::system_result<void>;
             [[nodiscard]]
             auto fullscreen() const noexcept -> bool;
 
-            auto confine_mouse(bool confined = true, u8 mouse_id = global_mouse_id) noexcept -> void;
-            auto unconfine_mouse(u8 mouse_id = global_mouse_id) noexcept -> void;
-            auto toggle_confined_mouse(u8 mouse_id = global_mouse_id) noexcept -> void;
+            [[nodiscard]]
+            auto confine_mouse(bool confined = true, u8 mouse_id = global_mouse_id) noexcept -> core::system_result<void>;
+            [[nodiscard]]
+            auto unconfine_mouse(u8 mouse_id = global_mouse_id) noexcept -> core::system_result<void>;
+            [[nodiscard]]
+            auto toggle_confined_mouse(u8 mouse_id = global_mouse_id) noexcept -> core::system_result<void>;
             [[nodiscard]]
             auto is_mouse_confined(u8 mouse_id = global_mouse_id) const noexcept -> bool;
 
-            auto lock_mouse(bool locked = true, u8 mouse_id = global_mouse_id) noexcept -> void;
-            auto unlock_mouse(u8 mouse_id = global_mouse_id) noexcept -> void;
-            auto toggle_locked_mouse(u8 mouse_id = global_mouse_id) noexcept -> void;
+            [[nodiscard]]
+            auto lock_mouse(bool locked = true, u8 mouse_id = global_mouse_id) noexcept -> core::system_result<void>;
+            [[nodiscard]]
+            auto unlock_mouse(u8 mouse_id = global_mouse_id) noexcept -> core::system_result<void>;
+            [[nodiscard]]
+            auto toggle_locked_mouse(u8 mouse_id = global_mouse_id) noexcept -> core::system_result<void>;
             [[nodiscard]]
             auto is_mouse_locked(u8 mouse_id = global_mouse_id) const noexcept -> bool;
 
@@ -209,8 +226,10 @@ export {
             [[nodiscard]]
             auto is_mouse_hidden(u8 mouse_id = global_mouse_id) const noexcept -> bool;
 
-            auto set_relative_mouse(bool enabled = true, u8 mouse_id = global_mouse_id) noexcept -> void;
-            auto toggle_relative_mouse(u8 mouse_id = global_mouse_id) noexcept -> void;
+            [[nodiscard]]
+            auto set_relative_mouse(bool enabled = true, u8 mouse_id = global_mouse_id) noexcept -> core::system_result<void>;
+            [[nodiscard]]
+            auto toggle_relative_mouse(u8 mouse_id = global_mouse_id) noexcept -> core::system_result<void>;
             [[nodiscard]]
             auto is_mouse_relative(u8 mouse_id = global_mouse_id) const noexcept -> bool;
 
@@ -220,13 +239,18 @@ export {
             [[nodiscard]]
             auto is_key_repeat_enabled(u8 keyboard_id = global_keyboard_id) const noexcept -> bool;
 
-            auto show_virtual_keyboard(bool visible = true) noexcept -> void;
-            auto hide_virtual_keyboard() noexcept -> void;
-            auto toggle_virtual_keyboard() noexcept -> void;
             [[nodiscard]]
-            auto is_virtual_keyboard_visible() const noexcept -> bool;
+            auto show_virtual_keyboard(bool visible = true) noexcept -> core::system_result<void>;
+            [[nodiscard]]
+            auto hide_virtual_keyboard() noexcept -> core::system_result<void>;
+            [[nodiscard]]
+            auto toggle_virtual_keyboard() noexcept -> core::system_result<void>;
+            [[nodiscard]]
+            auto is_virtual_keyboard_visible() const noexcept -> core::system_result<bool>;
 
-            auto set_mouse_position(meta::in<math::ivec2> position, u8 mouse_id = global_mouse_id) noexcept -> void;
+            [[nodiscard]]
+            auto set_mouse_position(meta::in<math::ivec2> position, u8 mouse_id = global_mouse_id) noexcept
+              -> core::system_result<void>;
 
             [[nodiscard]]
             auto native_handle() const noexcept -> native_handle_type;
@@ -234,8 +258,10 @@ export {
             [[nodiscard]]
             auto wm() const noexcept -> window_manager;
 
-            auto event_loop() noexcept -> void;
-            auto event_loop(std23::function_ref<void()> func) noexcept -> void;
+            [[nodiscard]]
+            auto event_loop() noexcept -> core::system_result<void>;
+            [[nodiscard]]
+            auto event_loop(std23::function_ref<void()> func) noexcept -> core::system_result<void>;
 
           private:
             window() noexcept;
@@ -318,7 +344,8 @@ namespace stormkit::wsi {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    inline auto window::open(const string& title, meta::in<math::uextent2> size, window_flag flags) noexcept -> window {
+    inline auto window::open(const string& title, meta::in<math::uextent2> size, window_flag flags) noexcept
+      -> core::system_result<window> {
         return open(string { title }, size, flags);
     }
 
@@ -402,36 +429,36 @@ namespace stormkit::wsi {
     ////////////////////////////////////////
     ////////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline auto window::toggle_fullscreen() noexcept -> void {
-        set_fullscreen(not fullscreen());
+    inline auto window::toggle_fullscreen() noexcept -> core::system_result<void> {
+        return set_fullscreen(not fullscreen());
     }
 
     ////////////////////////////////////////
     ////////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline auto window::unconfine_mouse(u8 mouse_id) noexcept -> void {
-        confine_mouse(false, mouse_id);
+    inline auto window::unconfine_mouse(u8 mouse_id) noexcept -> core::system_result<void> {
+        return confine_mouse(false, mouse_id);
     }
 
     ////////////////////////////////////////
     ////////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline auto window::toggle_confined_mouse(u8 mouse_id) noexcept -> void {
-        confine_mouse(not is_mouse_confined(mouse_id), mouse_id);
+    inline auto window::toggle_confined_mouse(u8 mouse_id) noexcept -> core::system_result<void> {
+        return confine_mouse(not is_mouse_confined(mouse_id), mouse_id);
     }
 
     ////////////////////////////////////////
     ////////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline auto window::unlock_mouse(u8 mouse_id) noexcept -> void {
-        lock_mouse(false, mouse_id);
+    inline auto window::unlock_mouse(u8 mouse_id) noexcept -> core::system_result<void> {
+        return lock_mouse(false, mouse_id);
     }
 
     ////////////////////////////////////////
     ////////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline auto window::toggle_locked_mouse(u8 mouse_id) noexcept -> void {
-        lock_mouse(not is_mouse_locked(mouse_id), mouse_id);
+    inline auto window::toggle_locked_mouse(u8 mouse_id) noexcept -> core::system_result<void> {
+        return lock_mouse(not is_mouse_locked(mouse_id), mouse_id);
     }
 
     ////////////////////////////////////////
@@ -451,8 +478,8 @@ namespace stormkit::wsi {
     ////////////////////////////////////////
     ////////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline auto window::toggle_relative_mouse(u8 mouse_id) noexcept -> void {
-        set_relative_mouse(not is_mouse_relative(mouse_id), mouse_id);
+    inline auto window::toggle_relative_mouse(u8 mouse_id) noexcept -> core::system_result<void> {
+        return set_relative_mouse(not is_mouse_relative(mouse_id), mouse_id);
     }
 
     ////////////////////////////////////////
@@ -465,15 +492,16 @@ namespace stormkit::wsi {
     ////////////////////////////////////////
     ////////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline auto window::hide_virtual_keyboard() noexcept -> void {
-        show_virtual_keyboard(false);
+    inline auto window::hide_virtual_keyboard() noexcept -> core::system_result<void> {
+        return show_virtual_keyboard(false);
     }
 
     ////////////////////////////////////////
     ////////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline auto window::toggle_virtual_keyboard() noexcept -> void {
-        show_virtual_keyboard(not is_virtual_keyboard_visible());
+    inline auto window::toggle_virtual_keyboard() noexcept -> core::system_result<void> {
+        TryTo(visible, is_virtual_keyboard_visible());
+        return show_virtual_keyboard(not visible);
     }
 
     ////////////////////////////////////////
@@ -486,18 +514,19 @@ namespace stormkit::wsi {
     ////////////////////////////////////////
     ////////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline auto window::event_loop() noexcept -> void {
-        event_loop(monadic::noop());
+    inline auto window::event_loop() noexcept -> core::system_result<void> {
+        return event_loop(monadic::noop());
     }
 
     ////////////////////////////////////////
     ////////////////////////////////////////
     STORMKIT_FORCE_INLINE
-    inline auto window::event_loop(std23::function_ref<void()> func) noexcept -> void {
+    inline auto window::event_loop(std23::function_ref<void()> func) noexcept -> core::system_result<void> {
         while (is_open()) {
             func();
 
-            handle_events();
+            Try(handle_events());
         }
+        return {};
     }
 } // namespace stormkit::wsi

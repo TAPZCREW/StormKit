@@ -6,7 +6,7 @@ module;
 
 #include <stormkit/core/platform_macro.hpp>
 
-#include <stormkit/core/contract_macro.hpp>
+#include <stormkit/core/try_expected.hpp>
 
 module stormkit.wsi;
 
@@ -38,13 +38,18 @@ using namespace std::literals;
 namespace stormkit::wsi {
     /////////////////////////////////////
     /////////////////////////////////////
-    auto get_monitors(bool update) noexcept -> array_view<const monitor> {
+    auto get_monitors(bool update) noexcept -> core::system_result<array_view<const monitor>> {
         return impl::get_monitors(wm(), update);
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto get_primary_monitor() noexcept -> const monitor& {
-        return impl::get_primary_monitor(wm());
+    auto get_primary_monitor() noexcept -> core::system_result<std::reference_wrapper<const monitor>> {
+        TryTo(monitors, get_monitors());
+        const auto primary = std::ranges::find_if(monitors, [](const auto& monitor) static noexcept {
+            return has_flag_bit(monitor.flags, monitor::flag::primary);
+        });
+        if (primary == monitors.end()) return std::unexpected { core::error_code::from_stderrc(std::errc::no_such_device) };
+        return std::cref(*primary);
     }
 } // namespace stormkit::wsi

@@ -7,6 +7,7 @@ module;
 #include <stormkit/core/platform_macro.hpp>
 
 #include <stormkit/core/contract_macro.hpp>
+#include <stormkit/core/try_expected.hpp>
 
 module stormkit.wsi;
 
@@ -65,18 +66,21 @@ namespace stormkit::wsi {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::open(string&& title, meta::in<math::uextent2> size, window_flag flags) noexcept -> window {
+    auto window::open(string&& title, meta::in<math::uextent2> size, window_flag flags) noexcept -> core::system_result<window> {
         auto window = wsi::window {};
-        window.m_impl->open(std::move(title), size, flags);
+        if (not window.m_impl) return std::unexpected { core::error_code::from_stderrc(std::errc::not_enough_memory) };
+        Try(window.m_impl->open(std::move(title), size, flags));
         return window;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::allocate_and_open(string title, meta::in<math::uextent2> size, window_flag flags) noexcept -> heap_ptr<window> {
-        auto window = allocate_unsafe<wsi::window>(wsi::window {});
-        window->m_impl->open(std::move(title), size, flags);
-        return window;
+    auto window::allocate_and_open(string title, meta::in<math::uextent2> size, window_flag flags) noexcept
+      -> core::system_result<heap_ptr<window>> {
+        TryTo(opened, open(std::move(title), size, flags));
+        return allocate<wsi::window>(std::move(opened)).transform_error([](allocation_error) static noexcept {
+            return core::error_code::from_stderrc(std::errc::not_enough_memory);
+        });
     }
 
     /////////////////////////////////////
@@ -87,14 +91,14 @@ namespace stormkit::wsi {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::clear(meta::in<ucolor_rgb> color) noexcept -> void {
-        m_impl->clear(color);
+    auto window::clear(meta::in<ucolor_rgb> color) noexcept -> core::system_result<void> {
+        return m_impl->clear(color);
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::fill_framebuffer(array_view<const ucolor_rgb> colors) noexcept -> void {
-        m_impl->fill_framebuffer(colors);
+    auto window::fill_framebuffer(array_view<const ucolor_rgb> colors) noexcept -> core::system_result<void> {
+        return m_impl->fill_framebuffer(colors);
     }
 
     /////////////////////////////////////
@@ -105,8 +109,8 @@ namespace stormkit::wsi {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::handle_events() noexcept -> void {
-        m_impl->handle_events();
+    auto window::handle_events() noexcept -> core::system_result<void> {
+        return m_impl->handle_events();
     }
 
     /////////////////////////////////////
@@ -159,8 +163,8 @@ namespace stormkit::wsi {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::set_fullscreen(bool fullscreen) noexcept -> void {
-        m_impl->set_fullscreen(fullscreen);
+    auto window::set_fullscreen(bool fullscreen) noexcept -> core::system_result<void> {
+        return m_impl->set_fullscreen(fullscreen);
     }
 
     /////////////////////////////////////
@@ -171,8 +175,8 @@ namespace stormkit::wsi {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::confine_mouse(bool confine, u8 mouse_id) noexcept -> void {
-        m_impl->confine_mouse(confine, mouse_id);
+    auto window::confine_mouse(bool confine, u8 mouse_id) noexcept -> core::system_result<void> {
+        return m_impl->confine_mouse(confine, mouse_id);
     }
 
     /////////////////////////////////////
@@ -183,8 +187,8 @@ namespace stormkit::wsi {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::lock_mouse(bool locked, u8 mouse_id) noexcept -> void {
-        m_impl->lock_mouse(locked, mouse_id);
+    auto window::lock_mouse(bool locked, u8 mouse_id) noexcept -> core::system_result<void> {
+        return m_impl->lock_mouse(locked, mouse_id);
     }
 
     /////////////////////////////////////
@@ -207,8 +211,8 @@ namespace stormkit::wsi {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::set_relative_mouse(bool enabled, u8 mouse_id) noexcept -> void {
-        m_impl->set_relative_mouse(enabled, mouse_id);
+    auto window::set_relative_mouse(bool enabled, u8 mouse_id) noexcept -> core::system_result<void> {
+        return m_impl->set_relative_mouse(enabled, mouse_id);
     }
 
     /////////////////////////////////////
@@ -231,20 +235,20 @@ namespace stormkit::wsi {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::show_virtual_keyboard(bool visible) noexcept -> void {
-        m_impl->show_virtual_keyboard(visible);
+    auto window::show_virtual_keyboard(bool visible) noexcept -> core::system_result<void> {
+        return m_impl->show_virtual_keyboard(visible);
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::is_virtual_keyboard_visible() const noexcept -> bool {
+    auto window::is_virtual_keyboard_visible() const noexcept -> core::system_result<bool> {
         return m_impl->is_virtual_keyboard_visible();
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::set_mouse_position(math::ivec2 position, u8 mouse_id) noexcept -> void {
-        m_impl->set_mouse_position(position, mouse_id);
+    auto window::set_mouse_position(meta::in<math::ivec2> position, u8 mouse_id) noexcept -> core::system_result<void> {
+        return m_impl->set_mouse_position(position, mouse_id);
     }
 
     /////////////////////////////////////

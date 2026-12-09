@@ -31,7 +31,6 @@ import :linux.wayland;
 import :linux.wayland.context;
 import :linux.wayland.input;
 import :linux.wayland.window;
-import :linux.wayland.log;
 
 namespace stdr = std::ranges;
 
@@ -61,7 +60,7 @@ namespace stormkit::wsi::linux::wayland::wl {
     }
 
     namespace {
-        thread_local constinit auto globals = wl_globals {};
+        thread_local auto context = std::optional<wl_globals> { std::in_place };
 
         constexpr auto g_registry_listener = wl_registry_listener {
             .global        = registry_handler,
@@ -88,9 +87,9 @@ namespace stormkit::wsi::linux::wayland::wl {
 
         struct registry_binder {
             const wl_interface*                           interface;
-            std23::function_ref<void(wl_globals&, void*)> bind;
+            void (*bind)(wl_globals&, void*);
             u32                                           version    = 1;
-            std23::function_ref<void(wl_globals&, void*)> after_bind = monadic::noop();
+            void (*after_bind)(wl_globals&, void*) = nullptr;
         };
 
         /////////////////////////////////////
@@ -164,47 +163,33 @@ namespace stormkit::wsi::linux::wayland::wl {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto init() noexcept -> bool {
-        if (globals.initialized) return true;
-
-        auto globals_ = wl_globals {};
+    auto init() noexcept -> core::system_result<void> {
+        auto& globals_ = *context;
+        if (globals_.initialized) return {};
+        const auto cleanup = at_scope_exit_do([&] noexcept {
+            if (not globals_.initialized) context.emplace();
+        });
 
         globals_.display = wl::display::create(nullptr);
-        if (not globals_.display) {
-            elog("Failed to initialize Wayland display");
-            return false;
-        }
+        if (not globals_.display) return std::unexpected { core::error_code::from_errno() };
 
         globals_.registry = wl::registry::create(globals_.display);
-        if (not globals_.registry) {
-            elog("Failed to initialize Wayland display");
-            return false;
-        }
+        if (not globals_.registry) return std::unexpected { core::error_code::from_errno() };
 
-        wl_registry_add_listener(globals_.registry, &g_registry_listener, &globals_);
+        if (wl_registry_add_listener(globals_.registry, &g_registry_listener, &globals_) < 0)
+            return std::unexpected { core::error_code::from_stderrc(std::errc::protocol_error) };
 
-        wl_display_roundtrip(globals_.display);
-        wl_display_dispatch(globals_.display);
+        Try(dispatch_result(wl_display_roundtrip(globals_.display)));
+        if (not globals_.compositor or not globals_.xdg_wm_base)
+            return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
+        Try(dispatch_result(wl_display_roundtrip(globals_.display)));
 
-        if (not globals_.compositor) {
-            elog("Failed to find compositor interface");
-            return false;
-        }
-        dlog("COMPOSITOR! {:#x}", std::bit_cast<uptr>(globals_.compositor.handle()));
-
-        if (not globals_.decoration_manager) {
-            elog("{} protocol is not supported by this DE, can't enable server side decoration.",
-                 zxdg_decoration_manager_v1_interface.name);
-            return false;
-        }
-
-        if (not globals_.cursor_shape_manager) {
+        if (not globals_.cursor_shape_manager and globals_.shm) {
             auto cursor_size = 16;
 
             const auto size_str = std::getenv("XCURSOR_SIZE");
             if (size_str) {
-                TryToOr(size, (to<i32>(size_str, 10)), ([](auto&&) static noexcept { return 16; }));
-                cursor_size = size;
+                if (auto parsed_size = to<i32>(size_str, 10); parsed_size) cursor_size = *parsed_size;
             }
 
             const auto theme = std::getenv("XCURSOR_THEME");
@@ -214,27 +199,28 @@ namespace stormkit::wsi::linux::wayland::wl {
         }
 
         globals_.initialized = true;
-        globals              = std::move(globals_);
-
-        dlog("Wayland backend successfully initialiazed");
-        return true;
+        return {};
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     auto get_globals() noexcept -> wl_globals& {
-        if (not globals.initialized) init();
+        return *context;
+    }
 
-        EXPECTS(globals.initialized);
+    auto record_callback_result(core::system_result<void> result) noexcept -> void {
+        if (not result and context->callback_result) context->callback_result = std::move(result);
+    }
 
-        return globals;
+    auto dispatch_result(int result) noexcept -> core::system_result<void> {
+        if (not context->callback_result) return std::exchange(context->callback_result, {});
+        if (result < 0) return std::unexpected { core::error_code::from_errno() };
+        return {};
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     auto registry_handler(void* data, wl_registry* registry, u32 id, const char* interface, u32 version) noexcept -> void {
-        dlog("registry found interface {} (id: {}, version: {})", interface, id, version);
-
         auto globals = reinterpret_cast<wl_globals*>(data);
 
         const auto interface_name = string_view { interface, std::char_traits<char>::length(interface) };
@@ -243,14 +229,15 @@ namespace stormkit::wsi::linux::wayland::wl {
         if (it == stdr::cend(INTERFACE_MAP)) return;
 
         const auto& [_, binder] = *it;
-        if (version < binder.version) {
-            elog("Requested version {} for interface {} is not supported (found {})", binder.version, interface_name, version);
-            return;
-        }
+        if (version < binder.version) return;
 
         const auto ptr = wl_registry_bind(registry, id, binder.interface, binder.version);
+        if (not ptr) {
+            record_callback_result(std::unexpected { core::error_code::from_errno() });
+            return;
+        }
         binder.bind(*globals, ptr);
-        binder.after_bind(*globals, ptr);
+        if (binder.after_bind) binder.after_bind(*globals, ptr);
     }
 
     /////////////////////////////////////
@@ -312,8 +299,6 @@ namespace stormkit::wsi::linux::wayland::wl {
     /////////////////////////////////////
     /////////////////////////////////////
     auto wm_base_ping_handler(void*, ::xdg_wm_base* xdg_shell, u32 serial) noexcept -> void {
-        dlog("Ping received from xdg shell");
-
         xdg_wm_base_pong(xdg_shell, serial);
     }
 } // namespace stormkit::wsi::linux::wayland::wl

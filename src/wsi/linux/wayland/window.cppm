@@ -43,13 +43,13 @@ export {
             window(window&&) noexcept;
             auto operator=(window&&) noexcept -> window&;
 
-            auto open(string&& title, const math::uextent2& size, window_flag flags) noexcept -> void;
+            auto open(string&& title, const math::uextent2& size, window_flag flags) noexcept -> core::system_result<void>;
             auto close() noexcept -> void;
 
-            auto handle_events() noexcept -> void;
+            auto handle_events() noexcept -> core::system_result<void>;
 
-            auto clear(const ucolor_rgb& color) noexcept -> void;
-            auto fill_framebuffer(array_view<const ucolor_rgb> colors) noexcept -> void;
+            auto clear(const ucolor_rgb& color) noexcept -> core::system_result<void>;
+            auto fill_framebuffer(array_view<const ucolor_rgb> colors) noexcept -> core::system_result<void>;
 
             auto set_title(string&& title) noexcept -> void;
             [[nodiscard]]
@@ -57,13 +57,13 @@ export {
             [[nodiscard]]
             auto set_icon(u16 resource_id) noexcept -> core::system_result<void>;
             auto set_extent(const math::uextent2& extent) noexcept -> void;
-            auto set_fullscreen(bool fullscreen) noexcept -> void;
+            auto set_fullscreen(bool fullscreen) noexcept -> core::system_result<void>;
 
-            auto confine_mouse(bool confined, u8 id) noexcept -> void;
+            auto confine_mouse(bool confined, u8 id) noexcept -> core::system_result<void>;
             [[nodiscard]]
             auto is_mouse_confined(u8 id) const noexcept -> bool;
 
-            auto lock_mouse(bool locked, u8 id) noexcept -> void;
+            auto lock_mouse(bool locked, u8 id) noexcept -> core::system_result<void>;
             [[nodiscard]]
             auto is_mouse_locked(u8 id) const noexcept -> bool;
 
@@ -71,7 +71,7 @@ export {
             [[nodiscard]]
             auto is_mouse_hidden(u8 id) const noexcept -> bool;
 
-            auto set_relative_mouse(bool enabled, u8 id) noexcept -> void;
+            auto set_relative_mouse(bool enabled, u8 id) noexcept -> core::system_result<void>;
             [[nodiscard]]
             auto is_mouse_relative(u8 id) const noexcept -> bool;
 
@@ -79,11 +79,11 @@ export {
             [[nodiscard]]
             auto is_key_repeat_enabled(u8 id) const noexcept -> bool;
 
-            auto show_virtual_keyboard(bool visible) noexcept -> void;
+            auto show_virtual_keyboard(bool visible) noexcept -> core::system_result<void>;
             [[nodiscard]]
             auto is_virtual_keyboard_visible() const noexcept -> bool;
 
-            auto set_mouse_position(const math::ivec2& position, u8 id) noexcept -> void;
+            auto set_mouse_position(const math::ivec2& position, u8 id) noexcept -> core::system_result<void>;
 
             [[nodiscard]]
             auto native_handle() const noexcept -> native_handle_type;
@@ -102,7 +102,7 @@ export {
             auto handle_pointer_button(u32, u32, wl_fixed_t, wl_fixed_t) noexcept -> void;
 
           private:
-            auto reallocate_pixel_buffer() noexcept -> void;
+            auto reallocate_pixel_buffer() noexcept -> core::system_result<void>;
 
             auto hide_mouse(bool hidden, wl_pointer*, wl::pointer_state&) noexcept -> void;
             auto set_cursor(string_view, wl_pointer*, wl::pointer_state&) noexcept -> void;
@@ -113,10 +113,10 @@ export {
 
             bool        configured_    = false;
             bool        scale_content_ = false;
-            window_flag flags_;
+            window_flag flags_ {};
             wl_output*  current_output_ = nullptr;
 
-            handles handles_;
+            handles handles_ {};
 
             wl::surface                  surface_                  = wl::surface::empty();
             wl::xdg_surface              xdg_surface_              = wl::xdg_surface::empty();
@@ -125,7 +125,7 @@ export {
             wl::content_type             content_type_             = wl::content_type::empty();
             wl::viewport                 viewport_                 = wl::viewport::empty();
 
-            defer_init<shm_buffer> shm_buffer_;
+            std::optional<shm_buffer> shm_buffer_;
             wl::shm_pool           shm_pool_     = wl::shm_pool::empty();
             wl::Buffer             pixel_buffer_ = wl::Buffer::empty();
 

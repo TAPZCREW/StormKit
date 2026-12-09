@@ -28,44 +28,19 @@ export namespace stormkit::wsi::linux::x11::xcb {
         common::xkb::context xkb_context = common::xkb::context::empty();
     };
 
-    auto init() noexcept -> bool;
+    auto init() noexcept -> core::system_result<void>;
     auto get_globals() noexcept -> x11_globals&;
 
-    auto get_atom(string_view name, bool only_if_exists) noexcept -> std::expected<xcb_atom_t, error>;
-    auto get_atom_name(xcb_atom_t atom) -> std::expected<string, error>;
+    auto get_atom(string_view name, bool only_if_exists) noexcept -> core::system_result<xcb_atom_t>;
+    auto connection_status(xcb_connection_t* connection) noexcept -> core::system_result<void>;
+    auto protocol_error(const xcb_generic_error_t& error) noexcept -> core::system_code;
+    auto check_request(xcb_connection_t* connection, xcb_void_cookie_t cookie) noexcept -> core::system_result<void>;
+    auto get_atom_name(xcb_atom_t atom) -> core::system_result<string>;
+    auto check_reply(xcb_connection_t* connection, const void* reply, const xcb_generic_error_t* error) noexcept
+      -> core::system_result<void>;
 
     auto get_error(ref_ptr<const xcb_generic_error_t> e) -> string;
 
     auto get_xi_device_info(xcb_input_device_id_t device_id) -> std::expected<ref_ptr<xcb_input_xi_device_info_t>, error>;
 
-    // template<typename T>
-    // auto get_xft_value(string_view name) -> std::optional<T>;
-} // namespace stormkit::wsi::linux::x11::xcb
-
-////////////////////////////////////////////////////////////////////
-///                      IMPLEMENTATION                          ///
-////////////////////////////////////////////////////////////////////
-
-export namespace stormkit::wsi::linux::x11::xcb {
-    namespace stdr = std::ranges;
-
-    // /////////////////////////////////////
-    // /////////////////////////////////////
-    // template<typename T>
-    // auto get_xft_value(string_view name) -> std::optional<T> {
-    //     using XcbXrmDatabase = raii_capsule<xcb_xrm_database_t*,
-    //                                        xcb_xrm_database_from_default,
-    //                                        xcb_xrm_database_free,
-    //                                        struct XRMDbTag,
-    //                                        nullptr>;
-
-    //    auto db  = XcbXrmDatabase::create(xcb::get_globals().connection);
-    //    auto val = long { 0 };
-    //    auto res = xcb_xrm_resource_get_long(db, stdr::data(name), nullptr, &val);
-    //    if (res < 0) {
-    //        elog("Could not fetch value of {}", name);
-    //        return std::nullopt;
-    //    }
-    //    return as<T>(val);
-    // } // namespace stormkit::wsi::linux::x11
 } // namespace stormkit::wsi::linux::x11::xcb
