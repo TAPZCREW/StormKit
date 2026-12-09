@@ -37,7 +37,9 @@ export {
         };
 
         [[nodiscard]]
-        constexpr auto tag_invoke(as_fn<string_view>, window_flag value, const std::source_location&) noexcept -> string_view;
+        constexpr auto tag_invoke(as_fn<string_view>,
+                                  window_flag value,
+                                  source_location_arg = std::source_location::current()) noexcept -> string_view;
 
         enum class event_type : u8 {
             none = 0,
