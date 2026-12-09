@@ -12,7 +12,10 @@ module;
     #define STD_STACKTRACE_SUPPORTED
 #endif
 
-#if not defined(STD_STACKTRACE_SUPPORTED) and STORMKIT_OS_IS_LINUX
+#define USE_BACKTRACE false
+#if not defined(STD_STACKTRACE_SUPPORTED) and (STORMKIT_OS_IS_LINUX or STORMKIT_OS_IS_DARWIN)
+    #undef USE_BACKTRACE
+    #define USE_BACKTRACE true
     #include <execinfo.h>
 
     #if STORMKIT_COMPILER_IS_CLANG
@@ -138,7 +141,7 @@ namespace stormkit { inline namespace core {
         }
 
         if ((count - ignore_count) == 0) std::println("No stacktrace available!");
-#elif STORMKIT_OS_IS_LINUX
+#elif USE_BACKTRACE
         auto frames = array<void*, 100> {};
         // const auto count  = backtrace(stdr::data(frames), stdr::size(frames));
         // void*      frames[100];
