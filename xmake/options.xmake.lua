@@ -2,17 +2,21 @@
 option("examples_gpu", {
     default = false,
     category = "root menu/build",
-    deps = { "examples", "gpu" },
+    deps = { "examples", "gpu", "log" },
     after_check = function(option)
-        if option:dep("examples"):enabled() then option:enable(option:dep("gpu"):enabled()) end
+        if option:dep("examples"):enabled() then
+            option:enable(option:dep("gpu"):enabled() and option:dep("log"):enabled())
+        end
     end,
 })
 option("examples_wsi", {
     default = false,
     category = "root menu/build",
-    deps = { "examples", "wsi" },
+    deps = { "examples", "wsi", "log" },
     after_check = function(option)
-        if option:dep("examples"):enabled() then option:enable(option:dep("wsi"):enabled()) end
+        if option:dep("examples"):enabled() then
+            option:enable(option:dep("wsi"):enabled() and option:dep("log"):enabled())
+        end
     end,
 })
 option("examples_log", {
@@ -48,9 +52,9 @@ option("rad", { default = false, category = "root menu/build" })
 option("log", { default = true, category = "root menu/modules" })
 option("math", { default = true, category = "root menu/modules" })
 option("entities", { default = false, category = "root menu/modules" })
-option("image", { default = true, category = "root menu/modules", deps = { "math", "log" } })
-option("wsi", { default = true, category = "root menu/modules", deps = { "log" } })
-option("gpu", { default = false, category = "root menu/modules", deps = { "log", "image", "wsi" } })
+option("image", { default = true, category = "root menu/modules", deps = { "math" } })
+option("wsi", { default = true, category = "root menu/modules", deps = { "math" } })
+option("gpu", { default = false, category = "root menu/modules", deps = { "image", "wsi" } })
 
 option("compile_commands", { default = false, category = "root menu/support" })
 option("vsxmake", { default = false, category = "root menu/support" })
