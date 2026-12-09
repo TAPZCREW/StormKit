@@ -13,13 +13,13 @@ import stormkit.test;
 using namespace stormkit;
 
 namespace {
-    auto temp_log_dir() noexcept -> std::filesystem::path {
-        return std::filesystem::temp_directory_path() / "stormkit_log_tests";
+    auto temp_log_dir(string_view test_name) noexcept -> std::filesystem::path {
+        return std::filesystem::temp_directory_path() / test_name;
     }
 
-    auto clean_log_dir() noexcept -> void {
+    auto clean_log_dir(const std::filesystem::path& dir) noexcept -> void {
         std::error_code ec;
-        std::filesystem::remove_all(temp_log_dir(), ec);
+        std::filesystem::remove_all(dir, ec);
     }
 
     auto read_log_file(const std::filesystem::path& path) noexcept -> string {
@@ -78,8 +78,8 @@ namespace {
           { "log.logger.file",
             [] static noexcept {
                 using log::operator""_module;
-                clean_log_dir();
-                const auto dir = temp_log_dir();
+                const auto dir = temp_log_dir("stormkit_log_tests_file");
+                clean_log_dir(dir);
                 {
                     auto instance = log::logger::create_logger_instance<log::file_logger>(dir);
                     EXPECTS(log::logger::has_logger());
@@ -98,12 +98,12 @@ namespace {
                 EXPECTS(with_module.find("INFO") != string::npos);
                 EXPECTS(with_module.find("FileMod") != string::npos);
                 EXPECTS(with_module.find("module message") != string::npos);
-                clean_log_dir();
+                clean_log_dir(dir);
             } },
           { "log.logger.mask",
             [] static noexcept {
-                clean_log_dir();
-                const auto dir = temp_log_dir();
+                const auto dir = temp_log_dir("stormkit_log_tests_mask");
+                clean_log_dir(dir);
                 {
                     auto instance = log::logger::create_logger_instance<log::file_logger>(dir, log::severity::error);
                     EXPECTS(instance.severity_mask() == log::severity::error);
@@ -117,7 +117,7 @@ namespace {
                     instance.flush();
                     EXPECTS(read_log_file(dir / "log.txt").find("this info message is visible") != string::npos);
                 }
-                clean_log_dir();
+                clean_log_dir(dir);
             } },
           { "log.logger.allocate",
             [] static noexcept {
