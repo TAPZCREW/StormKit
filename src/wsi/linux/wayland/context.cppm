@@ -53,8 +53,9 @@ export namespace stormkit::wsi::linux::wayland {
             wl::cursor_theme cursor_theme          = wl::cursor_theme::empty();
             wl::cursor_theme cursor_theme_high_dpi = wl::cursor_theme::empty();
 
-            dynarray<std::pair<keyboard, keyboard_state>> keyboards;
-            dynarray<std::pair<pointer, pointer_state>>   pointers;
+            // Listener data points into these containers and must survive later seat announcements.
+            std::deque<std::pair<keyboard, keyboard_state>> keyboards;
+            std::deque<std::pair<pointer, pointer_state>>   pointers;
             dynarray<std::pair<touch, touch_state>>       touchs;
 
             wl::relative_pointer_manager relative_pointer_manager = wl::relative_pointer_manager::empty();
@@ -64,9 +65,12 @@ export namespace stormkit::wsi::linux::wayland {
             dynarray<std::pair<wl_surface*, window*>> windows;
 
             common::xkb::context xkb_context = common::xkb::context::empty();
+            core::system_result<void> callback_result;
         };
 
-        auto init() noexcept -> bool;
+        auto init() noexcept -> core::system_result<void>;
+        auto record_callback_result(core::system_result<void>) noexcept -> void;
+        auto dispatch_result(int) noexcept -> core::system_result<void>;
         auto get_globals() noexcept -> wl_globals&;
         auto get_monitor(wl_globals& globals, void* output) noexcept -> monitor&;
     } // namespace wl

@@ -14,7 +14,6 @@ export module stormkit.wsi:linux.common.xkb;
 import std;
 
 import stormkit.core;
-import stormkit.log;
 import stormkit.wsi;
 
 export namespace stormkit::wsi::linux::common {

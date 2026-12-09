@@ -16,10 +16,10 @@ module;
 
 export module stormkit.wsi:linux.x11.utils;
 
+import std;
+
 import stormkit.core;
 import stormkit.wsi;
-
-import :linux.x11.log;
 
 export namespace stormkit::wsi::linux::x11 {
     auto x11_key_to_char(xcb_keysym_t key) noexcept -> char;

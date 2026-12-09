@@ -14,12 +14,11 @@ module stormkit.wsi;
 import stormkit.platform.win32;
 
 import :win32.window;
+import :win32.monitor;
 import :win32.keyboard;
 
 import :common.input_base;
 
-import :win32.log;
-import :win32.keyboard;
 import :win32.mouse;
 
 namespace stdv  = std::views;
@@ -27,23 +26,6 @@ namespace stdr  = std::ranges;
 namespace stdfs = std::filesystem;
 
 using namespace stormkit;
-
-template<typename CharT>
-constexpr auto tag_invoke(format_as_fn<CharT>, const ::win32::POINT& point, meta::format_context auto& ctx) noexcept
-  -> decltype(ctx.out()) {
-    return std::format_to(ctx.out(), "[vec2 x: {}, y: {}]", point.x, point.y);
-}
-
-template<typename CharT>
-constexpr auto tag_invoke(format_as_fn<CharT>, const ::win32::RECT& rect, meta::format_context auto& ctx) noexcept
-  -> decltype(ctx.out()) {
-    return std::format_to(ctx.out(),
-                          "[rect left: {}, top: {}, right: {}, bottom: {}]",
-                          rect.left,
-                          rect.top,
-                          rect.right,
-                          rect.bottom);
-}
 
 auto adjust_extent(const math::uextent2& extent, ::win32::DWORD style, ::win32::DWORD style_ex) noexcept
   -> math::extent2<::win32::LONG> {
@@ -64,8 +46,6 @@ namespace stormkit::wsi::win32 {
 
     namespace {
         constexpr auto class_name = "Stormkit_Window";
-
-        auto get_client_rect(::win32::HWND window_handle) noexcept -> ::win32::RECT;
 
         // auto get_monitor_scale(HMONITOR monitor) -> math::fvec2;
 
@@ -114,7 +94,7 @@ namespace stormkit::wsi::win32 {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::open(string&& title, const math::uextent2& extent, window_flag flags) noexcept -> void {
+    auto window::open(string&& title, const math::uextent2& extent, window_flag flags) noexcept -> core::system_result<void> {
         auto style      = ::win32::DWORD { ::win32::WS_SYSMENU | ::win32::WS_BORDER };
         auto style_ex   = ::win32::DWORD { 0 };
         auto h_instance = ::win32::GetModuleHandleA(nullptr);
@@ -134,27 +114,32 @@ namespace stormkit::wsi::win32 {
 
         ::win32::SetThreadDpiAwarenessContext(::win32::DPI_AWARENESS_CONTEXT_SYSTEM_AWARE);
 
-        const auto adjusted       = adjust_extent(extent, style, style_ex);
-        window_handle_            = ::win32::CreateWindowExA(style_ex,
-                                                             class_name,
-                                                             std::data(title),
-                                                             style,
-                                                             ::win32::CW_USEDEFAULT,
-                                                             ::win32::CW_USEDEFAULT,
-                                                             as<::win32::LONG>(adjusted->width),
-                                                             as<::win32::LONG>(adjusted->height),
-                                                             nullptr,
-                                                             nullptr,
-                                                             h_instance,
-                                                             this);
-        state_.open               = true;
-        auto        win32_monitor = ::win32::MonitorFromWindow(window_handle_, ::win32::MONITOR_DEFAULTTOPRIMARY);
-        const auto  monitors      = get_monitors();
-        const auto& monitor       = *stdr::find_if(monitors, [&win32_monitor](const auto& monitor) noexcept {
+        const auto adjusted = adjust_extent(extent, style, style_ex);
+        window_handle_      = ::win32::CreateWindowExA(style_ex,
+                                                       class_name,
+                                                       std::data(title),
+                                                       style,
+                                                       ::win32::CW_USEDEFAULT,
+                                                       ::win32::CW_USEDEFAULT,
+                                                       as<::win32::LONG>(adjusted->width),
+                                                       as<::win32::LONG>(adjusted->height),
+                                                       nullptr,
+                                                       nullptr,
+                                                       h_instance,
+                                                       this);
+        if (not window_handle_) return std::unexpected { core::error_code::from_win32() };
+        state_.open              = true;
+        auto       win32_monitor = ::win32::MonitorFromWindow(window_handle_, ::win32::MONITOR_DEFAULTTOPRIMARY);
+        const auto monitors      = win32::get_monitors(window_manager::win32);
+        const auto monitor       = stdr::find_if(monitors, [&win32_monitor](const auto& monitor) noexcept {
             return monitor.native_handle == win32_monitor;
         });
 
-        set_current_monitor(monitor);
+        if (monitor == monitors.end()) {
+            close();
+            return std::unexpected { core::error_code::from_stderrc(std::errc::no_such_device) };
+        }
+        set_current_monitor(*monitor);
 
         win32_state_.style    = as<::win32::DWORD>(::win32::GetWindowLongA(window_handle_, ::win32::GWL_STYLE));
         win32_state_.style_ex = as<::win32::DWORD>(::win32::GetWindowLongA(window_handle_, ::win32::GWL_EXSTYLE));
@@ -165,7 +150,13 @@ namespace stormkit::wsi::win32 {
         state_.active = true;
 
         update_geometry(extent);
-        if (gdi) gdiinit();
+        if (gdi) {
+            if (auto result = gdiinit(); not result) {
+                close();
+                return result;
+            }
+        }
+        return {};
     }
 
     /////////////////////////////////////
@@ -188,22 +179,25 @@ namespace stormkit::wsi::win32 {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::clear(const ucolor_rgb& color) noexcept -> void {
-        if (win32_state_.external_context) return;
+    auto window::clear(const ucolor_rgb& color) noexcept -> core::system_result<void> {
+        if (win32_state_.external_context) return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
 
         auto hbrush = hbrush::create(::win32::Rgb(color.r, color.g, color.b));
         const auto
           rect = ::win32::RECT { 0, 0, as<::win32::LONG>(state_.extent->width), as<::win32::LONG>(state_.extent->height) };
 
-        ::win32::FillRect(gdi_frame_data_.context, &rect, hbrush);
-        ::win32::InvalidateRect(window_handle_, nullptr, ::win32::FALSE);
-        ::win32::UpdateWindow(window_handle_);
+        if (not hbrush or not ::win32::FillRect(gdi_frame_data_.context, &rect, hbrush))
+            return std::unexpected { core::error_code::from_stderrc(std::errc::io_error) };
+        if (not ::win32::InvalidateRect(window_handle_, nullptr, ::win32::FALSE) or not ::win32::UpdateWindow(window_handle_))
+            return std::unexpected { core::error_code::from_stderrc(std::errc::io_error) };
+        return {};
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::fill_framebuffer(array_view<const ucolor_rgb> pixels) noexcept -> void {
-        if (win32_state_.external_context) return;
+    auto window::fill_framebuffer(array_view<const ucolor_rgb> pixels) noexcept -> core::system_result<void> {
+        if (win32_state_.external_context) return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
+        if (not gdi_frame_data_.pixels_ptr.load()) return std::unexpected { core::error_code::from_stderrc(std::errc::io_error) };
 
         const auto& ext    = extent();
         const auto  width  = as<u32>(ext->width);
@@ -214,20 +208,22 @@ namespace stormkit::wsi::win32 {
                    }),
                    reinterpret_cast<u32*>(gdi_frame_data_.pixels_ptr.load()));
 
-        ::win32::InvalidateRect(window_handle_, nullptr, ::win32::FALSE);
-        ::win32::UpdateWindow(window_handle_);
+        if (not ::win32::InvalidateRect(window_handle_, nullptr, ::win32::FALSE) or not ::win32::UpdateWindow(window_handle_))
+            return std::unexpected { core::error_code::from_stderrc(std::errc::io_error) };
+        return {};
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::handle_events() noexcept -> void {
-        if (not window_handle_) return;
+    auto window::handle_events() noexcept -> core::system_result<void> {
+        if (not window_handle_) return std::unexpected { core::error_code::from_stderrc(std::errc::bad_file_descriptor) };
 
         auto message = ::win32::MSG {};
         while (::win32::PeekMessageA(&message, nullptr, 0, 0, ::win32::PM_REMOVE)) {
             ::win32::TranslateMessage(&message);
             ::win32::DispatchMessageA(&message);
         }
+        return {};
     }
 
     /////////////////////////////////////
@@ -300,7 +296,7 @@ namespace stormkit::wsi::win32 {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::set_fullscreen(bool fullscreen) noexcept -> void {
+    auto window::set_fullscreen(bool fullscreen) noexcept -> core::system_result<void> {
         auto [x, y] = state_.position;
 
         auto style    = win32_state_.style;
@@ -319,31 +315,41 @@ namespace stormkit::wsi::win32 {
         ::win32::SetWindowLongA(window_handle_, ::win32::GWL_STYLE, as<::win32::LONG>(style));
         ::win32::SetWindowLongA(window_handle_, ::win32::GWL_EXSTYLE, as<::win32::LONG>(style_ex));
 
-        ::win32::SetWindowPos(window_handle_,
-                              nullptr,
-                              x,
-                              y,
-                              as<i32>(state_.extent->width),
-                              as<i32>(state_.extent->height),
-                              ::win32::SWP_NOZORDER | ::win32::SWP_NOACTIVATE | ::win32::SWP_FRAMECHANGED);
+        if (not ::win32::SetWindowPos(window_handle_,
+                                      nullptr,
+                                      x,
+                                      y,
+                                      as<i32>(state_.extent->width),
+                                      as<i32>(state_.extent->height),
+                                      ::win32::SWP_NOZORDER | ::win32::SWP_NOACTIVATE | ::win32::SWP_FRAMECHANGED))
+            return std::unexpected { core::error_code::from_win32() };
 
         window_base::set_fullscreen(fullscreen);
+        return {};
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::confine_mouse(bool confined, u8 id) noexcept -> void {
+    auto window::confine_mouse(bool confined, u8 id) noexcept -> core::system_result<void> {
         expects(id == global_mouse_id, "stormkit::wsi win32 backend only support one mouse");
-        if (is_mouse_locked(global_mouse_id)) return;
+        if (is_mouse_locked(global_mouse_id)) return {};
 
         if (confined) {
-            const auto rect = get_client_rect(window_handle_);
-            ::win32::ClipCursor(&rect);
-        } else
-            ::win32::ClipCursor(nullptr);
+            auto rect = ::win32::RECT {};
+            if (not ::win32::GetClientRect(window_handle_, &rect)) return std::unexpected { core::error_code::from_win32() };
+            auto top_left     = ::win32::POINT { rect.left, rect.top };
+            auto bottom_right = ::win32::POINT { rect.right, rect.bottom };
+            if (not ::win32::ClientToScreen(window_handle_, &top_left)
+                or not ::win32::ClientToScreen(window_handle_, &bottom_right))
+                return std::unexpected { core::error_code::from_stderrc(std::errc::io_error) };
+            rect = { top_left.x, top_left.y, bottom_right.x, bottom_right.y };
+            if (not ::win32::ClipCursor(&rect)) return std::unexpected { core::error_code::from_win32() };
+        } else if (not ::win32::ClipCursor(nullptr))
+            return std::unexpected { core::error_code::from_win32() };
 
         auto& state    = mouse_states_[global_mouse_id];
         state.confined = confined;
+        return {};
     }
 
     /////////////////////////////////////
@@ -356,13 +362,13 @@ namespace stormkit::wsi::win32 {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::lock_mouse(bool locked, u8 id) noexcept -> void {
+    auto window::lock_mouse(bool locked, u8 id) noexcept -> core::system_result<void> {
         expects(id == global_mouse_id, "stormkit::wsi win32 backend only support one mouse");
         auto& state = mouse_states_[global_mouse_id];
 
         if (locked) {
             auto mouse_position = ::win32::POINT {};
-            ::win32::GetCursorPos(&mouse_position);
+            if (not ::win32::GetCursorPos(&mouse_position)) return std::unexpected { core::error_code::from_win32() };
 
             auto rect   = ::win32::RECT {};
             rect.top    = mouse_position.y;
@@ -377,17 +383,18 @@ namespace stormkit::wsi::win32 {
                 rect.right += 5;
             }
 
-            ::win32::ClipCursor(&rect);
-
-            ::win32::ScreenToClient(window_handle_, &mouse_position);
+            if (not ::win32::ScreenToClient(window_handle_, &mouse_position))
+                return std::unexpected { core::error_code::from_stderrc(std::errc::io_error) };
+            if (not ::win32::ClipCursor(&rect)) return std::unexpected { core::error_code::from_win32() };
 
             state.locked_at->x = as<u32>(mouse_position.x);
             state.locked_at->y = as<u32>(mouse_position.y);
-        } else
-            ::win32::ClipCursor(nullptr);
+        } else if (not ::win32::ClipCursor(nullptr))
+            return std::unexpected { core::error_code::from_win32() };
 
         state.locked   = locked;
         state.confined = locked;
+        return {};
     }
 
     /////////////////////////////////////
@@ -421,14 +428,15 @@ namespace stormkit::wsi::win32 {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::set_relative_mouse(bool enabled, u8 id) noexcept -> void {
+    auto window::set_relative_mouse(bool enabled, u8 id) noexcept -> core::system_result<void> {
         expects(id == global_mouse_id, "stormkit::wsi win32 backend only support one mouse");
         auto& state = mouse_states_[global_mouse_id];
 
         if (state.locked) {
             auto locked_at = ::win32::POINT { as<i32>(state.locked_at->x), as<i32>(state.locked_at->y) };
 
-            ::win32::ClientToScreen(window_handle_, &locked_at);
+            if (not ::win32::ClientToScreen(window_handle_, &locked_at))
+                return std::unexpected { core::error_code::from_stderrc(std::errc::io_error) };
 
             auto rect   = ::win32::RECT {};
             rect.top    = as<::win32::LONG>(locked_at.y);
@@ -443,10 +451,11 @@ namespace stormkit::wsi::win32 {
                 rect.right += 5;
             }
 
-            ::win32::ClipCursor(&rect);
+            if (not ::win32::ClipCursor(&rect)) return std::unexpected { core::error_code::from_win32() };
         }
 
         state.relative = enabled;
+        return {};
     }
 
     /////////////////////////////////////
@@ -475,31 +484,31 @@ namespace stormkit::wsi::win32 {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::show_virtual_keyboard(bool) noexcept -> void {
-        elog("virtual keyboard support for win32 isn't yet implemented");
+    auto window::show_virtual_keyboard(bool) noexcept -> core::system_result<void> {
+        return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::is_virtual_keyboard_visible() const noexcept -> bool {
-        elog("virtual keyboard support for win32 isn't yet implemented");
-        return false;
+    auto window::is_virtual_keyboard_visible() const noexcept -> core::system_result<bool> {
+        return std::unexpected { core::error_code::from_stderrc(std::errc::not_supported) };
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::set_mouse_position(const math::ivec2& position, u8 id) noexcept -> void {
+    auto window::set_mouse_position(const math::ivec2& position, u8 id) noexcept -> core::system_result<void> {
         expects(id == global_mouse_id, "stormkit::wsi win32 backend only support one mouse");
         auto mouse_position = ::win32::POINT { as<long>(position->x), as<long>(position->y) };
-        ::win32::ClientToScreen(window_handle_, &mouse_position);
-        ::win32::SetCursorPos(mouse_position.x, mouse_position.y);
+        if (not ::win32::ClientToScreen(window_handle_, &mouse_position))
+            return std::unexpected { core::error_code::from_stderrc(std::errc::io_error) };
+        if (not ::win32::SetCursorPos(mouse_position.x, mouse_position.y))
+            return std::unexpected { core::error_code::from_win32() };
+        return {};
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto window::gdiinit() noexcept -> void {
-        const auto hdesktop = ::win32::GetDC(nullptr);
-
+    auto window::gdiinit() noexcept -> core::system_result<void> {
         gdi_frame_data_                = GDIFrameData {};
         gdi_frame_data_.extent->width  = as<::win32::LONG>(extent()->width);
         gdi_frame_data_.extent->height = as<::win32::LONG>(extent()->height);
@@ -524,49 +533,24 @@ namespace stormkit::wsi::win32 {
             .biClrImportant  = 0,
         };
 
-        auto ptr                   = raw_ptr<void> { nullptr };
-        gdi_frame_data_.context    = hdc::create(hdesktop);
-        gdi_frame_data_.bitmap     = hbitmap::create(gdi_frame_data_.context,
-                                                     reinterpret_cast<const ::win32::BITMAPINFO*>(&frame_bitmap_info),
-                                                     as<::win32::UINT>(::win32::DIB_RGB_COLORS),
-                                                     &ptr,
-                                                     nullptr,
-                                                     as<::win32::DWORD>(0));
+        auto ptr                = raw_ptr<void> { nullptr };
+        gdi_frame_data_.context = hdc::create(nullptr);
+        if (not gdi_frame_data_.context) return std::unexpected { core::error_code::from_stderrc(std::errc::io_error) };
+        gdi_frame_data_.bitmap = hbitmap::create(gdi_frame_data_.context,
+                                                 reinterpret_cast<const ::win32::BITMAPINFO*>(&frame_bitmap_info),
+                                                 as<::win32::UINT>(::win32::DIB_RGB_COLORS),
+                                                 &ptr,
+                                                 nullptr,
+                                                 as<::win32::DWORD>(0));
+        if (not gdi_frame_data_.bitmap) return std::unexpected { core::error_code::from_win32() };
+        if (not ::win32::SelectObject(gdi_frame_data_.context, gdi_frame_data_.bitmap))
+            return std::unexpected { core::error_code::from_stderrc(std::errc::io_error) };
         gdi_frame_data_.pixels_ptr = ptr;
         gdi_frame_data_.extent     = { width, height };
-        ::win32::SelectObject(gdi_frame_data_.context, gdi_frame_data_.bitmap);
-
-        ::win32::ReleaseDC(nullptr, hdesktop);
+        return {};
     }
 
     namespace {
-        /////////////////////////////////////
-        /////////////////////////////////////
-        auto get_client_rect(::win32::HWND window_handle) noexcept -> ::win32::RECT {
-            const auto client_rect = init_by<::win32::RECT>([window_handle](auto& out) noexcept {
-                ::win32::GetClientRect(window_handle, &out);
-            });
-
-            const auto lefttop = init_by<::win32::POINT>([window_handle, &client_rect](::win32::POINT& out) noexcept {
-                out.x = client_rect.left;
-                out.y = client_rect.top;
-                ::win32::ClientToScreen(window_handle, &out);
-            });
-
-            const auto rightbottom = init_by<::win32::POINT>([window_handle, &client_rect](::win32::POINT& out) noexcept {
-                out.x = client_rect.right;
-                out.y = client_rect.bottom;
-                ::win32::ClientToScreen(window_handle, &out);
-            });
-
-            return {
-                .left   = lefttop.x,
-                .top    = lefttop.y,
-                .right  = rightbottom.x,
-                .bottom = rightbottom.y,
-            };
-        }
-
         /////////////////////////////////////
         /////////////////////////////////////
         // auto get_monitor_scale(HMONITOR monitor) -> math::fvec2 {
@@ -632,12 +616,13 @@ namespace stormkit::wsi::win32 {
                 case ::win32::WM_WINDOWPOSCHANGING: {
                     auto win32_monitor = ::win32::MonitorFromWindow(window_handle, ::win32::MONITOR_DEFAULTTONEAREST);
                     if (window.current_monitor().native_handle != win32_monitor) {
-                        auto  monitors = get_monitors();
-                        auto& monitor  = *stdr::find_if(monitors, [&win32_monitor](auto&& monitor) noexcept {
+                        const auto monitors = win32::get_monitors(window_manager::win32);
+                        const auto monitor  = stdr::find_if(monitors, [&win32_monitor](auto&& monitor) noexcept {
                             return monitor.native_handle == win32_monitor;
                         });
 
-                        window.set_current_monitor(std::move(monitor));
+                        if (monitor == monitors.end()) break;
+                        window.set_current_monitor(*monitor);
                         window.monitor_changed_event(window.current_monitor());
                     }
                 } break;
@@ -662,7 +647,7 @@ namespace stormkit::wsi::win32 {
 
                     if (not window.win32_state().external_context) {
                         auto& gdi_frame_data = window.gdi_frame_data();
-                        window.gdiinit();
+                        if (not window.gdiinit()) break;
 
                         const auto width  = as<i32>(gdi_frame_data.extent->width);
                         const auto height = as<i32>(gdi_frame_data.extent->height);

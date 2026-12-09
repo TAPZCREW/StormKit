@@ -9,8 +9,6 @@
 - (void)viewDidLoad {
     [super viewDidLoad];
 
-    NSLog(@"VIEW DID LOAD");
-
     self.view.backgroundColor = UIColor.blueColor;
 }
 

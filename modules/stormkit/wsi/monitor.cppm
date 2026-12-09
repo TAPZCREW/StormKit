@@ -48,10 +48,10 @@ export {
           -> decltype(ctx.out());
 
         [[nodiscard]]
-        STORMKIT_WSI_API auto get_monitors(bool update = false) noexcept -> array_view<const monitor>;
+        STORMKIT_WSI_API auto get_monitors(bool update = false) noexcept -> core::system_result<array_view<const monitor>>;
 
         [[nodiscard]]
-        STORMKIT_WSI_API auto get_primary_monitor() noexcept -> const monitor&;
+        STORMKIT_WSI_API auto get_primary_monitor() noexcept -> core::system_result<std::reference_wrapper<const monitor>>;
     } // namespace stormkit::wsi
 
     template<>
