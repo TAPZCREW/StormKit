@@ -147,7 +147,7 @@ namespace stormkit::gpu::vk {
     STORMKIT_FORCE_INLINE
     STORMKIT_CONST
     constexpr auto make_version(T major, T minor, T patch) noexcept -> u32 {
-        return version_major(major) | version_minor(minor) | version_patch(patch);
+        return (as<u32>(major) << 22u) | (as<u32>(minor) << 12u) | as<u32>(patch);
     }
 
     /////////////////////////////////////
