@@ -144,13 +144,18 @@ jobs:
         env:
           DYLD_LIBRARY_PATH: "${{ runner.workspace }}/StormKit/build/macosx/${{ matrix.arch }}/${{ matrix.mode }}/stormkit/"
         run: |
-          set +e
-          for test in log.logger.console log.logger.allocate; do
-            echo "Running $test directly"
-            xmake run stormkit::tests "--test_name=$test" --verbose
-            echo "$test exit status: $?"
+          for binary in "$DYLD_LIBRARY_PATH"/stormkit-tests*; do
+            [[ -f "$binary" && -x "$binary" ]] && break
           done
-      
+          [[ -f "$binary" && -x "$binary" ]]
+          for test in log.logger.console log.logger.allocate; do
+            echo "Debugging $test"
+            xcrun lldb --batch \
+              -o "settings set target.env-vars DYLD_LIBRARY_PATH=$DYLD_LIBRARY_PATH" \
+              -o run -k 'thread backtrace all' \
+              -- "$binary" "--test_name=$test" --verbose || true
+          done
+
       - name: Upload artifacts
         id: upload
         uses: ./.github/actions/upload
