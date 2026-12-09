@@ -8,8 +8,6 @@ local allowed_modes = {
 
 add_repositories("tapzcrew-repo https://github.com/Tapzcrew/xmake-repo main")
 
-if get_config("examples") and get_config("gpu") then add_requires("slang", { system = false }) end
-
 set_xmakever("3.0.0")
 set_project("StormKit")
 
@@ -60,6 +58,11 @@ if suffix then set_suffixname(suffix) end
 ---------------------------- configvar ----------------------------
 for _, name in ipairs({ "math", "log", "entities", "image", "wsi", "gpu" }) do
     if get_config(name) then set_configvar("STORMKIT_LIB_" .. string.upper(name) .. "_ENABLED", true) end
+end
+
+---------------------------- exampels dependencies ----------------------------
+if get_config("examples") then
+    if get_config("gpu") then add_requires("slang", { system = false }) end
 end
 
 ---------------------------- targets ----------------------------
