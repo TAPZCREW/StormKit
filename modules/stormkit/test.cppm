@@ -242,12 +242,13 @@ namespace test {
     auto expects(bool cond, string_view message, source_location_arg location) noexcept {
         if (not cond) [[unlikely]] {
             state().test_failed = true;
-            stormkit::expects(cond, message, location);
-            // std::println("{} on expression \"{}\" \n"
-            //              "          > line: {}",
-            //              STYLE_MAP.at(status::NOT_PASSED) | "FAILURE",
-            //              message,
-            //              location.line());
+            std::println("{} on expression \"{}\" \n"
+                         "          > line: {}",
+                         STYLE_MAP.at(status::NOT_PASSED) | "FAILURE",
+                         message,
+                         location.line());
+            std::cout.flush();
+            print_stacktrace(2);
         }
     }
 
