@@ -27,7 +27,6 @@ target("image", function()
     add_includedirs(include_dir, { public = true })
 
     add_deps("core", "math")
-    -- add_deps("log", { public = false })
 
     add_packages("libktx", "libpng", "libjpeg-turbo")
 
