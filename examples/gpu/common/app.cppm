@@ -50,22 +50,27 @@ export namespace base {
 
             auto logger_singleton = log::logger::create_logger_instance<log::console_logger>();
 
-            self.init_window(example_name);
+            if (auto result = self.init_window(example_name); not result) {
+                log::logger::elog("Failed to open window: {}", result.error());
+                return 1;
+            }
             self.init_gpu(example_name);
 
             self.init_example();
 
             self.m_title_timer = std::chrono::steady_clock::now();
 
-            self.m_window->event_loop([&self] noexcept {
+            const auto result = self.m_window->event_loop([&self] noexcept {
                 self.run_example();
                 self.update_title();
             });
+            if (not result) log::logger::elog("Window event loop failed: {}", result.error());
 
             TryAssert(self.m_raster_queue->wait_idle(), "Failed to wait for raster queue");
             TryAssert(self.m_device->wait_idle(), "Failed to wait for device");
 
             if constexpr (requires { self.deinit(); }) self.deinit();
+            return result ? 0 : 1;
         }
 
       protected:
@@ -80,7 +85,7 @@ export namespace base {
         defer_init<gpu::command_pool>          m_command_pool;
 
       private:
-        auto init_window(string_view example_name) noexcept -> void;
+        auto init_window(string_view example_name) noexcept -> core::system_result<void>;
 
         auto init_gpu(string_view example_name) noexcept -> void;
 

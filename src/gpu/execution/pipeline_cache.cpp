@@ -18,7 +18,6 @@ import std;
 
 import stormkit.core;
 import stormkit.core.hash.crc;
-import stormkit.log;
 
 namespace stdr  = std::ranges;
 namespace stdfs = std::filesystem;
