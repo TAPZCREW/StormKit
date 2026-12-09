@@ -1,5 +1,6 @@
 target("triangle", function()
     add_rules("stormkit::example")
+    add_deps("stormkit::log")
 
     add_files("src/*.cpp", "src/*.cppm", "../common/app.cppm", "../common/app_impl.cpp")
     add_files("shaders/*.slang", { rules = "stormkit.slang" })

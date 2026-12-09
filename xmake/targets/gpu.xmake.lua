@@ -38,7 +38,6 @@ target("gpu", function()
     add_defines("STORMKIT_GPU_VULKAN", { public = true })
 
     add_deps("core", "wsi", "image")
-    add_deps("log", { public = false })
 
     add_packages("volk", "vulkan-headers", "vulkan-memory-allocator", { public = true })
 

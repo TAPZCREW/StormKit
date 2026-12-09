@@ -227,6 +227,5 @@ class Application: public base::Application {
 
 auto main(array_view<const string_view> args) -> int {
     auto app = Application {};
-    app.run(args);
-    return 0;
+    return app.run(args);
 }

@@ -16,7 +16,6 @@ module stormkit.gpu.core;
 import std;
 
 import stormkit.core;
-import stormkit.log;
 
 namespace stdr     = std::ranges;
 namespace cmonadic = stormkit::core::monadic;

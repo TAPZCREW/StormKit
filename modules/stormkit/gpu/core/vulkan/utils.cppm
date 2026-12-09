@@ -13,7 +13,6 @@ export module stormkit.gpu.core:vulkan.utils;
 import std;
 
 import stormkit.core;
-import stormkit.log;
 import stormkit.math;
 
 import :vulkan.enums;
