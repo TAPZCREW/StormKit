@@ -62,7 +62,9 @@ end
 
 ---------------------------- exampels dependencies ----------------------------
 if get_config("examples") then
-    if get_config("gpu") then add_requires("slang", { system = false }) end
+    if get_config("gpu") then
+        add_requires("slang", { system = false, configs = { slang_glslang = true } })
+    end
 end
 
 ---------------------------- targets ----------------------------
