@@ -14,7 +14,9 @@ using namespace stormkit;
 
 namespace {
     auto temp_log_dir(string_view test_name) noexcept -> std::filesystem::path {
-        return std::filesystem::temp_directory_path() / test_name;
+        const auto stamp
+          = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+        return std::filesystem::temp_directory_path() / std::format("{}_{}", test_name, stamp);
     }
 
     auto clean_log_dir(const std::filesystem::path& dir) noexcept -> void {
@@ -79,7 +81,6 @@ namespace {
             [] static noexcept {
                 using log::operator""_module;
                 const auto dir = temp_log_dir("stormkit_log_tests_file");
-                clean_log_dir(dir);
                 {
                     auto instance = log::logger::create_logger_instance<log::file_logger>(dir);
                     EXPECTS(log::logger::has_logger());
@@ -103,7 +104,6 @@ namespace {
           { "log.logger.mask",
             [] static noexcept {
                 const auto dir = temp_log_dir("stormkit_log_tests_mask");
-                clean_log_dir(dir);
                 {
                     auto instance = log::logger::create_logger_instance<log::file_logger>(dir, log::severity::error);
                     EXPECTS(instance.severity_mask() == log::severity::error);
