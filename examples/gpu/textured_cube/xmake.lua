@@ -1,8 +1,9 @@
 target("textured_cube", function()
     add_rules("stormkit::example")
+    add_deps("stormkit::log")
 
     add_files("src/*.cpp", "src/*.cppm", "../common/app.cppm", "../common/app_impl.cpp")
-    add_files("shaders/*.slang", {rules = "stormkit.slang"})
+    add_files("shaders/*.slang", { rules = "stormkit.slang" })
     add_packages("slang")
 
     if is_plat("windows") then add_files("$(projectdir)/examples/common/Windows/icon.rc") end

@@ -26,17 +26,17 @@ static constexpr auto enable_validation_layers = false;
 namespace base {
     ////////////////////////////////////////
     ////////////////////////////////////////
-    auto Application::init_window(string_view example_name) noexcept -> void {
+    auto Application::init_window(string_view example_name) noexcept -> core::system_result<void> {
         m_title = std::format("Stormkit GPU {} example", example_name);
 
-        m_window = wsi::window::open(m_title,
-                                     { 800_u32, 600_u32 },
-                                     wsi::window_flag::standard | wsi::window_flag::external_context);
+        TryIn(m_window,
+              wsi::window::open(m_title, { 800_u32, 600_u32 }, wsi::window_flag::standard | wsi::window_flag::external_context));
         m_window->on(wsi::key_down_event_cb_type { [this](u8 /*id*/, wsi::key key, char /*c*/) noexcept {
             if (key == wsi::key::escape) m_window->close();
         } });
         if (auto res = m_window->set_icon(STORMKIT_EXAMPLE_WINDOW_ICON_ID); not res)
             log::logger::elog("Failed to set window icon: {}", res.error());
+        return {};
     }
 
     ////////////////////////////////////////
