@@ -137,7 +137,20 @@ jobs:
            --sdk="$(brew --prefix llvm)" \
            --sc="/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend" \
            --mold=n
-     
+
+      - name: Diagnose console logger tests
+        if: ${{ failure() && steps.build_and_tests.outcome == 'failure' }}
+        shell: bash
+        env:
+          DYLD_LIBRARY_PATH: "${{ runner.workspace }}/StormKit/build/macosx/${{ matrix.arch }}/${{ matrix.mode }}/stormkit/"
+        run: |
+          set +e
+          for test in log.logger.console log.logger.allocate; do
+            echo "Running $test directly"
+            xmake run stormkit::tests "--test_name=$test" --verbose
+            echo "$test exit status: $?"
+          done
+      
       - name: Upload artifacts
         id: upload
         uses: ./.github/actions/upload
