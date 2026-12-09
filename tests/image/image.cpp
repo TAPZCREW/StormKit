@@ -213,8 +213,11 @@ namespace {
             } },
           { "image.load_from_file.invalid_format",
             [] static noexcept {
-                const auto dir  = std::filesystem::temp_directory_path() / "stormkit_image_tests";
-                const auto path = dir / "not_an_image.xyz";
+                const auto stamp = std::chrono::duration_cast<
+                                     std::chrono::nanoseconds>(std::chrono::system_clock::now().time_since_epoch())
+                                     .count();
+                const auto dir   = std::filesystem::temp_directory_path() / std::format("stormkit_image_tests_{}", stamp);
+                const auto path  = dir / "not_an_image.xyz";
 
                 std::filesystem::create_directories(dir);
                 {
