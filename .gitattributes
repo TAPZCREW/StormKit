@@ -1,3 +1,4 @@
 *.mpp linguist-language=C++
 *.cppm linguist-language=C++
 *.ixx linguist-language=C++
+*.sh text eol=lf

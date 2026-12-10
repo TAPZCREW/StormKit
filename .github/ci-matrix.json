@@ -1,0 +1,22 @@
+[
+  { "platform": "linux", "os": "ubuntu-26.04", "compiler": "llvm", "arch": "x64", "cpplib": "libc++", "kind": "static", "mode": "releasedbg", "sanitizers": true },
+  { "platform": "linux", "os": "ubuntu-26.04", "compiler": "llvm", "arch": "x64", "cpplib": "libc++", "kind": "static", "mode": "debug", "sanitizers": true },
+  { "platform": "linux", "os": "ubuntu-26.04", "compiler": "llvm", "arch": "x64", "cpplib": "libc++", "kind": "shared", "mode": "releasedbg", "sanitizers": true },
+  { "platform": "linux", "os": "ubuntu-26.04", "compiler": "llvm", "arch": "x64", "cpplib": "libc++", "kind": "shared", "mode": "debug", "sanitizers": true },
+  { "platform": "linux", "os": "ubuntu-26.04", "compiler": "llvm", "arch": "x64", "cpplib": "libstdc++", "kind": "static", "mode": "releasedbg", "sanitizers": true },
+  { "platform": "linux", "os": "ubuntu-26.04", "compiler": "llvm", "arch": "x64", "cpplib": "libstdc++", "kind": "static", "mode": "debug", "sanitizers": true },
+  { "platform": "linux", "os": "ubuntu-26.04", "compiler": "llvm", "arch": "x64", "cpplib": "libstdc++", "kind": "shared", "mode": "releasedbg", "sanitizers": true },
+  { "platform": "linux", "os": "ubuntu-26.04", "compiler": "llvm", "arch": "x64", "cpplib": "libstdc++", "kind": "shared", "mode": "debug", "sanitizers": true },
+  { "platform": "windows", "os": "windows-2025", "compiler": "llvm", "arch": "x64", "cpplib": "libc++", "kind": "static", "mode": "releasedbg", "sanitizers": true },
+  { "platform": "windows", "os": "windows-2025", "compiler": "llvm", "arch": "x64", "cpplib": "libc++", "kind": "static", "mode": "debug", "sanitizers": false },
+  { "platform": "windows", "os": "windows-2025", "compiler": "llvm", "arch": "x64", "cpplib": "libc++", "kind": "shared", "mode": "releasedbg", "sanitizers": true },
+  { "platform": "windows", "os": "windows-2025", "compiler": "llvm", "arch": "x64", "cpplib": "libc++", "kind": "shared", "mode": "debug", "sanitizers": false },
+  { "platform": "windows", "os": "windows-2025", "compiler": "llvm", "arch": "x64", "cpplib": "msstl", "kind": "static", "mode": "releasedbg", "sanitizers": false },
+  { "platform": "windows", "os": "windows-2025", "compiler": "llvm", "arch": "x64", "cpplib": "msstl", "kind": "static", "mode": "debug", "sanitizers": false },
+  { "platform": "windows", "os": "windows-2025", "compiler": "llvm", "arch": "x64", "cpplib": "msstl", "kind": "shared", "mode": "releasedbg", "sanitizers": false },
+  { "platform": "windows", "os": "windows-2025", "compiler": "llvm", "arch": "x64", "cpplib": "msstl", "kind": "shared", "mode": "debug", "sanitizers": false },
+  { "platform": "macos", "os": "xcode-27", "compiler": "llvm", "arch": "arm64", "cpplib": "libc++", "kind": "static", "mode": "releasedbg", "sanitizers": true },
+  { "platform": "macos", "os": "xcode-27", "compiler": "llvm", "arch": "arm64", "cpplib": "libc++", "kind": "static", "mode": "debug", "sanitizers": true },
+  { "platform": "macos", "os": "xcode-27", "compiler": "llvm", "arch": "arm64", "cpplib": "libc++", "kind": "shared", "mode": "releasedbg", "sanitizers": true },
+  { "platform": "macos", "os": "xcode-27", "compiler": "llvm", "arch": "arm64", "cpplib": "libc++", "kind": "shared", "mode": "debug", "sanitizers": true }
+]

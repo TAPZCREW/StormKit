@@ -1,0 +1,171 @@
+---
+name: ci
+
+# Matrix-driven CI. The reusable actions (and the scripts they ship with) live
+# in the shared TapzCrew/ci repository; this workflow and .github/ci-matrix.json
+# are the only CI parts that live here. This file mirrors TapzCrew/ci's
+# templates/ci.yml — keep the two in sync when updating.
+#
+# The 'changes' job lists the files touched by the event, drops the matrix
+# entries of platforms whose changes are entirely ignored paths, and emits the
+# surviving combinations as a dynamic matrix: skipped platforms do not spawn
+# any job at all. 'ci skip' in a pushed commit message (push events only)
+# emits an empty matrix, so no build job runs either.
+#
+# For reproducible CI, pin the TapzCrew/ci references to a release tag
+# instead of '@main'.
+on:
+  # no paths-ignore here: pull_request path filters are evaluated against the
+  # whole PR diff, the 'changes' job filters every event instead
+  pull_request:
+  push:
+    # ADAPT: the branches whose pushes run the CI
+    branches: [develop]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # LLVM major version installed on every platform (ADAPT as needed)
+  LLVM_VERSION: '24'
+
+jobs:
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Filter changed files
+        id: filter
+        uses: TapzCrew/ci/.github/actions/changes-filter@main
+        with:
+          # one entry per matrix platform: paths ignored for that platform.
+          # A platform is skipped when every changed file is ignored.
+          # ADAPT: the platform source dirs of this project
+          filters: |
+            {
+              "linux": [
+                "src/*/win32/**",
+                "src/*/darwin/**",
+                "src/*/macos/**",
+                "src/*/ios/**",
+                "src/*/android/**",
+                "**.m",
+                "**.swift",
+                ".gitignore",
+                "LICENSE",
+                "README.md"
+              ],
+              "windows": [
+                "src/*/linux/**",
+                "src/*/darwin/**",
+                "src/*/macos/**",
+                "src/*/ios/**",
+                "src/*/android/**",
+                "**.m",
+                "**.swift",
+                ".gitignore",
+                "LICENSE",
+                "README.md"
+              ],
+              "macos": [
+                "src/*/win32/**",
+                "src/*/linux/**",
+                "src/*/ios/**",
+                "src/*/android/**",
+                ".gitignore",
+                "LICENSE",
+                "README.md"
+              ]
+            }
+      - name: Compute build matrix
+        id: matrix
+        env:
+          SKIPPED: ${{ steps.filter.outputs.skipped }}
+          # push events only: head_commit is null on pull_request
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          # 'ci skip' in the pushed commit message: run nothing
+          if [[ "${COMMIT_MESSAGE:-}" == *'ci skip'* ]]; then
+            echo 'matrix=[]' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # drop the entries of the platforms skipped by the filter
+          matrix=$(jq -c --arg skip "${SKIPPED:-}" \
+            'map(select(.platform as $p | ($skip | split(",")) | index($p) == null))' \
+            .github/ci-matrix.json)
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+  build:
+    name: ${{ matrix.platform }} ${{ matrix.compiler }}-${{ matrix.cpplib }} ${{ matrix.arch }} (${{ matrix.kind }}/${{ matrix.mode
+      }})
+    needs: changes
+    # result == 'success' (not just !cancelled()): a failed changes job leaves
+    # the matrix output unset, and fromJSON('') would fail every build job
+    if: ${{ needs.changes.result == 'success' && needs.changes.outputs.matrix != '[]' }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.changes.outputs.matrix) }}
+    steps:
+      - name: Enable git long paths
+        if: matrix.platform == 'windows'
+        run: git config --system core.longpaths true
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Bootstrap
+        id: bootstrap
+        uses: TapzCrew/ci/.github/actions/setup@main
+        with:
+          os: ${{ matrix.platform }}
+          arch: ${{ matrix.arch }}
+          compiler: ${{ matrix.compiler }}
+          llvm_version: ${{ env.LLVM_VERSION }}
+          gcc_snapshot: ${{ matrix.platform == 'linux' }}
+      - name: Build & Tests
+        id: build_and_tests
+        uses: TapzCrew/ci/.github/actions/build@main
+        with:
+          os: ${{ matrix.platform }}
+          arch: ${{ matrix.arch }}
+          compiler: ${{ matrix.compiler }}
+          cpplib: ${{ matrix.cpplib }}
+          mode: ${{ matrix.mode }}
+          kind: ${{ matrix.kind }}
+          # ADAPT: xmake puts namespaced targets in a subdirectory of the mode
+          # dir; empty when targets are not namespaced
+          target_dir: stormkit
+          dep_hash: ${{ steps.bootstrap.outputs.dep_hash }}
+          cache_key: ${{ steps.bootstrap.outputs.cache_key }}
+          # ADAPT: the project's own xmake options and the per-platform flags;
+          # the action itself only passes the generic ones (arch/mode/kind/toolchain)
+          additional_flags: |
+            --examples=y \
+            --tests=y \
+            --mold=y \
+            --on_ci=y \
+            --lto=n \
+            --sanitizers=${{ matrix.sanitizers || 'false' }} \
+            ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libc++' && matrix.platform == 'macos', '--runtimes="c++_shared"', '') }} \
+            ${{ case(matrix.compiler == 'llvm' && matrix.cpplib == 'libc++' && matrix.platform != 'macos', '--runtimes="c++_static"', '') }} \
+            ${{ case(matrix.platform == 'linux', format('--sdk="/usr/lib/llvm-{0}"', env.LLVM_VERSION), '') }} \
+            ${{ case(matrix.platform == 'linux' && matrix.cpplib == 'libc++', format('--ldflags="-fuse-ld=lld -L/usr/lib/llvm-{0}/lib/ -lc++abi" --shflags="-fuse-ld=lld -L/usr/lib/llvm-{0}/lib/ -lc++abi"', env.LLVM_VERSION), '') }} \
+            ${{ case(matrix.platform == 'linux' && matrix.cpplib == 'libstdc++', '--runtimes="stdc++_static" --ldflags="-lstdc++exp" --shflags="-lstdc++exp"', '') }} \
+            ${{ case(matrix.platform == 'windows', format('--plat=windows --sdk="{0}/llvm/llvm" --policies="platform.longpaths"', github.workspace), '') }} \
+            ${{ case(matrix.platform == 'macos', '--sdk="$(brew --prefix llvm)" --sc="/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend" --mold=n', '') }}
+      - name: Upload artifacts
+        id: upload
+        uses: TapzCrew/ci/.github/actions/upload@main
+        with:
+          # ADAPT: artifact naming scheme
+          name: ${{ matrix.platform }}-${{ matrix.arch }}-${{ matrix.compiler }}-${{ matrix.cpplib }}-${{ matrix.kind }}-${{
+            matrix.mode }}
+          bundle_libcxx: ${{ matrix.platform == 'macos' }}
