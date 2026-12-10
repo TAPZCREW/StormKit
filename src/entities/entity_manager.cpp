@@ -211,5 +211,4 @@ namespace stormkit::entities {
 
         stdr::for_each(entities() | stdv::filter(reliable_entity_filter), [&system](auto&& e) noexcept { system.add_entity(e); });
     }
-
 } // namespace stormkit::entities
