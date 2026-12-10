@@ -20,7 +20,7 @@ Vulkan objects follow a trait/interface + view pattern: each object type gets a 
 
 ## Build & Test
 
-Requires xmake >= 3.0.0 and a recent Clang with a modular standard library. Two package repositories are registered: `tapzcrew-repo` (remote, `main` branch; provides most third-party deps, including `nontype_functional@main`) and `stormkit-repo` (local `xmake/repo`; currently holds the binary `slang` recipe, v2026.16).
+Requires xmake >= 3.0.0 and a recent Compiler with a modular standard library and C++26 support. Two package repositories are registered: `tapzcrew-repo` (remote, `main` branch; provides most third-party deps, including `nontype_functional@main`) and `stormkit-repo` (local `xmake/repo`; currently holds the binary `slang` recipe, v2026.16).
 
 ```sh
 # configure (see xmake/options.xmake.lua for all options)
@@ -148,6 +148,7 @@ GPU example shaders are Slang sources under `examples/gpu/*/shaders/*.slang`, co
 
 - Export public types with the library's own macro (`STORMKIT_CORE_API`, `STORMKIT_GPU_API`, ...) declared in `include/stormkit/<lib>/api.hpp`; mark hot functions with `STORMKIT_FORCE_INLINE`, `STORMKIT_CONST`, `STORMKIT_PURE` — one macro per line, before the declaration.
 - Library code lives in `namespace stormkit::<lib> { ... }`; nest inner namespaces as needed (e.g. `stormkit::gpu::core`, `stormkit::image::details`).
+- Place all metaprogramming code (concepts, type traits, type transformations, and their helpers) in a `meta` subnamespace of the owning namespace. For example, `core::meta::std_expected` is shared across libraries, while `log::meta::sinkable` describes log sinks. Put private metaprogramming helpers in `meta::details`.
 - Use C++26 features whenever LLVM supports them.
 - Reuse the type aliases declared in `modules/stormkit/core/types.cppm` instead of redefining them. Do not use `std::initializer_list` in constructors, and do not use `std::regex`.
 - Apply `STORMKIT_CONST` / `STORMKIT_PURE` / `STORMKIT_TRIVIALLY_RELOCATABLE` / `STORMKIT_INTRINSIC` whenever they cannot introduce undefined behavior; apply `STORMKIT_FORCE_INLINE` only where inlining is a guaranteed win.
@@ -155,7 +156,14 @@ GPU example shaders are Slang sources under `examples/gpu/*/shaders/*.slang`, co
 - When a cast is needed, prefer `as` and `narrow`.
 - Non-aggregate types use named constructors; the generic names are `create` and `allocate`.
 - Never use dynamic polymorphism (`virtual`) unless explicitly asked; interfaces are static (`this auto& self`) with `tag_invoke`-based customization via `core::meta`.
-- Expected-returning APIs use the `Try` macro family from `include/stormkit/core/try_expected.hpp` (`Try`, `TryOr`, `TryTransform`, `TryAssert`, and the `TryTo` / `TryIn` assignment variants). Library-side contracts use `EXPECTS` / `ENSURES` / `ASSERT` from `include/stormkit/core/contract_macro.hpp`; tests use `EXPECTS` from `include/stormkit/test/test_macro.hpp` (a different macro — pick the right header).
+- Library-side contracts use `EXPECTS` / `ENSURES` / `ASSERT` from `include/stormkit/core/contract_macro.hpp`; tests use `EXPECTS` from `include/stormkit/test/test_macro.hpp` (a different macro — pick the right header).
+
+### Returning and propagating errors with `std::expected`
+
+- Fallible operations return `std::expected<T, E>` (also spelled `core::expected<T, E>`). Use the existing alias for the error domain: for example, `core::system_result<T>` carries a `core::system_code`, and `gpu::expected<T>` carries a `gpu::result`.
+- Return the value on success and `std::unexpected { error }` on failure. When success has no payload, use `void` for `T` and `return {};` on success.
+- At call sites, use the macros from `include/stormkit/core/try_expected.hpp`. All three forms return early on error: `Try(expr)` discards the success value, `TryTo(name, expr)` moves it into a new local, and `TryIn(target, expr)` moves it into an existing variable or member.
+- When the caller handles failure differently, `TryTransform(expr, map_error)` propagates the mapped error, `TryOr(expr, handler)` returns the handler's result from the enclosing function, and `TryAssert(expr, msg)` checks that success is a contract requirement. The same suffixes apply to `TryTo` and `TryIn`.
 
 ## Naming & Style (enforced by `.clang-format` — run clang-format on every touched file)
 
