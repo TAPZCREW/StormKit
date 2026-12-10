@@ -49,7 +49,10 @@ auto main(array_view<const string_view> args) -> int {
 
     log::parse_args(args2);
 
-    auto logger = log::logger::create_logger_instance(log::file_sink { LOG_FILE });
+    constexpr auto console_sink_bit = log::sink_mask { 1 } << 0;
+    constexpr auto file_sink_bit    = log::sink_mask { 1 } << 1;
+
+    auto logger = log::logger::create_logger_instance(log::console_sink {}, log::file_sink { LOG_FILE });
 
     log::logger::ilog("This is an information");
     log::logger::dlog("This is a debug information");
@@ -65,6 +68,24 @@ auto main(array_view<const string_view> args) -> int {
 
     const auto foo = Foo {};
     log::logger::ilog("compatible with cpo format_as\n    {}", foo);
+
+    log::logger::ilog("this message goes to every sink");
+
+    {
+        auto only_console = log::logger::instance().select_sinks(console_sink_bit);
+        log::logger::ilog("scoped to the console sink only");
+    }
+
+    {
+        auto only_file = log::logger::instance().select_sinks(file_sink_bit);
+        log::logger::ilog("scoped to the file sink only");
+    }
+
+    log::logger::instance().set_sink_mask(file_sink_bit);
+    log::logger::ilog("persistent selection: file sink only");
+
+    log::logger::instance().set_sink_mask(console_sink_bit | file_sink_bit);
+    log::logger::ilog("selection restored: every sink again");
 
     return 0;
 }
