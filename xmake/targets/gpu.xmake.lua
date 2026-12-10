@@ -6,9 +6,6 @@ add_requires("volk", {
 add_requires("vulkan-headers", {
     version = vulkan_version,
     system = false,
-    configs = {
-        modules = false,
-    },
 })
 add_requires("vulkan-memory-allocator", {
     version = "v3.3.0",
