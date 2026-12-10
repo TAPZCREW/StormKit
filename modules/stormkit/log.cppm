@@ -15,8 +15,7 @@ import std;
 
 import stormkit.core;
 
-namespace stdr  = std::ranges;
-namespace stdfs = std::filesystem;
+namespace stdr = std::ranges;
 
 export {
     namespace stormkit::log {
@@ -50,6 +49,8 @@ export {
             };
         } // namespace meta
 
+        using sink_mask = u64;
+
         class STORMKIT_LOG_API sink {
           public:
             template<meta::sinkable T>
@@ -71,50 +72,24 @@ export {
             std23::move_only_function<void()>                                     flush_;
         };
 
-        class STORMKIT_LOG_API console_sink final {
-          public:
-            console_sink() noexcept;
-            ~console_sink() noexcept;
-
-            console_sink(const console_sink&) noexcept                    = delete;
-            auto operator=(const console_sink&) noexcept -> console_sink& = delete;
-
-            console_sink(console_sink&&) noexcept;
-            auto operator=(console_sink&&) noexcept -> console_sink&;
-
-            auto write(severity severity, const module& module, string_view string) noexcept -> void;
-            auto flush() noexcept -> void;
-
-          private:
-            std::chrono::high_resolution_clock::time_point start_time_;
-#if STORMKIT_OS_IS_WINDOWS
-            bool owns_console_ = false;
-#endif
-        };
-
-        class STORMKIT_LOG_API file_sink final {
-          public:
-            explicit file_sink(stdfs::path path) noexcept;
-            ~file_sink() noexcept;
-
-            file_sink(const file_sink&) noexcept                    = delete;
-            auto operator=(const file_sink&) noexcept -> file_sink& = delete;
-
-            file_sink(file_sink&&) noexcept;
-            auto operator=(file_sink&&) noexcept -> file_sink&;
-
-            auto write(severity severity, const module& module, string_view string) noexcept -> void;
-            auto flush() noexcept -> void;
-
-          private:
-            std::chrono::high_resolution_clock::time_point start_time_;
-            string_hash_map<std::ofstream>                 streams_;
-            stdfs::path                                    base_path_;
-        };
-
         class STORMKIT_LOG_API logger {
           public:
             using clock_type = std::chrono::high_resolution_clock;
+
+            class STORMKIT_LOG_API sink_selector {
+              public:
+                sink_selector(logger& owner, sink_mask mask) noexcept;
+                ~sink_selector() noexcept;
+
+                sink_selector(const sink_selector&) noexcept                    = delete;
+                auto operator=(const sink_selector&) noexcept -> sink_selector& = delete;
+                sink_selector(sink_selector&&) noexcept                         = delete;
+                auto operator=(sink_selector&&) noexcept -> sink_selector&      = delete;
+
+              private:
+                logger&   owner_;
+                sink_mask previous_;
+            };
 
             explicit logger(clock_type::time_point start) noexcept;
             logger(clock_type::time_point start, severity mask) noexcept;
@@ -135,11 +110,17 @@ export {
             auto add_sink(T&& value) noexcept -> void;
 
             auto set_severity_mask(severity mask) noexcept -> void;
+            auto set_sink_mask(sink_mask mask) noexcept -> void;
 
             [[nodiscard]]
             auto start_time() const noexcept -> const clock_type::time_point&;
             [[nodiscard]]
             auto severity_mask() const noexcept -> severity;
+            [[nodiscard]]
+            auto selected_sinks() const noexcept -> sink_mask;
+
+            [[nodiscard]]
+            auto select_sinks(sink_mask mask) noexcept -> sink_selector;
 
             [[nodiscard]]
             auto mutex() noexcept -> std::mutex&;
@@ -220,6 +201,7 @@ export {
           private:
             clock_type::time_point start_time_;
             severity               severity_mask_;
+            sink_mask              sink_mask_;
             std::mutex             mutex_;
             dynarray<sink>         sinks_;
         };
@@ -321,6 +303,42 @@ namespace stormkit::log {
     STORMKIT_FORCE_INLINE
     inline auto logger::set_severity_mask(severity mask) noexcept -> void {
         severity_mask_ = mask;
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    STORMKIT_FORCE_INLINE
+    inline auto logger::set_sink_mask(sink_mask mask) noexcept -> void {
+        sink_mask_ = mask;
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    STORMKIT_FORCE_INLINE
+    inline auto logger::selected_sinks() const noexcept -> sink_mask {
+        return sink_mask_;
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    STORMKIT_FORCE_INLINE
+    inline auto logger::select_sinks(sink_mask mask) noexcept -> sink_selector {
+        return sink_selector { *this, mask };
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    STORMKIT_FORCE_INLINE
+    inline logger::sink_selector::sink_selector(logger& owner, sink_mask mask) noexcept
+        : owner_ { owner }, previous_ { owner.sink_mask_ } {
+        owner.sink_mask_ = mask;
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    STORMKIT_FORCE_INLINE
+    inline logger::sink_selector::~sink_selector() noexcept {
+        owner_.sink_mask_ = previous_;
     }
 
     ////////////////////////////////////////

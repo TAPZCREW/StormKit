@@ -48,7 +48,10 @@ namespace stormkit::log {
     /////////////////////////////////////
     /////////////////////////////////////
     logger::logger(clock_type::time_point start, dynarray<sink>&& sinks, severity mask) noexcept
-        : start_time_ { std::move(start) }, severity_mask_ { mask }, sinks_ { std::move(sinks) } {
+        : start_time_ { std::move(start) },
+          severity_mask_ { mask },
+          sink_mask_ { ~sink_mask { 0 } },
+          sinks_ { std::move(sinks) } {
         EXPECTS(not logger_instance);
 
         if (debug_enabled) severity_mask_ |= severity::debug;
@@ -67,7 +70,10 @@ namespace stormkit::log {
     auto logger::write(severity severity, const module& module, string_view string) noexcept -> void {
         const auto lock = std::unique_lock(mutex_);
 
-        for (auto& s : sinks_) s.write(severity, module, string);
+        for (auto [index, s] : sinks_ | std::views::enumerate) {
+            if (index < 64 and not has_flag_bit(sink_mask_, sink_mask { 1 } << index)) continue;
+            s.write(severity, module, string);
+        }
     }
 
     /////////////////////////////////////

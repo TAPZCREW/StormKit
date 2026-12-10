@@ -33,9 +33,9 @@ constexpr auto tag_invoke(format_as_fn<CharT>, const Foo& value, FormatContext& 
 }
 
 #if STORMKIT_COMPILER_IS_CL
-static const auto LOG_DIR = std::filesystem::path { L"log/" };
+static const auto LOG_FILE = std::filesystem::path { L"log/log.txt" };
 #else
-static const auto LOG_DIR = std::filesystem::path { "log/" };
+static const auto LOG_FILE = std::filesystem::path { "log/log.txt" };
 #endif
 
 ////////////////////////////////////////
@@ -49,7 +49,7 @@ auto main(array_view<const string_view> args) -> int {
 
     log::parse_args(args2);
 
-    auto logger = log::logger::create_logger_instance(log::file_sink { LOG_DIR });
+    auto logger = log::logger::create_logger_instance(log::file_sink { LOG_FILE });
 
     log::logger::ilog("This is an information");
     log::logger::dlog("This is a debug information");

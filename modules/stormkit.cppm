@@ -18,6 +18,8 @@ export import stormkit.math;
 #endif
 #if STORMKIT_LIB_LOG_ENABLED and defined(STORMKIT_IMPORT_LOG)
 export import stormkit.log;
+export import stormkit.log.console_sink;
+export import stormkit.log.file_sink;
 #endif
 #if STORMKIT_LIB_ENTITIES_ENABLED and defined(STORMKIT_IMPORT_ENTITIES)
 export import stormkit.entities;

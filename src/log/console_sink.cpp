@@ -13,11 +13,12 @@ module;
     #include <io.h>
 #endif
 
-module stormkit.log;
+module stormkit.log.console_sink;
 
 import std;
 
 import stormkit.core;
+import stormkit.log;
 
 #if STORMKIT_OS_IS_WINDOWS
 import stormkit.platform.win32;
