@@ -6,6 +6,8 @@ import std;
 
 import stormkit.core;
 import stormkit.log;
+import stormkit.log.console_sink;
+import stormkit.log.file_sink;
 import stormkit.test;
 
 #include <stormkit/test/test_macro.hpp>
@@ -13,15 +15,15 @@ import stormkit.test;
 using namespace stormkit;
 
 namespace {
-    auto temp_log_dir(string_view test_name) noexcept -> std::filesystem::path {
+    auto temp_log_file(string_view test_name) noexcept -> std::filesystem::path {
         const auto stamp
           = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-        return std::filesystem::temp_directory_path() / std::format("{}_{}", test_name, stamp);
+        return std::filesystem::temp_directory_path() / std::format("{}_{}.log", test_name, stamp);
     }
 
-    auto clean_log_dir(const std::filesystem::path& dir) noexcept -> void {
+    auto clean_log_file(const std::filesystem::path& path) noexcept -> void {
         std::error_code ec;
-        std::filesystem::remove_all(dir, ec);
+        std::filesystem::remove(path, ec);
     }
 
     auto read_log_file(const std::filesystem::path& path) noexcept -> string {
@@ -80,11 +82,11 @@ namespace {
           { "log.logger.file",
             [] static noexcept {
                 using log::operator""_module;
-                const auto dir = temp_log_dir("stormkit_log_tests_file");
+                const auto file = temp_log_file("stormkit_log_tests_file");
                 {
-                    auto instance = log::logger::create_logger_instance(log::file_sink { dir });
+                    auto instance = log::logger::create_logger_instance(log::file_sink { file });
                     EXPECTS(log::logger::has_logger());
-                    EXPECTS(std::filesystem::exists(dir));
+                    EXPECTS(std::filesystem::exists(file));
 
                     log::logger::ilog("hello {}", 42);
                     "FileMod"_module.ilog("module message");
@@ -92,33 +94,76 @@ namespace {
                     instance.flush();
                 }
 
-                const auto base        = read_log_file(dir / "log.txt");
-                const auto with_module = read_log_file(dir / "FileMod-log.txt");
-                EXPECTS(base.find("INFO") != string::npos);
-                EXPECTS(base.find("hello 42") != string::npos);
-                EXPECTS(with_module.find("INFO") != string::npos);
-                EXPECTS(with_module.find("FileMod") != string::npos);
-                EXPECTS(with_module.find("module message") != string::npos);
-                clean_log_dir(dir);
+                const auto content = read_log_file(file);
+                EXPECTS(content.find("INFO") != string::npos);
+                EXPECTS(content.find("hello 42") != string::npos);
+                EXPECTS(content.find("FileMod") != string::npos);
+                EXPECTS(content.find("module message") != string::npos);
+
+                {
+                    auto instance = log::logger::create_logger_instance(log::file_sink { file });
+                    log::logger::ilog("short");
+                    instance.flush();
+                }
+
+                const auto rewritten = read_log_file(file);
+                EXPECTS(rewritten.find("short") != string::npos);
+                EXPECTS(rewritten.find("hello 42") == string::npos);
+                EXPECTS(rewritten.find("module message") == string::npos);
+                clean_log_file(file);
             } },
           { "log.logger.mask",
             [] static noexcept {
-                const auto dir = temp_log_dir("stormkit_log_tests_mask");
+                const auto file = temp_log_file("stormkit_log_tests_mask");
                 {
-                    auto instance = log::logger::create_logger_instance(log::file_sink { dir });
+                    auto instance = log::logger::create_logger_instance(log::file_sink { file });
                     instance.set_severity_mask(log::severity::error);
                     EXPECTS(instance.severity_mask() == log::severity::error);
 
                     log::logger::ilog("this info message is masked out");
                     instance.flush();
-                    EXPECTS(read_log_file(dir / "log.txt").empty());
+                    EXPECTS(read_log_file(file).empty());
 
                     instance.set_severity_mask(log::severity::info);
                     log::logger::ilog("this info message is visible");
                     instance.flush();
-                    EXPECTS(read_log_file(dir / "log.txt").find("this info message is visible") != string::npos);
+                    EXPECTS(read_log_file(file).find("this info message is visible") != string::npos);
                 }
-                clean_log_dir(dir);
+                clean_log_file(file);
+            } },
+          { "log.logger.sink_selection",
+            [] static noexcept {
+                const auto first  = temp_log_file("stormkit_log_tests_sel_first");
+                const auto second = temp_log_file("stormkit_log_tests_sel_second");
+                {
+                    auto instance = log::logger::create_logger_instance(log::file_sink { first }, log::file_sink { second });
+                    EXPECTS(instance.selected_sinks() == ~log::sink_mask { 0 });
+
+                    log::logger::ilog("logged to both sinks");
+                    instance.flush();
+                    EXPECTS(read_log_file(first).find("logged to both sinks") != string::npos);
+                    EXPECTS(read_log_file(second).find("logged to both sinks") != string::npos);
+
+                    {
+                        const auto guard = instance.select_sinks(log::sink_mask { 0b10 });
+                        EXPECTS(instance.selected_sinks() == log::sink_mask { 0b10 });
+
+                        log::logger::ilog("logged to the second sink only");
+                    }
+                    instance.flush();
+                    EXPECTS(read_log_file(first).find("logged to the second sink only") == string::npos);
+                    EXPECTS(read_log_file(second).find("logged to the second sink only") != string::npos);
+
+                    instance.set_sink_mask(log::sink_mask { 0b01 });
+                    EXPECTS(instance.selected_sinks() == log::sink_mask { 0b01 });
+
+                    log::logger::ilog("logged to the first sink only");
+                    instance.flush();
+                    EXPECTS(read_log_file(first).find("logged to the first sink only") != string::npos);
+                    EXPECTS(read_log_file(second).find("logged to the first sink only") == string::npos);
+                }
+                clean_log_file(first);
+                clean_log_file(second);
             } },
           { "log.logger.allocate",
             [] static noexcept {
