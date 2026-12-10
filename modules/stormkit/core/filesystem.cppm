@@ -66,6 +66,7 @@ export {
                 read      = 0b1,
                 write     = 0b10,
                 unchecked = 0b100,
+                truncate  = 0b1000,
             };
 
             enum class share_mode {
@@ -112,7 +113,7 @@ export {
                 auto read_to(array_view<wchar> out) noexcept -> system_result<usize>
                     requires(Mode == open_mode::wide);
 
-                auto write(array_view<byte> bytes) noexcept -> system_result<usize>;
+                auto write(array_view<const byte> bytes) noexcept -> system_result<usize>;
                 auto write(array_view<const char> bytes) noexcept -> system_result<usize>
                     requires(Mode == open_mode::utf8 or Mode == open_mode::ainsi);
                 auto write(array_view<const wchar> bytes) noexcept -> system_result<usize>
@@ -300,7 +301,7 @@ namespace stormkit { inline namespace core { namespace io {
     ////////////////////////////////////////
     template<open_mode Mode>
     STORMKIT_FORCE_INLINE
-    inline auto file_descriptor<Mode>::write(array_view<byte> data) noexcept -> system_result<usize> {
+    inline auto file_descriptor<Mode>::write(array_view<const byte> data) noexcept -> system_result<usize> {
         EXPECTS(m_descriptor != invalid_handle);
 #if STORMKIT_OS_IS_WINDOWS
         // TODO support async WriteFileEx
@@ -412,9 +413,11 @@ namespace stormkit { inline namespace core { namespace io {
                 return std::unexpected { error_code::from_stderrc(std::errc::no_such_file_or_directory) };
             if (error_code_) return std::unexpected { error_code::from_stderror_code(std::move(error_code_)) };
 
+            error_code_ = {};
             if (stdfs::is_directory(path, error_code_))
                 return std::unexpected { error_code::from_stderrc(std::errc::is_a_directory) };
-            if (error_code_) return std::unexpected { error_code::from_stderror_code(std::move(error_code_)) };
+            if (error_code_ and error_code_ != std::errc::no_such_file_or_directory)
+                return std::unexpected { error_code::from_stderror_code(std::move(error_code_)) };
         }
 
 #if STORMKIT_OS_IS_WINDOWS
@@ -454,25 +457,29 @@ namespace stormkit { inline namespace core { namespace io {
             return out;
         }();
 
+        const auto win32_disposition = has_flag_bit(access, io::access::truncate) ? win32::CREATE_ALWAYS : win32::OPEN_ALWAYS;
+
         const auto ret = win32::CreateFileA(stdr::data(path_as_string),
                                             win32_access,
                                             win32_share_mode,
                                             nullptr,
-                                            win32::OPEN_ALWAYS,
+                                            win32_disposition,
                                             win32::FILE_ATTRIBUTE_NORMAL,
                                             win32::INVALID_HANDLE_VALUE);
         if (ret == win32::INVALID_HANDLE_VALUE) return std::unexpected { error_code::from_win32() };
 #else
         const auto posix_access = [&access]() noexcept {
-            if (access == access::read) return O_RDONLY;
-            else if (access == access::write)
-                return O_WRONLY | O_CREAT;
-            else
-                return O_RDWR;
-            std::unreachable();
+            auto out = 0;
+            if (has_flag_bit(access, access::read) and has_flag_bit(access, access::write)) out = O_RDWR;
+            else if (has_flag_bit(access, access::read))
+                out = O_RDONLY;
+            else if (has_flag_bit(access, access::write))
+                out = O_WRONLY | O_CREAT;
+            if (has_flag_bit(access, access::truncate)) out |= O_TRUNC;
+            return out;
         }();
 
-        const auto ret = ::open(path.c_str(), posix_access);
+        const auto ret = ::open(path.c_str(), posix_access, 0666);
         if (ret == -1) return std::unexpected { error_code::from_errno() };
 #endif
         m_descriptor = ret;
