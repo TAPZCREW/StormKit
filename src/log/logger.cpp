@@ -31,13 +31,24 @@ namespace stormkit::log {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    logger::logger(clock_type::time_point start_time) noexcept : logger { std::move(start_time), default_log_mask } {
+    logger::logger(clock_type::time_point start) noexcept : logger { std::move(start), default_log_mask } {
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    logger::logger(clock_type::time_point start_time, severity log_level) noexcept
-        : start_time_ { std::move(start_time) }, severity_mask_ { log_level } {
+    logger::logger(clock_type::time_point start, severity mask) noexcept : logger { std::move(start), dynarray<sink> {}, mask } {
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    logger::logger(clock_type::time_point start, dynarray<sink>&& sinks) noexcept
+        : logger { std::move(start), std::move(sinks), default_log_mask } {
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    logger::logger(clock_type::time_point start, dynarray<sink>&& sinks, severity mask) noexcept
+        : start_time_ { std::move(start) }, severity_mask_ { mask }, sinks_ { std::move(sinks) } {
         EXPECTS(not logger_instance);
 
         if (debug_enabled) severity_mask_ |= severity::debug;
@@ -49,6 +60,22 @@ namespace stormkit::log {
     /////////////////////////////////////
     logger::~logger() noexcept {
         logger_instance = nullptr;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto logger::write(severity severity, const module& module, string_view string) noexcept -> void {
+        const auto lock = std::unique_lock(mutex_);
+
+        for (auto& s : sinks_) s.write(severity, module, string);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto logger::flush() noexcept -> void {
+        const auto lock = std::unique_lock(mutex_);
+
+        for (auto& s : sinks_) s.flush();
     }
 
     /////////////////////////////////////

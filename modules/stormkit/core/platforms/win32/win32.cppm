@@ -743,6 +743,27 @@ export namespace win32 {
     #pragma pop_macro("ATTACH_PARENT_PROCESS")
       = ATTACH_PARENT_PROCESS;
 
+    #pragma push_macro("FILE_TYPE_UNKNOWN")
+    #undef FILE_TYPE_UNKNOWN
+    inline constexpr auto FILE_TYPE_UNKNOWN
+    #pragma pop_macro("FILE_TYPE_UNKNOWN")
+      = FILE_TYPE_UNKNOWN;
+    #pragma push_macro("FILE_TYPE_DISK")
+    #undef FILE_TYPE_DISK
+    inline constexpr auto FILE_TYPE_DISK
+    #pragma pop_macro("FILE_TYPE_DISK")
+      = FILE_TYPE_DISK;
+    #pragma push_macro("FILE_TYPE_CHAR")
+    #undef FILE_TYPE_CHAR
+    inline constexpr auto FILE_TYPE_CHAR
+    #pragma pop_macro("FILE_TYPE_CHAR")
+      = FILE_TYPE_CHAR;
+    #pragma push_macro("FILE_TYPE_PIPE")
+    #undef FILE_TYPE_PIPE
+    inline constexpr auto FILE_TYPE_PIPE
+    #pragma pop_macro("FILE_TYPE_PIPE")
+      = FILE_TYPE_PIPE;
+
     #pragma push_macro("CP_ACP")
     #undef CP_ACP
     inline constexpr auto CP_ACP

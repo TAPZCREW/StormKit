@@ -41,7 +41,7 @@ auto main(array_view<const string_view> args) -> int {
 
     log::parse_args(args2);
 
-    auto logger = log::logger::create_logger_instance<log::console_logger>();
+    auto logger = log::logger::create_logger_instance(log::console_sink {});
 
     log::logger::ilog("This is an information");
     log::logger::dlog("This is a debug information");

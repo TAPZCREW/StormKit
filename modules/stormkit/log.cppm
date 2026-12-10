@@ -42,16 +42,97 @@ export {
         STORMKIT_LOG_API
         auto parse_args(array_view<const string_view> args) noexcept -> void;
 
+        namespace meta {
+            template<typename T>
+            concept sinkable = requires(T& t, severity s, const module& m, string_view str) {
+                { t.write(s, m, str) } noexcept -> std::same_as<void>;
+                { t.flush() } noexcept -> std::same_as<void>;
+            };
+        } // namespace meta
+
+        class STORMKIT_LOG_API sink {
+          public:
+            template<meta::sinkable T>
+            explicit sink(T&& value) noexcept;
+
+            sink(sink&&) noexcept                         = default;
+            sink(const sink&) noexcept                    = delete;
+            auto operator=(sink&&) noexcept -> sink&      = delete;
+            auto operator=(const sink&) noexcept -> sink& = delete;
+
+            auto write(severity severity, const module& module, string_view string) noexcept -> void;
+            auto flush() noexcept -> void;
+
+          private:
+            template<typename T>
+            explicit sink(heap_ptr<T> owned) noexcept;
+
+            std23::move_only_function<void(severity, const module&, string_view)> write_;
+            std23::move_only_function<void()>                                     flush_;
+        };
+
+        class STORMKIT_LOG_API console_sink final {
+          public:
+            console_sink() noexcept;
+            ~console_sink() noexcept;
+
+            console_sink(const console_sink&) noexcept                    = delete;
+            auto operator=(const console_sink&) noexcept -> console_sink& = delete;
+
+            console_sink(console_sink&&) noexcept;
+            auto operator=(console_sink&&) noexcept -> console_sink&;
+
+            auto write(severity severity, const module& module, string_view string) noexcept -> void;
+            auto flush() noexcept -> void;
+
+          private:
+            std::chrono::high_resolution_clock::time_point start_time_;
+#if STORMKIT_OS_IS_WINDOWS
+            bool owns_console_ = false;
+#endif
+        };
+
+        class STORMKIT_LOG_API file_sink final {
+          public:
+            explicit file_sink(stdfs::path path) noexcept;
+            ~file_sink() noexcept;
+
+            file_sink(const file_sink&) noexcept                    = delete;
+            auto operator=(const file_sink&) noexcept -> file_sink& = delete;
+
+            file_sink(file_sink&&) noexcept;
+            auto operator=(file_sink&&) noexcept -> file_sink&;
+
+            auto write(severity severity, const module& module, string_view string) noexcept -> void;
+            auto flush() noexcept -> void;
+
+          private:
+            std::chrono::high_resolution_clock::time_point start_time_;
+            string_hash_map<std::ofstream>                 streams_;
+            stdfs::path                                    base_path_;
+        };
+
         class STORMKIT_LOG_API logger {
           public:
             using clock_type = std::chrono::high_resolution_clock;
 
             explicit logger(clock_type::time_point start) noexcept;
             logger(clock_type::time_point start, severity mask) noexcept;
-            virtual ~logger() noexcept;
+            logger(clock_type::time_point start, dynarray<sink>&& sinks) noexcept;
+            logger(clock_type::time_point start, dynarray<sink>&& sinks, severity mask) noexcept;
+            ~logger() noexcept;
 
-            virtual auto write(severity severity, const module& module, string_view string) noexcept -> void = 0;
-            virtual auto flush() noexcept -> void                                                            = 0;
+            logger(const logger&) noexcept                    = delete;
+            auto operator=(const logger&) noexcept -> logger& = delete;
+
+            logger(logger&&) noexcept                    = delete;
+            auto operator=(logger&&) noexcept -> logger& = delete;
+
+            auto write(severity severity, const module& module, string_view string) noexcept -> void;
+            auto flush() noexcept -> void;
+
+            template<meta::sinkable T>
+            auto add_sink(T&& value) noexcept -> void;
 
             auto set_severity_mask(severity mask) noexcept -> void;
 
@@ -63,13 +144,13 @@ export {
             [[nodiscard]]
             auto mutex() noexcept -> std::mutex&;
 
-            template<typename T, typename... Ts>
+            template<typename... Ts>
             [[nodiscard]]
-            static auto create_logger_instance(Ts&&... param_args) noexcept -> T;
+            static auto create_logger_instance(Ts&&... param_args) noexcept -> logger;
 
-            template<typename T, typename... Ts>
+            template<typename... Ts>
             [[nodiscard]]
-            static auto allocate_logger_instance(Ts&&... param_args) noexcept -> heap_ptr<T>;
+            static auto allocate_logger_instance(Ts&&... param_args) noexcept -> heap_ptr<logger>;
 
             template<class... Ts>
             static auto log(severity                  severity,
@@ -136,11 +217,11 @@ export {
             [[nodiscard]]
             static auto instance() noexcept -> logger&;
 
-          protected:
+          private:
             clock_type::time_point start_time_;
             severity               severity_mask_;
-
-            std::mutex mutex_;
+            std::mutex             mutex_;
+            dynarray<sink>         sinks_;
         };
 
         struct module {
@@ -174,50 +255,12 @@ export {
         template<static_string str>
         [[nodiscard]]
         constexpr auto operator""_module() noexcept -> stormkit::log::module;
-
-        class STORMKIT_LOG_API file_logger final: public logger {
-          public:
-            file_logger(clock_type::time_point start, stdfs::path path) noexcept;
-            file_logger(clock_type::time_point start, stdfs::path path, severity mask) noexcept;
-            ~file_logger() noexcept override;
-
-            file_logger(const file_logger&) noexcept                    = delete;
-            auto operator=(const file_logger&) noexcept -> file_logger& = delete;
-
-            file_logger(file_logger&&) noexcept                    = delete;
-            auto operator=(file_logger&&) noexcept -> file_logger& = delete;
-
-            auto write(severity severity, const module& module, string_view string) noexcept -> void override;
-            auto flush() noexcept -> void override;
-
-          private:
-            string_hash_map<std::ofstream> streams_;
-
-            stdfs::path base_path_;
-        };
-
-        class STORMKIT_LOG_API console_logger final: public logger {
-          public:
-            explicit console_logger(clock_type::time_point start) noexcept;
-            console_logger(clock_type::time_point start, severity mask) noexcept;
-
-            console_logger(const console_logger&) noexcept                    = delete;
-            auto operator=(const console_logger&) noexcept -> console_logger& = delete;
-
-            console_logger(console_logger&&) noexcept                    = delete;
-            auto operator=(console_logger&&) noexcept -> console_logger& = delete;
-
-            ~console_logger() noexcept override;
-
-            auto write(severity severity, const module& module, string_view string) noexcept -> void override;
-            auto flush() noexcept -> void override;
-        };
     } // namespace stormkit::log
 }
 
-////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////
 ///                      IMPLEMENTATION                          ///
-////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////
 
 using namespace std::literals;
 
@@ -236,6 +279,41 @@ namespace stormkit::log {
         }
 
         std::unreachable();
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<typename T>
+    sink::sink(heap_ptr<T> owned) noexcept {
+        EXPECTS(owned != nullptr);
+
+        auto* raw = owned.get();
+
+        write_ = std23::move_only_function<void(severity, const module&, string_view)> {
+            [owned = std::move(owned)](severity s, const module& m, string_view str) noexcept { owned->write(s, m, str); }
+        };
+
+        flush_ = std23::move_only_function<void()> { [raw]() noexcept { raw->flush(); } };
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<meta::sinkable T>
+    sink::sink(T&& value) noexcept : sink { allocate_unsafe<std::remove_cvref_t<T>>(std::forward<T>(value)) } {
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    STORMKIT_FORCE_INLINE
+    inline auto sink::write(severity severity, const module& module, string_view string) noexcept -> void {
+        write_(severity, module, string);
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    STORMKIT_FORCE_INLINE
+    inline auto sink::flush() noexcept -> void {
+        flush_();
     }
 
     ////////////////////////////////////////
@@ -268,25 +346,40 @@ namespace stormkit::log {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<typename T, typename... Ts>
-    inline auto logger::create_logger_instance(Ts&&... param_args) noexcept -> T {
-        static_assert(std::is_base_of<logger, T>::value, "T must inherit logger");
-
-        auto time_point = clock_type::now();
-
-        return T { std::move(time_point), std::forward<Ts>(param_args)... };
+    template<meta::sinkable T>
+    inline auto logger::add_sink(T&& value) noexcept -> void {
+        sinks_.emplace_back(std::forward<T>(value));
     }
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<typename T, typename... Ts>
-    inline auto logger::allocate_logger_instance(Ts&&... param_args) noexcept -> heap_ptr<T> {
-        static_assert(std::is_base_of<logger, T>::value, "T must inherit logger");
+    template<typename... Ts>
+    inline auto logger::create_logger_instance(Ts&&... param_args) noexcept -> logger {
+        static_assert((meta::sinkable<std::remove_cvref_t<Ts>> and ...), "All arguments must be sinks");
 
         auto time_point = clock_type::now();
 
-        return *allocate<T>(std::move(time_point), std::forward<Ts>(param_args)...)
-                  .transform_error(core::monadic::assert("Failed to allocate logger instance"));
+        auto sinks = dynarray<sink> {};
+        sinks.reserve(sizeof...(Ts));
+        (sinks.emplace_back(sink { std::forward<Ts>(param_args) }), ...);
+
+        return logger { std::move(time_point), std::move(sinks) };
+    }
+
+    ////////////////////////////////////////
+    ////////////////////////////////////////
+    template<typename... Ts>
+    inline auto logger::allocate_logger_instance(Ts&&... param_args) noexcept -> heap_ptr<logger> {
+        static_assert((meta::sinkable<std::remove_cvref_t<Ts>> and ...), "All arguments must be sinks");
+
+        auto time_point = clock_type::now();
+
+        auto sinks = dynarray<sink> {};
+        sinks.reserve(sizeof...(Ts));
+        (sinks.emplace_back(sink { std::forward<Ts>(param_args) }), ...);
+
+        return std::move(*allocate<logger>(std::move(time_point), std::move(sinks))
+                            .transform_error(core::monadic::assert("Failed to allocate logger instance")));
     }
 
     ////////////////////////////////////////
@@ -309,16 +402,14 @@ namespace stormkit::log {
                                                              std::move(format_string),
                                                              std::forward<Ts>(param_args)...);
 
-            const auto _ = std::unique_lock(instance().mutex());
             instance().write(severity, m, string_view { stdr::begin(memory_buffer), end_it });
         } else {
-            auto memory_buffer = dynarray<char> {};
+            thread_local auto memory_buffer = dynarray<char> {};
             memory_buffer.resize(size);
             const auto end_it = std::format_to(stdr::begin(memory_buffer),
                                                std::move(format_string),
                                                std::forward<Ts>(param_args)...);
 
-            const auto _ = std::unique_lock(instance().mutex());
             instance().write(severity, m, string_view { stdr::begin(memory_buffer), end_it });
         }
     }
@@ -366,14 +457,12 @@ namespace stormkit::log {
                                                              std::move(format_string),
                                                              std::forward<Ts>(param_args)...);
 
-            const auto _ = std::unique_lock(instance().mutex());
             instance().write(severity, m, string_view { stdr::begin(memory_buffer), end_it });
         } else {
-            auto memory_buffer = dynarray<char> {};
+            thread_local auto memory_buffer = dynarray<char> {};
             memory_buffer.resize(c.n);
             const auto end_it = std::vformat_to(stdr::begin(memory_buffer), std::move(format_string), args);
 
-            const auto _ = std::unique_lock(instance().mutex());
             instance().write(severity, m, string_view { stdr::begin(memory_buffer), end_it });
         }
     }
@@ -385,16 +474,6 @@ namespace stormkit::log {
     inline auto logger::log_runtime(severity severity, string_view format_string, Ts&&... param_args) noexcept -> void {
         log(severity, module {}, std::move(format_string), std::forward<Ts>(param_args)...);
     }
-
-    ////////////////////////////////////////
-    ////////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline console_logger::~console_logger() noexcept = default;
-
-    ////////////////////////////////////////
-    ////////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline file_logger::~file_logger() noexcept = default;
 
     ////////////////////////////////////////
     ////////////////////////////////////////
@@ -650,6 +729,4 @@ namespace stormkit::log {
     constexpr auto operator""_module() noexcept -> stormkit::log::module {
         return module { str };
     }
-
-    auto test = std::format("{}", severity::info);
 } // namespace stormkit::log

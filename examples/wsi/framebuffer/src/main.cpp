@@ -66,7 +66,7 @@ auto main(array_view<const string_view> args) -> int {
     wsi::parse_args(args);
     log::parse_args(args);
 
-    auto logger = log::logger::create_logger_instance<log::console_logger>();
+    auto logger = log::logger::create_logger_instance(log::console_sink {});
 
     const auto monitors = wsi::get_monitors();
     if (not monitors) {
