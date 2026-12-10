@@ -48,7 +48,7 @@ export namespace base {
 
             const auto example_name = self.example_name();
 
-            auto logger_singleton = log::logger::create_logger_instance<log::console_logger>();
+            auto logger_singleton = log::logger::create_logger_instance(log::console_sink {});
 
             if (auto result = self.init_window(example_name); not result) {
                 log::logger::elog("Failed to open window: {}", result.error());
