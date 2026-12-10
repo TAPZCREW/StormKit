@@ -60,7 +60,7 @@ namespace {
           { "log.logger.console",
             [] static noexcept {
                 {
-                    auto instance = log::logger::create_logger_instance<log::console_logger>();
+                    auto instance = log::logger::create_logger_instance(log::console_sink {});
                     EXPECTS(log::logger::has_logger());
                     EXPECTS(&log::logger::instance() == &instance);
                     EXPECTS(instance.severity_mask()
@@ -82,7 +82,7 @@ namespace {
                 using log::operator""_module;
                 const auto dir = temp_log_dir("stormkit_log_tests_file");
                 {
-                    auto instance = log::logger::create_logger_instance<log::file_logger>(dir);
+                    auto instance = log::logger::create_logger_instance(log::file_sink { dir });
                     EXPECTS(log::logger::has_logger());
                     EXPECTS(std::filesystem::exists(dir));
 
@@ -105,7 +105,8 @@ namespace {
             [] static noexcept {
                 const auto dir = temp_log_dir("stormkit_log_tests_mask");
                 {
-                    auto instance = log::logger::create_logger_instance<log::file_logger>(dir, log::severity::error);
+                    auto instance = log::logger::create_logger_instance(log::file_sink { dir });
+                    instance.set_severity_mask(log::severity::error);
                     EXPECTS(instance.severity_mask() == log::severity::error);
 
                     log::logger::ilog("this info message is masked out");
@@ -122,7 +123,7 @@ namespace {
           { "log.logger.allocate",
             [] static noexcept {
                 {
-                    auto instance = log::logger::allocate_logger_instance<log::console_logger>();
+                    auto instance = log::logger::allocate_logger_instance(log::console_sink {});
                     EXPECTS(instance != nullptr);
                     EXPECTS(log::logger::has_logger());
                     EXPECTS(&log::logger::instance() == instance.get());
@@ -135,20 +136,20 @@ namespace {
                 const std::array debug_args { string_view { "--debug" } };
                 log::parse_args(debug_args);
                 {
-                    auto instance = log::logger::create_logger_instance<log::console_logger>();
+                    auto instance = log::logger::create_logger_instance(log::console_sink {});
                     EXPECTS(has_flag_bit(instance.severity_mask(), log::severity::debug));
                 }
 
                 const std::array short_debug_args { string_view { "-d" } };
                 log::parse_args(short_debug_args);
                 {
-                    auto instance = log::logger::create_logger_instance<log::console_logger>();
+                    auto instance = log::logger::create_logger_instance(log::console_sink {});
                     EXPECTS(has_flag_bit(instance.severity_mask(), log::severity::debug));
                 }
 
                 log::parse_args(std::span<const string_view> {});
                 {
-                    auto instance = log::logger::create_logger_instance<log::console_logger>();
+                    auto instance = log::logger::create_logger_instance(log::console_sink {});
                     EXPECTS(not has_flag_bit(instance.severity_mask(), log::severity::debug));
                 }
                 log::parse_args(std::span<const string_view> {});
