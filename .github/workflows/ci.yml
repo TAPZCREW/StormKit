@@ -161,6 +161,13 @@ jobs:
             ${{ case(matrix.platform == 'linux' && matrix.cpplib == 'libstdc++', '--runtimes="stdc++_static" --ldflags="-lstdc++exp" --shflags="-lstdc++exp"', '') }} \
             ${{ case(matrix.platform == 'windows', format('--plat=windows --sdk="{0}/llvm/llvm" --policies="platform.longpaths"', github.workspace), '') }} \
             ${{ case(matrix.platform == 'macos', '--sdk="$(brew --prefix llvm)" --sc="/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend" --mold=n', '') }}
+      - name: Dump failed package install logs
+        if: failure()
+        # ADAPT: on a package install failure, xmake only prints the first lines of
+        # the captured build log and writes the rest to
+        # <globaldir>/.xmake/cache/packages/.../<pkg>/installdir.failed/logs/install.txt;
+        # dump those so CI failures are diagnosable from the job log alone
+        run: find . -path '*/installdir.failed/logs/install.txt' -exec cat {} \; || true
       - name: Upload artifacts
         id: upload
         uses: TapzCrew/ci/.github/actions/upload@main
