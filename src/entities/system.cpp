@@ -12,63 +12,64 @@ import std;
 
 import stormkit.core;
 
-namespace stormkit::entities {
+namespace stdr = std::ranges;
+
+namespace stormkit::ecs {
     /////////////////////////////////////
     /////////////////////////////////////
-    System::System(string name, ComponentTypes types, Closures&& closures) noexcept
-        : m_name { std::move(name) }, m_types { std::move(types) }, m_closures { std::move(closures) } {
+    system::system(string name, component_ids components, closures&& closures) noexcept
+        : m_name { std::move(name) }, m_types { std::move(components) }, m_closures { std::move(closures) } {
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    System::System(System&&) noexcept = default;
+    system::system(system&&) noexcept = default;
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto System::operator=(System&&) noexcept -> System& = default;
+    auto system::operator=(system&&) noexcept -> system& = default;
 
     /////////////////////////////////////
     /////////////////////////////////////
-    System::~System() noexcept = default;
+    system::~system() noexcept = default;
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto System::add_entity(Entity e) noexcept -> void {
-        EXPECTS(e != INVALID_ENTITY);
+    auto system::add_entity(entity e) noexcept -> void {
+        EXPECTS(e != invalid_entity);
 
-        m_entities.emplace_back(e);
+        if (not stdr::contains(m_entities, e)) m_entities.emplace_back(e);
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto System::remove_entity(Entity e) noexcept -> void {
-        EXPECTS(e != INVALID_ENTITY);
+    auto system::remove_entity(entity e) noexcept -> void {
+        EXPECTS(e != invalid_entity);
 
-        const auto [begin, end] = stdr::remove(m_entities, e);
-        m_entities.erase(begin, end);
+        std::erase_if(m_entities, [e](const auto candidate) noexcept { return candidate == e; });
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto System::pre_update(EntityManager& manager) noexcept -> void {
+    auto system::pre_update(entity_manager& manager) noexcept -> void {
         m_closures.pre_update(manager, m_entities);
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto System::update(EntityManager& manager, fsecond delta) noexcept -> void {
+    auto system::update(entity_manager& manager, fsecond delta) noexcept -> void {
         m_closures.update(manager, delta, m_entities);
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto System::post_update(EntityManager& manager) noexcept -> void {
+    auto system::post_update(entity_manager& manager) noexcept -> void {
         m_closures.post_update(manager, m_entities);
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto System::on_message_received(EntityManager& manager, const Message& message) noexcept -> void {
-        m_closures.on_message_received(manager, message, m_entities);
+    auto system::on_message_received(entity_manager& manager, const message& msg) noexcept -> void {
+        m_closures.on_message_received(manager, msg, m_entities);
     }
-} // namespace stormkit::entities
+} // namespace stormkit::ecs
