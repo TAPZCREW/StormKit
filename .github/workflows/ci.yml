@@ -150,6 +150,7 @@ jobs:
           additional_flags: |
             --examples=y \
             --tests=y \
+            --entities=y \
             --mold=y \
             --on_ci=y \
             --lto=n \
