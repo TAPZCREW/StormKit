@@ -12,6 +12,11 @@ add_requires("vulkan-memory-allocator", {
     system = false,
 })
 
+if is_plat("linux") then
+    add_requires("libxcb")
+    add_requires("wayland")
+end
+
 local src_gpu_dir = path.join(src_dir, "gpu")
 local module_gpu_dir = path.join(module_dir, "gpu")
 
@@ -37,6 +42,10 @@ target("gpu", function()
     add_deps("core", "wsi", "image")
 
     add_packages("volk", "vulkan-headers", "vulkan-memory-allocator", { public = true })
+
+    if is_plat("linux") then
+        add_packages("libxcb", "wayland")
+    end
 
     add_options("sanitizers")
 
