@@ -15,201 +15,202 @@ import stormkit.core;
 namespace stdr = std::ranges;
 namespace stdv = std::views;
 
-namespace stormkit::entities {
+namespace stormkit::ecs {
     /////////////////////////////////////
     /////////////////////////////////////
-    EntityManager::EntityManager() noexcept = default;
+    entity_manager::entity_manager() noexcept = default;
 
     /////////////////////////////////////
     /////////////////////////////////////
-    EntityManager::EntityManager(EntityManager&&) noexcept = default;
+    entity_manager::entity_manager(entity_manager&&) noexcept = default;
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto EntityManager::operator=(EntityManager&&) noexcept -> EntityManager& = default;
+    auto entity_manager::operator=(entity_manager&&) noexcept -> entity_manager& = default;
 
     /////////////////////////////////////
     /////////////////////////////////////
-    EntityManager::~EntityManager() noexcept = default;
+    entity_manager::~entity_manager() noexcept = default;
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto EntityManager::make_entity() noexcept -> Entity {
-        const auto entity = [this]() {
+    auto entity_manager::make_entity() noexcept -> entity {
+        const auto e = [this]() noexcept -> entity {
             if (stdr::empty(m_free_entities)) return m_next_valid_entity++;
-            else {
-                auto entity = m_free_entities.back();
-                m_free_entities.pop_back();
-                return entity;
-            }
+
+            const auto entity = m_free_entities.back();
+            m_free_entities.pop_back();
+            return entity;
         }();
 
-        m_added_entities.emplace(entity);
-        m_updated_entities.emplace(entity);
-        m_message_bus.push(Message { ADDED_ENTITY_MESSAGE_ID, { entity } });
+        m_alive_entities.emplace(e);
+        m_added_entities.emplace(e);
+        m_updated_entities.emplace(e);
+        m_message_bus.push(message { added_entity_message_id, { e } });
 
-        return entity;
+        return e;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto EntityManager::destroy_entity(Entity entity) noexcept -> void {
-        EXPECTS(entity != INVALID_ENTITY);
+    auto entity_manager::destroy_entity(entity e) noexcept -> void {
+        EXPECTS(e != invalid_entity);
 
-        if (has_entity(entity)) {
-            m_removed_entities.emplace(entity);
-            m_message_bus.push(Message { REMOVED_ENTITY_MESSAGE_ID, { entity } });
-        }
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    auto EntityManager::destroy_all_entities() noexcept -> void {
-        for (const auto& e : entities()) {
+        if (has_entity(e)) {
             m_removed_entities.emplace(e);
-            m_message_bus.push(Message { REMOVED_ENTITY_MESSAGE_ID, { e } });
+            m_message_bus.push(message { removed_entity_message_id, { e } });
         }
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto EntityManager::has_entity(Entity entity) const noexcept -> bool {
-        EXPECTS(entity != INVALID_ENTITY);
-
-        return stdr::any_of(entities(), monadic::is(entity)) or stdr::any_of(m_added_entities, monadic::is(entity));
+    auto entity_manager::destroy_all_entities() noexcept -> void {
+        for (const auto e : m_alive_entities) {
+            m_removed_entities.emplace(e);
+            m_message_bus.push(message { removed_entity_message_id, { e } });
+        }
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto EntityManager::destroy_component(Entity entity, ComponentType type) noexcept -> void {
+    auto entity_manager::has_entity(entity e) const noexcept -> bool {
+        EXPECTS(e != invalid_entity);
+
+        return m_alive_entities.contains(e);
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto entity_manager::destroy_component(entity entity, component_id type) noexcept -> void {
         EXPECTS(has_entity(entity));
         EXPECTS(has_component(entity, type));
 
-        auto it = stdr::find_if(m_components, [type](const auto& pair) noexcept { return pair.type == type; });
+        auto&      pool = m_components[m_pool_of_type.at(type)];
+        const auto slot = pool.slot_of.at(entity);
 
-        auto& [_, size, entities, components, delete_func] = *it;
-        auto component_it                                  = stdr::begin(components);
+        if (pool.delete_func) pool.delete_func(stdr::data(pool.data) + as<ioffset>(slot) * as<ioffset>(pool.size));
 
-        for (;;) {
-            auto e = *std::launder(std::bit_cast<Entity*>(&*component_it));
+        const auto last = std::size(pool.entities) - 1;
+        if (slot != last) {
+            const auto* src = stdr::data(pool.data) + as<ioffset>(last) * as<ioffset>(pool.size);
+            auto*       dst = stdr::data(pool.data) + as<ioffset>(slot) * as<ioffset>(pool.size);
+            std::copy_n(src, pool.size, dst);
 
-            if (e == entity) break;
-
-            component_it += as<ioffset>(sizeof(Entity) + size);
+            pool.slot_of.at(pool.entities[last]) = slot;
+            pool.entities[slot]                  = pool.entities[last];
         }
 
-        delete_func(&*component_it + sizeof(Entity));
-
-        components.erase(component_it, component_it + as<ioffset>(size));
-
-        auto&& [begin, end] = stdr::remove(entities, entity);
-        entities.erase(begin, end);
+        pool.slot_of.erase(entity);
+        pool.entities.pop_back();
+        pool.data.resize(std::size(pool.data) - pool.size);
 
         m_updated_entities.emplace(entity);
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto EntityManager::has_component(Entity entity, ComponentType type) const noexcept -> bool {
-        EXPECTS(entity != INVALID_ENTITY);
-
-        auto it = stdr::find_if(m_components, [&type](const auto& pair) noexcept { return pair.type == type; });
-        if (it == stdr::cend(m_components)) return false;
-
-        auto& [_, size, entities, _, _] = *it;
-
-        return stdr::any_of(entities, monadic::is(entity));
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    auto EntityManager::flush() noexcept -> void {
+    auto entity_manager::flush() noexcept -> void {
         if (not stdr::empty(m_removed_entities)) {
-            if (stdr::size(m_entities) == stdr::size(m_removed_entities)) {
-                for (auto& [_, size, entities, data, delete_func] : m_components) {
-                    for (auto component_it = stdr::data(data); component_it != stdr::data(data) + stdr::size(data);
-                         component_it += as<ioffset>(sizeof(Entity) + size))
-                        delete_func(component_it + sizeof(Entity));
+            if (stdr::empty(m_added_entities) and stdr::size(m_removed_entities) == stdr::size(m_entities)) {
+                for (auto& pool : m_components) {
+                    if (pool.delete_func)
+                        for (const auto i : stdv::iota(usize {}, std::size(pool.entities)))
+                            pool.delete_func(stdr::data(pool.data) + as<ioffset>(i) * as<ioffset>(pool.size));
 
-                    entities.clear();
-                    data.clear();
+                    pool.entities.clear();
+                    pool.data.clear();
+                    pool.slot_of.clear();
                 }
+
+                for (auto& sys : m_systems) sys.clear_entities();
 
                 merge(m_free_entities, m_entities);
                 m_entities.clear();
-                m_removed_entities.clear();
+                m_alive_entities.clear();
             } else {
-                for (auto entity : m_removed_entities) {
-                    const auto components_types = components_types_of(entity);
+                for (const auto e : m_removed_entities) {
+                    const auto types = components_types_of(e);
 
-                    for (auto t : components_types) destroy_component(entity, t);
+                    for (const auto type : types) destroy_component(e, type);
 
-                    auto&& [begin, end] = stdr::remove(m_entities, entity);
-                    m_entities.erase(begin, end);
+                    remove_from_systems(e);
 
-                    remove_from_systems(entity);
-
-                    if (not stdr::any_of(m_added_entities, monadic::is(entity))) m_free_entities.emplace_back(entity);
+                    m_alive_entities.erase(e);
+                    m_free_entities.emplace_back(e);
                 }
-                m_removed_entities.clear();
+
+                std::erase_if(m_entities, [this](const auto e) noexcept { return m_removed_entities.contains(e); });
             }
         }
 
-        stdr::for_each(m_added_entities, [this](auto&& entity) noexcept { m_entities.emplace_back(entity); });
-        m_added_entities.clear();
+        for (const auto e : m_added_entities)
+            if (not m_removed_entities.contains(e)) m_entities.emplace_back(e);
 
-        stdr::for_each(m_updated_entities, [this](auto&& entity) noexcept { purpose_to_systems(entity); });
+        m_added_entities.clear();
+        m_removed_entities.clear();
+
+        for (const auto e : m_updated_entities)
+            if (has_entity(e)) purpose_to_systems(e);
+
         m_updated_entities.clear();
 
-        while (!m_message_bus.empty()) {
-            for (auto& system : m_systems) system.on_message_received(*this, m_message_bus.top());
+        while (not m_message_bus.empty()) {
+            for (auto& sys : m_systems) sys.on_message_received(*this, m_message_bus.top());
             m_message_bus.pop();
         }
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto EntityManager::step(fsecond delta) noexcept -> void {
+    auto entity_manager::step(fsecond delta) noexcept -> void {
         flush();
-        for (auto& system : m_systems) system.pre_update(*this);
-        for (auto& system : m_systems) system.update(*this, delta);
-        for (auto& system : m_systems) system.post_update(*this);
+
+        for (auto& sys : m_systems) sys.pre_update(*this);
+        for (auto& sys : m_systems) sys.update(*this, delta);
+        for (auto& sys : m_systems) sys.post_update(*this);
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto EntityManager::purpose_to_systems(Entity e) noexcept -> void {
-        EXPECTS(e != INVALID_ENTITY);
+    auto entity_manager::purpose_to_systems(entity e) noexcept -> void {
+        EXPECTS(e != invalid_entity);
 
-        const auto reliable_system_filter = [e, this](auto&& system) {
-            for (auto component_type : system->components_used())
-                if (not has_component(e, component_type)) return false;
+        if (not has_entity(e)) return;
 
-            return true;
-        };
+        for (auto& sys : m_systems) {
+            auto matches = true;
+            for (const auto type : sys.components_used())
+                if (not has_component(e, type)) {
+                    matches = false;
+                    break;
+                }
 
-        stdr::for_each(systems() | stdv::filter(reliable_system_filter), [e](auto&& system) noexcept { system->add_entity(e); });
+            if (matches) sys.add_entity(e);
+            else
+                sys.remove_entity(e);
+        }
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto EntityManager::remove_from_systems(Entity e) noexcept -> void {
-        EXPECTS(e != INVALID_ENTITY);
+    auto entity_manager::remove_from_systems(entity e) noexcept -> void {
+        EXPECTS(e != invalid_entity);
 
-        for (auto& s : m_systems) { s.remove_entity(e); }
+        for (auto& sys : m_systems) sys.remove_entity(e);
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto EntityManager::get_needed_entities(System& system) noexcept -> void {
-        const auto reliable_entity_filter = [&system, this](auto&& entity) noexcept {
-            for (auto component_type : system.components_used())
-                if (not has_component(entity, component_type)) return false;
+    auto entity_manager::get_needed_entities(system& sys) noexcept -> void {
+        for (const auto e : entities()) {
+            auto matches = true;
+            for (const auto type : sys.components_used())
+                if (not has_component(e, type)) {
+                    matches = false;
+                    break;
+                }
 
-            return true;
-        };
-
-        stdr::for_each(entities() | stdv::filter(reliable_entity_filter), [&system](auto&& e) noexcept { system.add_entity(e); });
+            if (matches) sys.add_entity(e);
+        }
     }
-
-} // namespace stormkit::entities
+} // namespace stormkit::ecs
