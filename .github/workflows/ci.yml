@@ -12,6 +12,13 @@ name: ci
 # any job at all. 'ci skip' in a pushed commit message (push events only)
 # emits an empty matrix, so no build job runs either.
 #
+# On pushes to develop, the 'status' job aggregates the build results per
+# platform/compiler/stdlib group and publishes them to the 'ci-status' branch:
+# one shields.io endpoint JSON per group, the data source of the
+# per-combination badges in README.md. Each push overlays the groups that ran
+# onto the previous snapshots, so filtered-out groups keep their last status.
+# Pushes to that branch never trigger the CI, so publishing cannot loop.
+#
 # For reproducible CI, pin the TapzCrew/ci references to a release tag
 # instead of '@main'.
 on:
@@ -169,3 +176,89 @@ jobs:
           name: ${{ matrix.platform }}-${{ matrix.arch }}-${{ matrix.compiler }}-${{ matrix.cpplib }}-${{ matrix.kind }}-${{
             matrix.mode }}
           bundle_libcxx: ${{ matrix.platform == 'macos' }}
+  status:
+    name: publish ci status
+    needs: build
+    # !cancelled(): a failed or skipped build job must still reach this job, but
+    # a cancelled run (superseded by a newer push) must not publish a stale
+    # snapshot over the newer run's. When nothing ran (ci skip, fully filtered
+    # matrix, failed changes job) there is nothing to publish and the ci-status
+    # branch is left untouched. push events only: pull_request runs must not
+    # overwrite the develop status.
+    if: ${{ !cancelled() && github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Collect build results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p ci-status-json
+          # one JSON per platform/compiler/stdlib group, aggregated from the
+          # conclusions of the build jobs of this run. The build job names follow
+          # the '<platform> <compiler>-<cpplib> <arch> (<kind>/<mode>)' template
+          # defined above: keep the pattern in sync with it.
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/jobs" \
+            | jq -s 'add' \
+            | jq -c \
+                --arg sha "${GITHUB_SHA}" \
+                --arg repo "${GITHUB_REPOSITORY}" \
+                --arg run "${GITHUB_RUN_ID}" \
+                --arg now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '
+              [ .jobs[]
+                | select(.name | test("^(linux|windows|macos) \\S+ \\S+ \\([a-z]+/[a-z]+\\)$"))
+                | { group: (.name | split(" ")[0:2] | join("-") | gsub("\\+\\+"; "xx") | gsub("\\+"; "")), conclusion } ]
+              | group_by(.group)
+              | map({
+                    group: .[0].group,
+                    passed: (map(select(.conclusion == "success")) | length),
+                    failed: (map(select(.conclusion == "failure")) | length),
+                    total: length
+                  })
+              | .[]
+              | . + {
+                    status: (if .passed == .total then "passing"
+                             elif .failed > 0 then "failing"
+                             else "partial" end),
+                    badge: (if .passed == .total then "\(.passed)/\(.total) passing"
+                            elif .failed > 0 then "\(.failed)/\(.total) failing"
+                            else "\(.passed)/\(.total) partial" end),
+                    commit: $sha,
+                    run: "https://github.com/\($repo)/actions/runs/\($run)",
+                    updated: $now
+                  }' \
+            | while IFS= read -r line; do
+                group=$(printf '%s' "$line" | jq -r '.group')
+                printf '%s\n' "$line" | jq '.' > "ci-status-json/${group}.json"
+              done
+      - name: Publish to the ci-status branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |-
+          set -euo pipefail
+          if ! compgen -G 'ci-status-json/*.json' > /dev/null; then
+            echo 'no build job ran in this push: leaving the ci-status branch untouched'
+            exit 0
+          fi
+          # overlay this push's groups onto the previous snapshot: groups the
+          # path filter dropped from the matrix keep their last published status
+          dir="$RUNNER_TEMP/ci-status"
+          rm -rf "$dir"
+          mkdir -p "$dir"
+          git init -b ci-status -q "$dir"
+          git -C "$dir" config user.name 'github-actions[bot]'
+          git -C "$dir" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C "$dir" remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          # the branch does not exist until the first publish: start from an
+          # empty tree then
+          if git -C "$dir" fetch -q --depth=1 origin ci-status; then
+            git -C "$dir" reset -q --hard FETCH_HEAD
+          fi
+          cp ci-status-json/*.json "$dir/"
+          git -C "$dir" add -A
+          git -C "$dir" commit -q -m "ci: publish status for ${GITHUB_SHA:0:7} (run ${GITHUB_RUN_ID})"
+          git -C "$dir" push -q origin HEAD:ci-status
