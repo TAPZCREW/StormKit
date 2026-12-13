@@ -112,6 +112,9 @@ namespace stormkit::gpu {
         const auto handle = this->handle();
 
         if (handle.payload.allocator) vmaDestroyAllocator(handle.payload.allocator);
+
+        destroy_device(handle);
+        this->reset();
     }
 
     /////////////////////////////////////
