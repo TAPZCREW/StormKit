@@ -18,6 +18,13 @@ includes("xmake/options.xmake.lua")
 
 if get_config("devmode") then set_policy("build.c++.modules.hide_dependencies", true) end
 
+-- work around xmake's module-reuse flag check misfiring on -fvisibility=hidden, which
+-- stormkit::flags forces on shared macOS targets: symbol visibility is a codegen/linkage concern
+-- and does not change whether a dependency's module BMI is importable, so the check wrongly
+-- blocks reusing the gpu BMIs in shared mode (consumers then point at their own cache, which
+-- nothing builds). Remove once xmake strips fvisibility from the reuse comparison upstream.
+set_policy("build.c++.modules.reuse.nocheck", true)
+
 ---------------------------- global rules ----------------------------
 includes("xmake/rules/*.xmake.lua")
 
