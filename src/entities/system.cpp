@@ -12,6 +12,9 @@ import std;
 
 import stormkit.core;
 
+import :base;
+import :system;
+
 namespace stdr = std::ranges;
 
 namespace stormkit::ecs {

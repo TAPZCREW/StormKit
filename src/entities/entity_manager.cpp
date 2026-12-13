@@ -12,8 +12,12 @@ import std;
 
 import stormkit.core;
 
+import :base;
+import :message;
+import :system;
+import :entity_manager;
+
 namespace stdr = std::ranges;
-namespace stdv = std::views;
 
 namespace stormkit::ecs {
     /////////////////////////////////////
@@ -88,13 +92,12 @@ namespace stormkit::ecs {
         auto&      pool = m_components[m_pool_of_type.at(type)];
         const auto slot = pool.slot_of.at(entity);
 
-        if (pool.delete_func) pool.delete_func(stdr::data(pool.data) + as<ioffset>(slot) * as<ioffset>(pool.size));
+        auto* ptr = pool.slots[slot];
+        if (pool.delete_func) pool.delete_func(ptr);
 
         const auto last = std::size(pool.entities) - 1;
         if (slot != last) {
-            const auto* src = stdr::data(pool.data) + as<ioffset>(last) * as<ioffset>(pool.size);
-            auto*       dst = stdr::data(pool.data) + as<ioffset>(slot) * as<ioffset>(pool.size);
-            std::copy_n(src, pool.size, dst);
+            std::copy_n(pool.slots[last], pool.size, ptr);
 
             pool.slot_of.at(pool.entities[last]) = slot;
             pool.entities[slot]                  = pool.entities[last];
@@ -102,7 +105,8 @@ namespace stormkit::ecs {
 
         pool.slot_of.erase(entity);
         pool.entities.pop_back();
-        pool.data.resize(std::size(pool.data) - pool.size);
+        ENSURES(pool.data.deallocate(pool.slots.back(), pool.size));
+        pool.slots.pop_back();
 
         m_updated_entities.emplace(entity);
     }
@@ -114,11 +118,11 @@ namespace stormkit::ecs {
             if (stdr::empty(m_added_entities) and stdr::size(m_removed_entities) == stdr::size(m_entities)) {
                 for (auto& pool : m_components) {
                     if (pool.delete_func)
-                        for (const auto i : stdv::iota(usize {}, std::size(pool.entities)))
-                            pool.delete_func(stdr::data(pool.data) + as<ioffset>(i) * as<ioffset>(pool.size));
+                        for (const auto ptr : pool.slots) pool.delete_func(ptr);
 
                     pool.entities.clear();
-                    pool.data.clear();
+                    pool.data.reset();
+                    pool.slots.clear();
                     pool.slot_of.clear();
                 }
 

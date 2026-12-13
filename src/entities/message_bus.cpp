@@ -12,6 +12,8 @@ import std;
 
 import stormkit.core;
 
+import :message;
+
 namespace stormkit::ecs {
     /////////////////////////////////////
     /////////////////////////////////////

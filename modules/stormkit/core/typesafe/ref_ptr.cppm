@@ -264,7 +264,7 @@ namespace stormkit { inline namespace core {
         if (&other == this) [[unlikely]]
             return *this;
 
-        pointed_ = static_cast<pointer>(other.pointed);
+        pointed_ = static_cast<pointer>(other.pointed_);
 
         return *this;
     }

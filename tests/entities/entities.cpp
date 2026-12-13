@@ -135,7 +135,7 @@ namespace {
 
                 auto components = manager.components_of_type<position>();
                 EXPECTS(std::size(components) == 1);
-                components[0].get().x = 20.0f;
+                components[0]->x = 20.0f;
                 EXPECTS(manager.get_component<position>(e).x == 20.0f);
 
                 const auto types = manager.components_types_of(e);
@@ -330,16 +330,16 @@ namespace {
                 manager.add_component(e2, position { 3.0f, 4.0f });
                 manager.add_component(e3, position { 5.0f, 6.0f });
 
-                const auto components = manager.components_of_type<position>();
+                auto components = manager.components_of_type<position>();
                 EXPECTS(std::size(components) == 3);
-                EXPECTS(components[0].get().x == 1.0f);
-                EXPECTS(components[0].get().y == 2.0f);
-                EXPECTS(components[1].get().x == 3.0f);
-                EXPECTS(components[1].get().y == 4.0f);
-                EXPECTS(components[2].get().x == 5.0f);
-                EXPECTS(components[2].get().y == 6.0f);
+                EXPECTS(components[0]->x == 1.0f);
+                EXPECTS(components[0]->y == 2.0f);
+                EXPECTS(components[1]->x == 3.0f);
+                EXPECTS(components[1]->y == 4.0f);
+                EXPECTS(components[2]->x == 5.0f);
+                EXPECTS(components[2]->y == 6.0f);
 
-                components[1].get().x = 30.0f;
+                components[1]->x = 30.0f;
                 EXPECTS(manager.get_component<position>(e2).x == 30.0f);
             } },
 
@@ -405,6 +405,223 @@ namespace {
                 const auto recycled = manager.make_entity();
                 manager.flush();
                 EXPECTS(not manager.has_component<position>(recycled));
+            } },
+
+          { "entities.arena.bump_and_size",
+            [] static noexcept {
+                ecs::arena a { 64 };
+                EXPECTS(a.chunk_size() == 64);
+                EXPECTS(a.size() == 0);
+
+                (void)a.allocate(16);
+                EXPECTS(a.size() == 16);
+
+                (void)a.allocate(32);
+                EXPECTS(a.size() == 48);
+            } },
+
+          { "entities.arena.lifo_deallocate",
+            [] static noexcept {
+                ecs::arena a { 64 };
+
+                auto* p1 = a.allocate(16);
+                auto* p2 = a.allocate(16);
+                EXPECTS(not a.deallocate(p1, 16));
+                EXPECTS(a.size() == 32);
+                EXPECTS(a.deallocate(p2, 16));
+                EXPECTS(a.size() == 16);
+                EXPECTS(a.deallocate(p1, 16));
+                EXPECTS(a.size() == 0);
+            } },
+
+          { "entities.arena.multiple_chunks",
+            [] static noexcept {
+                ecs::arena a { 32 };
+
+                auto* p1 = a.allocate(24);
+                auto* p2 = a.allocate(24);
+                EXPECTS(p1 != nullptr);
+                EXPECTS(p2 != nullptr);
+
+                std::fill_n(p1, 24, byte { 0xAA });
+                std::fill_n(p2, 24, byte { 0xBB });
+                EXPECTS(p1[0] == byte { 0xAA });
+                EXPECTS(p2[0] == byte { 0xBB });
+
+                EXPECTS(a.deallocate(p2, 24));
+                auto* p3 = a.allocate(8);
+                EXPECTS(a.size() == 32);
+                std::fill_n(p3, 8, byte { 0xCC });
+                EXPECTS(p1[0] == byte { 0xAA });
+                EXPECTS(p3[7] == byte { 0xCC });
+            } },
+
+          { "entities.arena.oversized_allocation",
+            [] static noexcept {
+                ecs::arena a { 32 };
+
+                auto* p = a.allocate(256);
+                EXPECTS(p != nullptr);
+                EXPECTS(a.size() == 256);
+
+                std::fill_n(p, 256, byte { 0xDD });
+                EXPECTS(p[255] == byte { 0xDD });
+
+                auto* q = a.allocate(8);
+                EXPECTS(q != nullptr);
+                EXPECTS(a.size() == 264);
+            } },
+
+          { "entities.arena.lifo_unaligned_sizes",
+            [] static noexcept {
+                ecs::arena a { 64 };
+
+                auto* p1 = a.allocate(12);
+                auto* p2 = a.allocate(12);
+                auto* p3 = a.allocate(12);
+                EXPECTS(a.size() == 36);
+
+                std::fill_n(p1, 12, byte { 0x11 });
+                std::fill_n(p2, 12, byte { 0x22 });
+                std::fill_n(p3, 12, byte { 0x33 });
+                EXPECTS(p1[0] == byte { 0x11 });
+                EXPECTS(p2[11] == byte { 0x22 });
+                EXPECTS(p3[0] == byte { 0x33 });
+
+                EXPECTS(a.deallocate(p3, 12));
+                EXPECTS(a.deallocate(p2, 12));
+                EXPECTS(a.deallocate(p1, 12));
+                EXPECTS(a.size() == 0);
+            } },
+
+          { "entities.arena.lifo_across_chunks",
+            [] static noexcept {
+                ecs::arena a { 16 };
+
+                auto* p1 = a.allocate(12);
+                auto* p2 = a.allocate(12);
+                EXPECTS(p1 != nullptr);
+                EXPECTS(p2 != nullptr);
+                EXPECTS(p1 != p2);
+
+                std::fill_n(p1, 12, byte { 0xAA });
+                std::fill_n(p2, 12, byte { 0xBB });
+                EXPECTS(p1[0] == byte { 0xAA });
+                EXPECTS(p2[0] == byte { 0xBB });
+
+                EXPECTS(a.deallocate(p2, 12));
+                EXPECTS(a.deallocate(p1, 12));
+                EXPECTS(a.size() == 0);
+            } },
+
+          { "entities.arena.over_aligned_after_partial_chunk",
+            [] static noexcept {
+                ecs::arena a { 12 };
+
+                auto* p1 = a.allocate(8);
+                auto* p2 = a.allocate(8, 16);
+                EXPECTS(p1 != nullptr);
+                EXPECTS(p2 != nullptr);
+                EXPECTS(reinterpret_cast<std::uintptr_t>(p2) % 16 == 0);
+
+                std::fill_n(p1, 8, byte { 0xEE });
+                std::fill_n(p2, 8, byte { 0xFF });
+                EXPECTS(p1[0] == byte { 0xEE });
+                EXPECTS(p2[7] == byte { 0xFF });
+
+                EXPECTS(a.deallocate(p2, 8));
+                EXPECTS(a.deallocate(p1, 8));
+                EXPECTS(a.size() == 0);
+            } },
+
+          { "entities.arena.lower_alignment_after_over_aligned",
+            [] static noexcept {
+                ecs::arena a { 64 };
+
+                auto* p1 = a.allocate(16, 32);
+                EXPECTS(p1 != nullptr);
+                EXPECTS(reinterpret_cast<std::uintptr_t>(p1) % 32 == 0);
+
+                auto* p2 = a.allocate(4, 4);
+                EXPECTS(p2 != nullptr);
+                EXPECTS(reinterpret_cast<std::uintptr_t>(p2) % 4 == 0);
+                EXPECTS(a.size() == 20);
+
+                std::fill_n(p1, 16, byte { 0x77 });
+                std::fill_n(p2, 4, byte { 0x88 });
+                EXPECTS(p1[15] == byte { 0x77 });
+                EXPECTS(p2[3] == byte { 0x88 });
+
+                EXPECTS(a.deallocate(p2, 4));
+                EXPECTS(a.deallocate(p1, 16));
+                EXPECTS(a.size() == 0);
+            } },
+
+          { "entities.arena.pool_partial_removal_spans_chunks",
+            [] static noexcept {
+                ecs::entity_manager manager;
+                constexpr usize     count = 9000;
+
+                dynarray<ecs::entity> all;
+                all.reserve(count);
+
+                for (usize i = 0; i < count; ++i) {
+                    const auto e = manager.make_entity();
+                    manager.add_component(e, position { as<f32>(i), 0.0f });
+                    all.emplace_back(e);
+                }
+                manager.flush();
+                EXPECTS(manager.entity_count() == count);
+
+                for (usize i = 0; i < count; i += 2) manager.destroy_entity(all[i]);
+                manager.flush();
+                EXPECTS(manager.entity_count() == count / 2);
+
+                for (usize i = 1; i < count; i += 2) EXPECTS(manager.has_component<position>(all[i]));
+                EXPECTS(manager.get_component<position>(all[1]).x == 1.0f);
+
+                manager.destroy_all_entities();
+                manager.flush();
+                EXPECTS(manager.entity_count() == 0);
+            } },
+
+          { "entities.arena.alignment",
+            [] static noexcept {
+                ecs::arena a { 64 };
+
+                (void)a.allocate(1);
+                auto* p = a.allocate(8, 16);
+                EXPECTS(reinterpret_cast<std::uintptr_t>(p) % 16 == 0);
+            } },
+
+          { "entities.arena.reset",
+            [] static noexcept {
+                ecs::arena a { 64 };
+
+                (void)a.allocate(16);
+                (void)a.allocate(16);
+                a.reset();
+                EXPECTS(a.size() == 0);
+
+                auto* p = a.allocate(8);
+                EXPECTS(p != nullptr);
+                EXPECTS(a.size() == 8);
+            } },
+
+          { "entities.arena.move",
+            [] static noexcept {
+                ecs::arena a { 64 };
+                (void)a.allocate(16);
+
+                ecs::arena b { std::move(a) };
+                EXPECTS(b.size() == 16);
+                EXPECTS(a.size() == 0);
+
+                ecs::arena c { 32 };
+                c = std::move(b);
+                EXPECTS(c.size() == 16);
+                EXPECTS(b.size() == 0);
+                EXPECTS(c.chunk_size() == 64);
             } },
           }
     };
