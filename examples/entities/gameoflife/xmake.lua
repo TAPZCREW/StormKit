@@ -1,25 +1,19 @@
--- if has_config("enable_gpu") and has_config("enable_wsi") and has_config("enable-image") then
---     target("game_of_life")
---     do
---         set_kind("binary")
---         set_languages("cxxlatest", "clatest")
+if get_config("entities") and get_config("gpu") and get_config("wsi") and get_config("image") then
+    target("gameoflife", function()
+        add_rules("stormkit::example")
+        add_deps("stormkit::log")
 
---         add_deps("core", "main", "log", "wsi", "gpu", "image")
+        add_files("src/*.cpp", "src/*.cppm", "../../gpu/common/app.cppm", "../../gpu/common/app_impl.cpp")
+        add_files("shaders/*.slang", { rules = "stormkit.slang" })
+        add_packages("slang")
 
---         if is_mode("debug") then
---             add_defines("STORMKIT_BUILD_DEBUG")
---             add_defines("STORMKIT_ASSERT=1")
---             set_suffixname("-d")
---         else
---             add_defines("STORMKIT_ASSERT=0")
---         end
+        if is_plat("windows") then add_files("$(projectdir)/examples/common/Windows/icon.rc") end
 
---         add_files("src/*.cpp")
---         add_files("src/*.cppm")
---         if is_plat("windows") then add_files("win32/*.manifest") end
+        if get_config("devmode") then add_defines(format('SHADER_DIR="%s"', path.unix("$(builddir)/shaders"))) end
+        add_embeddirs("$(builddir)/shaders")
 
---         add_rules("platform.windows.subsystem.windows")
+        if get_config("devmode") then set_rundir("$(projectdir)") end
 
---         set_group("examples/stormkit-entities")
---     end
--- end
+        set_group("examples/stormkit-entities")
+    end)
+end
