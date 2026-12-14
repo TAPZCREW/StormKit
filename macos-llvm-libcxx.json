@@ -1,11 +1,11 @@
 {
   "group": "macos-llvm-libcxx",
-  "passed": 2,
+  "passed": 4,
   "failed": 0,
   "total": 4,
-  "status": "partial",
-  "badge": "2/4 partial",
+  "status": "passing",
+  "badge": "4/4 passing",
   "commit": "f4ad9e8aa50850c28361d8583d4d118e5620a8aa",
   "run": "https://github.com/TAPZCREW/StormKit/actions/runs/49348199833",
-  "updated": "2026-12-14T18:24:30Z"
+  "updated": "2026-12-14T19:55:12Z"
 }
