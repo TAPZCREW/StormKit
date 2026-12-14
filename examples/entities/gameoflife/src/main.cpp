@@ -37,7 +37,6 @@ struct cell_position {
 };
 
 struct simulation_context {
-    image::image&                         board;
     f32                                   tick_delta  = 1.0f;
     std::chrono::steady_clock::time_point last_tick   = std::chrono::steady_clock::now();
     bool                                  edit_mode   = true;
@@ -143,7 +142,8 @@ struct SwapchainImageResource {
 class Application: public base::Application {
   public:
     Application() noexcept
-        : context_ { .board = board_, .tick_delta = 1.0f, .last_tick = std::chrono::steady_clock::now(), .edit_mode = true },
+        : board_ { board_size * board_size, 0_u32 },
+          context_ { .tick_delta = 1.0f, .last_tick = std::chrono::steady_clock::now(), .edit_mode = true },
           simulation_ { context_ } {}
 
     auto init_example() {
@@ -156,11 +156,11 @@ class Application: public base::Application {
                     gpu::shader::create_from_file(*m_device, shader_path, gpu::shader_stage_flag::fragment),
                     std::format("Failed to load fragment shader {}!", shader_path.string()));
 
-        // descriptor set layout: one combined image sampler at binding 0
+        // descriptor set layout: one storage buffer at binding 0
         const auto layout_bindings = std::to_array<gpu::descriptor_set_layout_binding>({
           gpu::descriptor_set_layout_binding {
                                               .binding          = 0,
-                                              .type             = gpu::descriptor_type::combined_image_sampler,
+                                              .type             = gpu::descriptor_type::storage_buffer,
                                               .stages           = gpu::shader_stage_flag::fragment,
                                               .descriptor_count = 1 }
         });
@@ -177,7 +177,7 @@ class Application: public base::Application {
                     "Failed to create pipeline layout!");
 
         const auto pool_sizes = std::to_array<gpu::descriptor_pool_size>({
-          gpu::descriptor_pool_size { .type = gpu::descriptor_type::combined_image_sampler, .descriptor_count = 1 }
+          gpu::descriptor_pool_size { .type = gpu::descriptor_type::storage_buffer, .descriptor_count = 1 }
         });
 
         TryInAssert(descriptor_pool_,
@@ -213,42 +213,12 @@ class Application: public base::Application {
                                                                                      .rendering_info = rendering_info }),
                     "Failed to create raster pipeline!");
 
-        // initialize the board image
-        board_ = image::image {
-            math::uextent3 { board_size, board_size, 1u },
-            image::image_format::rgba8_unorm
-        };
-        paint_board_black();
-
-        // initialize the board texture, sampler and staging buffer
-        TryInAssert(texture_,
-                    gpu::image::create(*m_device,
-                                       {
-                                         .extent     = math::uextent3 { board_size, board_size, 1u },
-                                         .format     = gpu::pixel_format::rgba8_unorm,
-                                         .usages     = gpu::image_usage_flag::sampled | gpu::image_usage_flag::transfer_dst,
-                                         .properties = gpu::memory_property_flag::device_local
-        }),
-                    "Failed to allocate board texture!");
-
-        TryInAssert(texture_view_,
-                    gpu::image_view::create(*m_device, { .image = *texture_ }),
-                    "Failed to create board texture view!");
-
-        TryInAssert(sampler_,
-                    gpu::sampler::create(*m_device,
-                                         { .mag_filter     = gpu::filter::nearest,
-                                           .min_filter     = gpu::filter::nearest,
-                                           .address_mode_u = gpu::sampler_address_mode::clamp_to_edge,
-                                           .address_mode_v = gpu::sampler_address_mode::clamp_to_edge,
-                                           .address_mode_w = gpu::sampler_address_mode::clamp_to_edge }),
-                    "Failed to create board sampler!");
-
-        TryInAssert(staging_buffer_,
+        // initialize the board buffer
+        TryInAssert(board_buffer_,
                     gpu::buffer::create(*m_device,
-                                        { .usages = gpu::buffer_usage_flag::transfer_src,
-                                          .size   = as<usize>(board_size) * as<usize>(board_size) * 4_u32 }),
-                    "Failed to allocate board staging buffer!");
+                                        { .usages = gpu::buffer_usage_flag::storage,
+                                          .size   = as<usize>(board_size) * as<usize>(board_size) * sizeof(u32) }),
+                    "Failed to allocate board buffer!");
 
         upload_board();
 
@@ -257,11 +227,9 @@ class Application: public base::Application {
                     "Failed to create descriptor set!");
 
         const auto descriptors = std::array<gpu::descriptor, 1> {
-            gpu::image_descriptor {
-                                   .binding    = 0,
-                                   .layout     = gpu::image_layout::shader_read_only_optimal,
-                                   .image_view = view_of(*texture_view_),
-                                   .sampler    = view_of(*sampler_) }
+            gpu::buffer_descriptor { .type    = gpu::descriptor_type::storage_buffer,
+                                    .binding = 0,
+                                    .buffer  = view_of(*board_buffer_) }
         };
         descriptor_set_->update(descriptors);
 
@@ -342,20 +310,25 @@ class Application: public base::Application {
         manager_.step(fsecond { 0.f });
         manager_.flush();
 
-        if (context_.board_dirty) {
-            refresh_board();
-            upload_board();
-            context_.board_dirty = false;
-        }
-
         // get next swapchain image
         auto& submission_resource = submission_resources_[current_frame_];
 
         const auto& wait      = submission_resource.image_available;
         auto&       in_flight = submission_resource.in_flight;
 
-        TryAssert(in_flight.wait(), "Failed to wait in_flight fence!");
-        TryAssert(in_flight.reset(), "Failed to reset in_flight fence!");
+        if (context_.board_dirty) {
+            for (auto& resource : submission_resources_) {
+                TryAssert(resource.in_flight.wait(), "Failed to wait in_flight fence!");
+                TryAssert(resource.in_flight.reset(), "Failed to reset in_flight fence!");
+            }
+
+            refresh_board();
+            upload_board();
+            context_.board_dirty = false;
+        } else {
+            TryAssert(in_flight.wait(), "Failed to wait in_flight fence!");
+            TryAssert(in_flight.reset(), "Failed to reset in_flight fence!");
+        }
 
         TryToAssert(next_image, m_swapchain->acquire_next_image(100ms, wait), "Failed to acquire next swapchain image!");
         const auto image_index = next_image.id;
@@ -491,16 +464,7 @@ class Application: public base::Application {
         context_.board_dirty = true;
     }
 
-    auto paint_board_black() noexcept -> void {
-        for (const auto i : range(board_size * board_size)) {
-            const auto px = board_.pixel(i);
-
-            px[0] = 0_b;
-            px[1] = 0_b;
-            px[2] = 0_b;
-            px[3] = 255_b;
-        }
-    }
+    auto paint_board_black() noexcept -> void { stdr::fill(board_, 0_u32); }
 
     auto refresh_board() noexcept -> void {
         paint_board_black();
@@ -510,55 +474,12 @@ class Application: public base::Application {
 
             if (pos.x >= board_size or pos.y >= board_size) continue;
 
-            const auto px = board_.pixel(pos.y * board_size + pos.x);
-
-            px[0] = 255_b;
-            px[1] = 255_b;
-            px[2] = 255_b;
-            px[3] = 255_b;
+            board_[pos.y * board_size + pos.x] = 1_u32;
         }
     }
 
     auto upload_board() noexcept -> void {
-        const auto board_data = board_.data();
-
-        {
-            TryToAssert(cpy_fence, gpu::fence::create(*m_device), "Failed to create copy board buffer fence!");
-            TryAssert(staging_buffer_->upload(board_data), "Failed to upload board data to staging buffer!");
-
-            TryToAssert(copy_cmb, m_command_pool->create_command_buffer(), "Failed to allocate copy board buffer");
-            TryAssert(copy_cmb.record([&](auto cmb) noexcept {
-                const auto copies = std::array<gpu::buffer_image_copy, 1> {
-                    gpu::buffer_image_copy {
-                                            .buffer_offset       = 0,
-                                            .buffer_row_length   = 0,
-                                            .buffer_image_height = 0,
-                                            .subresource_layers  = {},
-                                            .offset              = {},
-                                            .extent              = math::uextent3 { board_size, board_size, 1u } }
-                };
-
-                const auto source_layout = board_on_gpu_ ? gpu::image_layout::shader_read_only_optimal
-                                                         : gpu::image_layout::undefined;
-
-                cmb.begin_debug_region("Upload board data");
-                cmb.transition_image_layout(*texture_, source_layout, gpu::image_layout::transfer_dst_optimal);
-                cmb.copy_buffer_to_image(view_of(*staging_buffer_), *texture_, copies);
-                cmb.end_debug_region();
-                cmb.begin_debug_region("Transition board data");
-                cmb.transition_image_layout(*texture_,
-                                            gpu::image_layout::transfer_dst_optimal,
-                                            gpu::image_layout::shader_read_only_optimal);
-                cmb.end_debug_region();
-            }),
-                      "Failed to record board upload and transition cmb!");
-
-            TryAssert(copy_cmb.submit(*m_raster_queue, {}, {}, {}, cpy_fence), "Failed to submit board upload command buffer!");
-
-            TryAssert(cpy_fence.wait(), "Failed to wait for the board upload!");
-        }
-
-        board_on_gpu_ = true;
+        TryAssert(board_buffer_->upload(view_of(as_bytes, board_)), "Failed to upload board data!");
     }
 
     defer_init<gpu::shader>                vertex_shader_;
@@ -568,16 +489,12 @@ class Application: public base::Application {
     defer_init<gpu::descriptor_pool>       descriptor_pool_;
     defer_init<gpu::descriptor_set>        descriptor_set_;
     defer_init<gpu::pipeline>              pipeline_;
-    defer_init<gpu::image>                 texture_;
-    defer_init<gpu::image_view>            texture_view_;
-    defer_init<gpu::sampler>               sampler_;
-    defer_init<gpu::buffer>                staging_buffer_;
+    defer_init<gpu::buffer>                board_buffer_;
 
-    image::image        board_;
+    dynarray<u32>       board_;
     ecs::entity_manager manager_;
     simulation_context  context_;
     simulation_system   simulation_;
-    bool                board_on_gpu_ = false;
 
     dynarray<SubmissionResource>     submission_resources_;
     dynarray<SwapchainImageResource> image_resources_;

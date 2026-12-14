@@ -1,4 +1,4 @@
-if get_config("entities") and get_config("gpu") and get_config("wsi") and get_config("image") then
+if get_config("entities") and get_config("gpu") and get_config("wsi") then
     target("gameoflife", function()
         add_rules("stormkit::example")
         add_deps("stormkit::log")

@@ -7,7 +7,8 @@
 // `-fvk-use-entrypoint-name` keeps `vert_main`/`frag_main` as distinct SPIR-V
 // entry points. No `-fvk-invert-y`: the Vulkan framebuffer is Y-down and the
 // clip-space positions here already account for it, so the board rows map
-// top-down without flipping the sampled texture coordinates.
+// top-down without flipping the sampled coordinates. The board size is
+// hardcoded to 100 to match `board_size` in main.cpp.
 
 struct VertOut {
     float4 position : SV_Position;
@@ -15,9 +16,6 @@ struct VertOut {
     [[vk::location(0)]]
     float2 uv;
 };
-
-[[vk::binding(0, 0)]]
-Sampler2D texture_sampler;
 
 [shader("vertex")]
 VertOut vert_main(uint vertex_id : SV_VertexID) {
@@ -45,11 +43,15 @@ struct FragOut {
     float4 color;
 };
 
+[[vk::binding(0, 0)]]
+StructuredBuffer<uint> board;
+
 [shader("pixel")]
 FragOut frag_main(VertOut input) {
     FragOut output;
 
-    output.color = texture_sampler.Sample(input.uv);
+    uint2 cell = uint2(clamp(input.uv * 100., 0., 99.));
+    output.color = float4(board[cell.y * 100 + cell.x].xxx, 1.);
 
     return output;
 }
