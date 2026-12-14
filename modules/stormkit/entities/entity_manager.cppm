@@ -28,7 +28,7 @@ namespace cmeta = stormkit::core::meta;
 export namespace stormkit::ecs {
     class STORMKIT_ENTITIES_API entity_manager {
       public:
-        using delete_cb = std::function<void(byte*)>;
+        using delete_cb = std23::move_only_function<void(byte*)>;
 
         entity_manager() noexcept;
         ~entity_manager() noexcept;
