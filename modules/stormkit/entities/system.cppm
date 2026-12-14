@@ -19,10 +19,10 @@ export namespace stormkit::ecs {
       public:
         using component_ids = dynarray<component_id>;
 
-        using pre_update_cb          = std::function<void(entity_manager&, array_view<const entity>)>;
-        using update_cb              = std::function<void(entity_manager&, fsecond, array_view<const entity>)>;
-        using post_update_cb         = std::function<void(entity_manager&, array_view<const entity>)>;
-        using on_message_received_cb = std::function<void(entity_manager&, const message&, array_view<const entity>)>;
+        using pre_update_cb          = std23::move_only_function<void(entity_manager&, array_view<const entity>)>;
+        using update_cb              = std23::move_only_function<void(entity_manager&, fsecond, array_view<const entity>)>;
+        using post_update_cb         = std23::move_only_function<void(entity_manager&, array_view<const entity>)>;
+        using on_message_received_cb = std23::move_only_function<void(entity_manager&, const message&, array_view<const entity>)>;
 
         struct closures {
             pre_update_cb          pre_update = monadic::noop();
