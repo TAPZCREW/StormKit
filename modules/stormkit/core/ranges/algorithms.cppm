@@ -21,7 +21,7 @@ export namespace stormkit { inline namespace core {
 
         namespace plain {
             template<typename T, typename U>
-            concept range_predicate = meta::plain::apply_to<T, range_predicate, U>;
+            concept range_predicate = meta::range_predicate<meta::to_plain_type<T>, meta::to_plain_type<U>>;
         }
 
         template<typename T, typename U>
@@ -29,7 +29,7 @@ export namespace stormkit { inline namespace core {
 
         namespace plain {
             template<typename T, typename U>
-            concept range_unary_op = meta::plain::apply_to<T, range_unary_op, U>;
+            concept range_unary_op = meta::range_unary_op<meta::to_plain_type<T>, meta::to_plain_type<U>>;
         }
     } // namespace meta
 

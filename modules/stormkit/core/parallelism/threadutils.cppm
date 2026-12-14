@@ -32,9 +32,10 @@ export namespace stormkit { inline namespace core {
     STORMKIT_CORE_API
     auto get_thread_name(const std::jthread& thread) noexcept -> string;
 
-    template<meta::plain::apply_to<stdr::input_range> Range>
+    template<typename Range>
     auto wait_all(Range&& futures) noexcept
-        requires(meta::specialization_of<meta::range_value_type<meta::to_plain_type<Range>>, std::future>);
+        requires(stdr::input_range<meta::to_plain_type<Range>>
+                 and meta::specialization_of<meta::range_value_type<meta::to_plain_type<Range>>, std::future>);
 }} // namespace stormkit::core
 
 ////////////////////////////////////////////////////////////////////
@@ -44,10 +45,11 @@ export namespace stormkit { inline namespace core {
 namespace stormkit { inline namespace core {
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<meta::plain::apply_to<stdr::input_range> Range>
+    template<typename Range>
         STORMKIT_FORCE_INLINE
     inline auto wait_all(Range&& futures) noexcept
-        requires(meta::specialization_of<meta::range_value_type<meta::to_plain_type<Range>>, std::future>)
+        requires(stdr::input_range<meta::to_plain_type<Range>>
+                 and meta::specialization_of<meta::range_value_type<meta::to_plain_type<Range>>, std::future>)
     {
         for (const auto& future : std::forward<Range>(futures)) future.wait();
     }

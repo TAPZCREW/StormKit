@@ -71,10 +71,10 @@ export namespace stormkit { inline namespace core {
 
         namespace plain {
             template<typename T, typename CharT = char>
-            concept has_as_string_view = apply_to<T, meta::has_as_string_view, CharT>;
+            concept has_as_string_view = meta::has_as_string_view<meta::to_plain_type<T>, meta::to_plain_type<CharT>>;
 
             template<typename T, typename CharT = char>
-            concept has_as_string = apply_to<T, meta::has_as_string, CharT>;
+            concept has_as_string = meta::has_as_string<meta::to_plain_type<T>, meta::to_plain_type<CharT>>;
         } // namespace plain
     } // namespace meta
 
@@ -88,7 +88,7 @@ export namespace stormkit { inline namespace core {
     [[nodiscard]]
     constexpr auto tag_invoke(is_fn<T>, const Variant& variant) noexcept -> bool;
 
-    template<typename To, meta::plain::apply_to<meta::std_variant> From>
+    template<typename To, meta::plain::std_variant From>
     [[nodiscard]]
     constexpr auto tag_invoke(as_fn<To>, From&& variant, source_location_arg = std::source_location::current()) noexcept
       -> meta::forward_like<From, To>;
@@ -110,13 +110,13 @@ export namespace stormkit { inline namespace core {
     constexpr auto tag_invoke(is_fn<T>, const Expected& expected) noexcept -> bool
         requires(meta::same_as<T, std::unexpected<meta::error_type<Expected>>>);
 
-    template<typename To, meta::plain::apply_to<meta::std_expected> Expected>
+    template<typename To, meta::plain::std_expected Expected>
     [[nodiscard]]
     constexpr auto tag_invoke(as_fn<To>, Expected&& expected, source_location_arg = std::source_location::current()) noexcept
       -> meta::forward_like<Expected, To>
         requires(meta::same_as<To, meta::value_type<Expected>>);
 
-    template<typename To, meta::plain::apply_to<meta::std_expected> Expected>
+    template<typename To, meta::plain::std_expected Expected>
     [[nodiscard]]
     constexpr auto tag_invoke(as_fn<To>, Expected&& expected, source_location_arg = std::source_location::current()) noexcept
       -> meta::forward_like<Expected, To>
@@ -129,7 +129,7 @@ export namespace stormkit { inline namespace core {
     [[nodiscard]]
     constexpr auto tag_invoke(is_fn<T>, Optional& optional) noexcept -> bool;
 
-    template<typename To, meta::plain::apply_to<meta::std_optional> From>
+    template<typename To, meta::plain::std_optional From>
     [[nodiscard]]
     constexpr auto tag_invoke(as_fn<To>, From&& optional, source_location_arg = std::source_location::current()) noexcept
       -> meta::forward_like<From, To>;
@@ -322,7 +322,7 @@ namespace stormkit { inline namespace core {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename To, meta::plain::apply_to<meta::std_variant> Variant>
+    template<typename To, meta::plain::std_variant Variant>
     STORMKIT_FORCE_INLINE
     constexpr auto tag_invoke(as_fn<To>, Variant&& value, source_location_arg location) noexcept
       -> meta::forward_like<Variant, To> {
@@ -377,7 +377,7 @@ namespace stormkit { inline namespace core {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename To, meta::plain::apply_to<meta::std_expected> Expected>
+    template<typename To, meta::plain::std_expected Expected>
     STORMKIT_FORCE_INLINE
     constexpr auto tag_invoke(as_fn<To>, Expected&& value, source_location_arg location) noexcept
       -> meta::forward_like<Expected, To>
@@ -390,7 +390,7 @@ namespace stormkit { inline namespace core {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename To, meta::plain::apply_to<meta::std_expected> Expected>
+    template<typename To, meta::plain::std_expected Expected>
     STORMKIT_FORCE_INLINE
     constexpr auto tag_invoke(as_fn<To>, Expected&& value, source_location_arg location) noexcept
       -> meta::forward_like<Expected, To>
@@ -415,7 +415,7 @@ namespace stormkit { inline namespace core {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    template<typename To, meta::plain::apply_to<meta::std_optional> Optional>
+    template<typename To, meta::plain::std_optional Optional>
     STORMKIT_FORCE_INLINE
     constexpr auto tag_invoke(as_fn<To>, Optional&& value, source_location_arg location) noexcept
       -> meta::forward_like<Optional, To> {

@@ -4,162 +4,161 @@
 
 module;
 
-// TODO find a proper way to get these
-#define CONCEPTS                                                                                           \
-    template<typename First, typename... Ts>                                                               \
-    concept same_as = apply_to<First, meta::same_as, Ts...>;                                               \
-    template<typename First, typename... Ts>                                                               \
-    concept is = apply_to<First, meta::is, Ts...>;                                                         \
-    template<typename First, typename... Ts>                                                               \
-    concept is_any_of = apply_to<First, meta::is_any_of, Ts...>;                                           \
-    template<typename First, typename... Ts>                                                               \
-    concept same_as_any_of = apply_to<First, meta::same_as_any_of, Ts...>;                                 \
-    template<typename First, typename... Ts>                                                               \
-    concept same_types_as = apply_to<First, meta::same_types_as, Ts...>;                                   \
-    template<typename First, typename... Ts>                                                               \
-    concept convertible_to = apply_to<First, meta::convertible_to, Ts...>;                                 \
-    template<typename First, typename... Ts>                                                               \
-    concept explicitly_convertible_to = apply_to<First, meta::explicitly_convertible_to, Ts...>;           \
-    template<typename First, typename... Ts>                                                               \
-    concept boolean_testable = apply_to<First, meta::boolean_testable, Ts...>;                             \
-    template<typename First, typename... Ts>                                                               \
-    concept std_optional = apply_to<First, meta::std_optional, Ts...>;                                     \
-    template<typename First, typename... Ts>                                                               \
-    concept std_expected = apply_to<First, meta::std_expected, Ts...>;                                     \
-    template<typename First, typename... Ts>                                                               \
-    concept std_variant = apply_to<First, meta::std_variant, Ts...>;                                       \
-    template<typename First, typename... Ts>                                                               \
-    concept std_span = apply_to<First, meta::std_span, Ts...>;                                             \
-    template<typename First, typename... Ts>                                                               \
-    concept std_mdspan = apply_to<First, meta::std_mdspan, Ts...>;                                         \
-    template<typename First, typename... Ts>                                                               \
-    concept std_array = apply_to<First, meta::std_array, Ts...>;                                           \
-    template<typename First, typename... Ts>                                                               \
-    concept std_reference_wrapper = apply_to<First, meta::std_reference_wrapper, Ts...>;                   \
-    template<typename First, typename... Ts>                                                               \
-    concept raw_pointer = apply_to<First, meta::raw_pointer, Ts...>;                                       \
-    template<typename First, typename... Ts>                                                               \
-    concept view_pointer = apply_to<First, meta::view_pointer, Ts...>;                                     \
-    template<typename First, typename... Ts>                                                               \
-    concept view_pointer_to = apply_to<First, meta::view_pointer_to, Ts...>;                               \
-    template<typename First, typename... Ts>                                                               \
-    concept owning_pointer = apply_to<First, meta::owning_pointer, Ts...>;                                 \
-    template<typename First, typename... Ts>                                                               \
-    concept owning_pointer_to = apply_to<First, meta::owning_pointer_to, Ts...>;                           \
-    template<typename First, typename... Ts>                                                               \
-    concept pointer = apply_to<First, meta::pointer, Ts...>;                                               \
-    template<typename First, typename... Ts>                                                               \
-    concept pointer_to = apply_to<First, meta::pointer_to, Ts...>;                                         \
-    template<typename First, typename... Ts>                                                               \
-    concept has_element_type = apply_to<First, meta::has_element_type, Ts...>;                             \
-    template<typename First, typename... Ts>                                                               \
-    concept has_value_type = apply_to<First, meta::has_value_type, Ts...>;                                 \
-    template<typename First, typename... Ts>                                                               \
-    concept has_error_type = apply_to<First, meta::has_error_type, Ts...>;                                 \
-    template<typename First, typename... Ts>                                                               \
-    concept has_expected_type = apply_to<First, meta::has_expected_type, Ts...>;                           \
-    template<typename First, typename... Ts>                                                               \
-    concept wrapped_value = apply_to<First, meta::wrapped_value, Ts...>;                                   \
-    template<typename First, typename... Ts>                                                               \
-    concept wrapped_value_of = apply_to<First, meta::wrapped_value_of, Ts...>;                             \
-    template<typename First, typename... Ts>                                                               \
-    concept polymorphic = apply_to<First, meta::polymorphic, Ts...>;                                       \
-    template<typename First, typename... Ts>                                                               \
-    concept polymorphic_pointer = apply_to<First, meta::polymorphic_pointer, Ts...>;                       \
-    template<typename First, typename... Ts>                                                               \
-    concept polymorphic_reference = apply_to<First, meta::polymorphic_reference, Ts...>;                   \
-    template<typename First, typename... Ts>                                                               \
-    concept polymorphic_indirection = apply_to<First, meta::polymorphic_indirection, Ts...>;               \
-    template<typename First, typename... Ts>                                                               \
-    concept scoped_enum = apply_to<First, meta::scoped_enum, Ts...>;                                       \
-    template<typename First, typename... Ts>                                                               \
-    concept c_enum = apply_to<First, meta::c_enum, Ts...>;                                                 \
-    template<typename First, typename... Ts>                                                               \
-    concept enumeration = apply_to<First, meta::enumeration, Ts...>;                                       \
-    template<typename First, typename... Ts>                                                               \
-    concept integral = apply_to<First, meta::integral, Ts...>;                                             \
-    template<typename First, typename... Ts>                                                               \
-    concept floating_point = apply_to<First, meta::floating_point, Ts...>;                                 \
-    template<typename First, typename... Ts>                                                               \
-    concept arithmetic = apply_to<First, meta::arithmetic, Ts...>;                                         \
-    template<typename First, typename... Ts>                                                               \
-    concept scalar = apply_to<First, meta::scalar, Ts...>;                                                 \
-    template<typename First, typename... Ts>                                                               \
-    concept predicate = apply_to<First, meta::predicate, Ts...>;                                           \
-    template<typename First, typename... Ts>                                                               \
-    concept unary_predicate = apply_to<First, meta::unary_predicate, Ts...>;                               \
-    template<typename First, typename... Ts>                                                               \
-    concept binary_predicate = apply_to<First, meta::binary_predicate, Ts...>;                             \
-    template<typename First, typename... Ts>                                                               \
-    concept character = apply_to<First, meta::character, Ts...>;                                           \
-    template<typename First, typename... Ts>                                                               \
-    concept const_qualified = apply_to<First, meta::const_qualified, Ts...>;                               \
-    template<typename First, typename... Ts>                                                               \
-    concept volatile_qualified = apply_to<First, meta::volatile_qualified, Ts...>;                         \
-    template<typename First, typename... Ts>                                                               \
-    concept brace_initializable_to = apply_to<First, meta::brace_initializable_to, Ts...>;                 \
-    template<typename First, typename... Ts>                                                               \
-    concept unsigned_integer = apply_to<First, meta::unsigned_integer, Ts...>;                             \
-    template<typename First, typename... Ts>                                                               \
-    concept signed_integer = apply_to<First, meta::signed_integer, Ts...>;                                 \
-    template<typename First, typename... Ts>                                                               \
-    concept same_signeness_as = apply_to<First, meta::same_signeness_as, Ts...>;                           \
-    template<typename First, typename... Ts>                                                               \
-    concept is_sign_narrowing = apply_to<First, meta::is_sign_narrowing, Ts...>;                           \
-    template<typename First, typename... Ts>                                                               \
-    concept is_byte_narrowing = apply_to<First, meta::is_byte_narrowing, Ts...>;                           \
-    template<typename First, typename... Ts>                                                               \
-    concept is_narrowing = apply_to<First, meta::is_narrowing, Ts...>;                                     \
-    template<typename First, typename... Ts>                                                               \
-    concept has_equality_operator = apply_to<First, meta::has_equality_operator, Ts...>;                   \
-    template<typename First, typename... Ts>                                                               \
-    concept default_constructible = apply_to<First, meta::default_constructible, Ts...>;                   \
-    template<typename First, typename... Ts>                                                               \
-    concept assignable_from = apply_to<First, meta::assignable_from, Ts...>;                               \
-    template<typename First, typename... Ts>                                                               \
-    concept constructible_from = apply_to<First, meta::constructible_from, Ts...>;                         \
-    template<typename First, typename... Ts>                                                               \
-    concept destructible = apply_to<First, meta::destructible, Ts...>;                                     \
-    template<typename First, typename... Ts>                                                               \
-    concept copyable = apply_to<First, meta::copyable, Ts...>;                                             \
-    template<typename First, typename... Ts>                                                               \
-    concept movable = apply_to<First, meta::movable, Ts...>;                                               \
-    template<typename First, typename... Ts>                                                               \
-    concept copy_assignable = apply_to<First, meta::copy_assignable, Ts...>;                               \
-    template<typename First, typename... Ts>                                                               \
-    concept move_assignable = apply_to<First, meta::move_assignable, Ts...>;                               \
-    template<typename First, typename... Ts>                                                               \
-    concept trivially_copyable = apply_to<First, meta::trivially_copyable, Ts...>;                         \
-    template<typename First, typename... Ts>                                                               \
-    concept trivially_movable = apply_to<First, meta::trivially_movable, Ts...>;                           \
-    template<typename First, typename... Ts>                                                               \
-    concept trivially_assignable_from = apply_to<First, meta::trivially_assignable_from, Ts...>;           \
-    template<typename First, typename... Ts>                                                               \
-    concept trivially_copy_assignable = apply_to<First, meta::trivially_copy_assignable, Ts...>;           \
-    template<typename First, typename... Ts>                                                               \
-    concept trivially_move_assignable = apply_to<First, meta::trivially_move_assignable, Ts...>;           \
-    template<typename First, typename... Ts>                                                               \
-    concept noexcept_default_constructible = apply_to<First, meta::noexcept_default_constructible, Ts...>; \
-    template<typename First, typename... Ts>                                                               \
-    concept noexcept_constructible_from = apply_to<First, meta::noexcept_constructible_from, Ts...>;       \
-    template<typename First, typename... Ts>                                                               \
-    concept noexcept_copyable = apply_to<First, meta::noexcept_copyable, Ts...>;                           \
-    template<typename First, typename... Ts>                                                               \
-    concept noexcept_movable = apply_to<First, meta::noexcept_movable, Ts...>;                             \
-    template<typename First, typename... Ts>                                                               \
-    concept noexcept_copy_assignable = apply_to<First, meta::noexcept_copy_assignable, Ts...>;             \
-    template<typename First, typename... Ts>                                                               \
-    concept noexcept_move_assignable = apply_to<First, meta::noexcept_move_assignable, Ts...>;             \
-    template<typename First, typename... Ts>                                                               \
-    concept noexcept_assignable_from = apply_to<First, meta::noexcept_assignable_from, Ts...>;             \
-    template<typename First, typename... Ts>                                                               \
-    concept noexcept_destructible = apply_to<First, meta::noexcept_destructible, Ts...>;                   \
-    template<typename First, typename... Ts>                                                               \
-    concept prefer_pass_by_value = apply_to<First, meta::prefer_pass_by_value, Ts...>;                     \
-    template<typename First, typename... Ts>                                                               \
-    concept prefer_pass_by_ref = apply_to<First, meta::prefer_pass_by_ref, Ts...>;                         \
-    template<typename First, typename... Ts>                                                               \
-    concept hash = apply_to<First, meta::hash, Ts...>;
+#define CONCEPTS(modifier)                                                                                     \
+    template<typename First, typename Second>                                                                  \
+    concept same_as = meta::same_as<modifier<First>, modifier<Second>>;                                        \
+    template<typename First, typename Second>                                                                  \
+    concept is = meta::is<modifier<First>, modifier<Second>>;                                                  \
+    template<typename First, typename... Ts>                                                                   \
+    concept is_any_of = meta::is_any_of<modifier<First>, modifier<Ts>...>;                                     \
+    template<typename First, typename... Ts>                                                                   \
+    concept same_as_any_of = meta::same_as_any_of<modifier<First>, modifier<Ts>...>;                           \
+    template<typename First, typename... Ts>                                                                   \
+    concept same_types_as = meta::same_types_as<modifier<First>, modifier<Ts>...>;                             \
+    template<typename First, typename Second>                                                                  \
+    concept convertible_to = meta::convertible_to<modifier<First>, modifier<Second>>;                          \
+    template<typename First, typename Second>                                                                  \
+    concept explicitly_convertible_to = meta::explicitly_convertible_to<modifier<First>, modifier<Second>>;    \
+    template<typename First>                                                                                   \
+    concept boolean_testable = meta::boolean_testable<modifier<First>>;                                        \
+    template<typename First>                                                                                   \
+    concept std_optional = meta::std_optional<modifier<First>>;                                                \
+    template<typename First>                                                                                   \
+    concept std_expected = meta::std_expected<modifier<First>>;                                                \
+    template<typename First>                                                                                   \
+    concept std_variant = meta::std_variant<modifier<First>>;                                                  \
+    template<typename First>                                                                                   \
+    concept std_span = meta::std_span<modifier<First>>;                                                        \
+    template<typename First>                                                                                   \
+    concept std_mdspan = meta::std_mdspan<modifier<First>>;                                                    \
+    template<typename First>                                                                                   \
+    concept std_array = meta::std_array<modifier<First>>;                                                      \
+    template<typename First>                                                                                   \
+    concept std_reference_wrapper = meta::std_reference_wrapper<modifier<First>>;                              \
+    template<typename First>                                                                                   \
+    concept raw_pointer = meta::raw_pointer<modifier<First>>;                                                  \
+    template<typename First>                                                                                   \
+    concept view_pointer = meta::view_pointer<modifier<First>>;                                                \
+    template<typename First, typename Second>                                                                  \
+    concept view_pointer_to = meta::view_pointer_to<modifier<First>, modifier<Second>>;                        \
+    template<typename First>                                                                                   \
+    concept owning_pointer = meta::owning_pointer<modifier<First>>;                                            \
+    template<typename First, typename Second>                                                                  \
+    concept owning_pointer_to = meta::owning_pointer_to<modifier<First>, modifier<Second>>;                    \
+    template<typename First>                                                                                   \
+    concept pointer = meta::pointer<modifier<First>>;                                                          \
+    template<typename First, typename Second>                                                                  \
+    concept pointer_to = meta::pointer_to<modifier<First>, modifier<Second>>;                                  \
+    template<typename First>                                                                                   \
+    concept has_element_type = meta::has_element_type<modifier<First>>;                                        \
+    template<typename First>                                                                                   \
+    concept has_value_type = meta::has_value_type<modifier<First>>;                                            \
+    template<typename First>                                                                                   \
+    concept has_error_type = meta::has_error_type<modifier<First>>;                                            \
+    template<typename First>                                                                                   \
+    concept has_expected_type = meta::has_expected_type<modifier<First>>;                                      \
+    template<typename First>                                                                                   \
+    concept wrapped_value = meta::wrapped_value<modifier<First>>;                                              \
+    template<typename First, typename Second>                                                                  \
+    concept wrapped_value_of = meta::wrapped_value_of<modifier<First>, modifier<Second>>;                      \
+    template<typename First>                                                                                   \
+    concept polymorphic = meta::polymorphic<modifier<First>>;                                                  \
+    template<typename First>                                                                                   \
+    concept polymorphic_pointer = meta::polymorphic_pointer<modifier<First>>;                                  \
+    template<typename First>                                                                                   \
+    concept polymorphic_reference = meta::polymorphic_reference<modifier<First>>;                              \
+    template<typename First>                                                                                   \
+    concept polymorphic_indirection = meta::polymorphic_indirection<modifier<First>>;                          \
+    template<typename First>                                                                                   \
+    concept scoped_enum = meta::scoped_enum<modifier<First>>;                                                  \
+    template<typename First>                                                                                   \
+    concept c_enum = meta::c_enum<modifier<First>>;                                                            \
+    template<typename First>                                                                                   \
+    concept enumeration = meta::enumeration<modifier<First>>;                                                  \
+    template<typename First>                                                                                   \
+    concept integral = meta::integral<modifier<First>>;                                                        \
+    template<typename First>                                                                                   \
+    concept floating_point = meta::floating_point<modifier<First>>;                                            \
+    template<typename First>                                                                                   \
+    concept arithmetic = meta::arithmetic<modifier<First>>;                                                    \
+    template<typename First>                                                                                   \
+    concept scalar = meta::scalar<modifier<First>>;                                                            \
+    template<typename First, typename... Ts>                                                                   \
+    concept predicate = meta::predicate<modifier<First>, modifier<Ts>...>;                                     \
+    template<typename First, typename Second>                                                                  \
+    concept unary_predicate = meta::unary_predicate<modifier<First>, modifier<Second>>;                        \
+    template<typename First, typename Second>                                                                  \
+    concept binary_predicate = meta::binary_predicate<modifier<First>, modifier<Second>>;                      \
+    template<typename First>                                                                                   \
+    concept character = meta::character<modifier<First>>;                                                      \
+    template<typename First>                                                                                   \
+    concept const_qualified = meta::const_qualified<modifier<First>>;                                          \
+    template<typename First>                                                                                   \
+    concept volatile_qualified = meta::volatile_qualified<modifier<First>>;                                    \
+    template<typename First, typename Second>                                                                  \
+    concept brace_initializable_to = meta::brace_initializable_to<modifier<First>, modifier<Second>>;          \
+    template<typename First>                                                                                   \
+    concept unsigned_integer = meta::unsigned_integer<modifier<First>>;                                        \
+    template<typename First>                                                                                   \
+    concept signed_integer = meta::signed_integer<modifier<First>>;                                            \
+    template<typename First, typename Second>                                                                  \
+    concept same_signeness_as = meta::same_signeness_as<modifier<First>, modifier<Second>>;                    \
+    template<typename First, typename Second>                                                                  \
+    concept is_sign_narrowing = meta::is_sign_narrowing<modifier<First>, modifier<Second>>;                    \
+    template<typename First, typename Second>                                                                  \
+    concept is_byte_narrowing = meta::is_byte_narrowing<modifier<First>, modifier<Second>>;                    \
+    template<typename First, typename Second>                                                                  \
+    concept is_narrowing = meta::is_narrowing<modifier<First>, modifier<Second>>;                              \
+    template<typename First, typename Second>                                                                  \
+    concept has_equality_operator = meta::has_equality_operator<modifier<First>, modifier<Second>>;            \
+    template<typename First>                                                                                   \
+    concept default_constructible = meta::default_constructible<modifier<First>>;                              \
+    template<typename First, typename Second>                                                                  \
+    concept assignable_from = meta::assignable_from<modifier<First>, modifier<Second>>;                        \
+    template<typename First, typename... Ts>                                                                   \
+    concept constructible_from = meta::constructible_from<modifier<First>, modifier<Ts>...>;                   \
+    template<typename First>                                                                                   \
+    concept destructible = meta::destructible<modifier<First>>;                                                \
+    template<typename First>                                                                                   \
+    concept copyable = meta::copyable<modifier<First>>;                                                        \
+    template<typename First>                                                                                   \
+    concept movable = meta::movable<modifier<First>>;                                                          \
+    template<typename First>                                                                                   \
+    concept copy_assignable = meta::copy_assignable<modifier<First>>;                                          \
+    template<typename First>                                                                                   \
+    concept move_assignable = meta::move_assignable<modifier<First>>;                                          \
+    template<typename First>                                                                                   \
+    concept trivially_copyable = meta::trivially_copyable<modifier<First>>;                                    \
+    template<typename First>                                                                                   \
+    concept trivially_movable = meta::trivially_movable<modifier<First>>;                                      \
+    template<typename First, typename Second>                                                                  \
+    concept trivially_assignable_from = meta::trivially_assignable_from<modifier<First>, modifier<Second>>;    \
+    template<typename First>                                                                                   \
+    concept trivially_copy_assignable = meta::trivially_copy_assignable<modifier<First>>;                      \
+    template<typename First>                                                                                   \
+    concept trivially_move_assignable = meta::trivially_move_assignable<modifier<First>>;                      \
+    template<typename First>                                                                                   \
+    concept noexcept_default_constructible = meta::noexcept_default_constructible<modifier<First>>;            \
+    template<typename First, typename... Ts>                                                                   \
+    concept noexcept_constructible_from = meta::noexcept_constructible_from<modifier<First>, modifier<Ts>...>; \
+    template<typename First>                                                                                   \
+    concept noexcept_copyable = meta::noexcept_copyable<modifier<First>>;                                      \
+    template<typename First>                                                                                   \
+    concept noexcept_movable = meta::noexcept_movable<modifier<First>>;                                        \
+    template<typename First>                                                                                   \
+    concept noexcept_copy_assignable = meta::noexcept_copy_assignable<modifier<First>>;                        \
+    template<typename First>                                                                                   \
+    concept noexcept_move_assignable = meta::noexcept_move_assignable<modifier<First>>;                        \
+    template<typename First, typename Second>                                                                  \
+    concept noexcept_assignable_from = meta::noexcept_assignable_from<modifier<First>, modifier<Second>>;      \
+    template<typename First>                                                                                   \
+    concept noexcept_destructible = meta::noexcept_destructible<modifier<First>>;                              \
+    template<typename First>                                                                                   \
+    concept prefer_pass_by_value = meta::prefer_pass_by_value<modifier<First>>;                                \
+    template<typename First>                                                                                   \
+    concept prefer_pass_by_ref = meta::prefer_pass_by_ref<modifier<First>>;                                    \
+    template<typename First>                                                                                   \
+    concept hash = meta::hash<modifier<First>>;
 
 export module stormkit.core.meta.type_manipulation;
 
@@ -267,16 +266,10 @@ export namespace stormkit { inline namespace core { namespace meta {
     template<typename T, typename U>
     using forward_like = forward_ref_to<T, forward_const_to<T, U>>;
 
-    template<template<typename> typename TypeModifier, template<typename...> concept C, typename... Ts>
-    concept apply = C<TypeModifier<Ts>...>;
-
     template<typename T, typename Container>
     using replace_first = details::replace_first<T, Container>::type;
 
     namespace decayed {
-        template<typename First, template<typename...> concept C, typename... Ts>
-        concept apply_to = apply<meta::to_decayed_type, C, Ts..., First>;
-
         template<typename S, template<class...> typename T>
         concept specialization_of = meta::specialization_of<meta::to_decayed_type<S>, T>;
 
@@ -298,13 +291,10 @@ export namespace stormkit { inline namespace core { namespace meta {
         template<typename S, template<class, class, auto, template<class> class...> typename T>
         concept specialization_of_nttp_ttvc = meta::specialization_of_nttp_ttvc<meta::to_decayed_type<S>, T>;
 
-        CONCEPTS
+        CONCEPTS(meta::to_decayed_type)
     } // namespace decayed
 
     namespace plain {
-        template<typename First, template<typename...> concept C, typename... Ts>
-        concept apply_to = apply<meta::to_plain_type, C, First, Ts...>;
-
         template<typename S, template<class...> typename T>
         concept specialization_of = meta::specialization_of<meta::to_plain_type<S>, T>;
 
@@ -326,7 +316,7 @@ export namespace stormkit { inline namespace core { namespace meta {
         template<typename S, template<class, class, auto, template<class> class...> typename T>
         concept specialization_of_nttp_ttvc = meta::specialization_of_nttp_ttvc<meta::to_plain_type<S>, T>;
 
-        CONCEPTS
+        CONCEPTS(meta::to_plain_type)
     } // namespace plain
 }}} // namespace stormkit::core::meta
 
