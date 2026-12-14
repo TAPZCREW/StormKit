@@ -119,7 +119,7 @@ namespace stormkit { inline namespace core {
         const auto padded          = (size + chunk_alignment - 1) / chunk_alignment * chunk_alignment;
         const auto capacity        = std::max(chunk_size_, padded);
         auto       raw             = heap_ptr<byte[]> { new byte[capacity + chunk_alignment] };
-        auto*      memory          = reinterpret_cast<byte*>((reinterpret_cast<std::uintptr_t>(raw.get()) + chunk_alignment - 1)
+        auto*      memory          = reinterpret_cast<byte*>((reinterpret_cast<uptr>(raw.get()) + chunk_alignment - 1)
                                                              / chunk_alignment
                                                              * chunk_alignment);
 
@@ -173,5 +173,4 @@ namespace stormkit { inline namespace core {
     inline auto arena::chunk_size() const noexcept -> usize {
         return chunk_size_;
     }
-}
-} // namespace stormkit::core
+}} // namespace stormkit::core

@@ -522,7 +522,7 @@ namespace {
                 auto* p2 = a.allocate(8, 16);
                 EXPECTS(p1 != nullptr);
                 EXPECTS(p2 != nullptr);
-                EXPECTS(reinterpret_cast<std::uintptr_t>(p2) % 16 == 0);
+                EXPECTS(reinterpret_cast<uptr>(p2) % 16 == 0);
 
                 std::fill_n(p1, 8, byte { 0xEE });
                 std::fill_n(p2, 8, byte { 0xFF });
@@ -540,11 +540,11 @@ namespace {
 
                 auto* p1 = a.allocate(16, 32);
                 EXPECTS(p1 != nullptr);
-                EXPECTS(reinterpret_cast<std::uintptr_t>(p1) % 32 == 0);
+                EXPECTS(reinterpret_cast<uptr>(p1) % 32 == 0);
 
                 auto* p2 = a.allocate(4, 4);
                 EXPECTS(p2 != nullptr);
-                EXPECTS(reinterpret_cast<std::uintptr_t>(p2) % 4 == 0);
+                EXPECTS(reinterpret_cast<uptr>(p2) % 4 == 0);
                 EXPECTS(a.size() == 20);
 
                 std::fill_n(p1, 16, byte { 0x77 });
@@ -591,7 +591,7 @@ namespace {
 
                 (void)a.allocate(1);
                 auto* p = a.allocate(8, 16);
-                EXPECTS(reinterpret_cast<std::uintptr_t>(p) % 16 == 0);
+                EXPECTS(reinterpret_cast<uptr>(p) % 16 == 0);
             } },
 
           { "entities.arena.reset",
