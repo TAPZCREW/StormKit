@@ -131,6 +131,7 @@ struct SubmissionResource {
     gpu::fence          in_flight;
     gpu::semaphore      image_available;
     gpu::command_buffer render_cmb;
+    bool                submitted = false;
 };
 
 struct SwapchainImageResource {
@@ -318,17 +319,21 @@ class Application: public base::Application {
 
         if (context_.board_dirty) {
             for (auto& resource : submission_resources_) {
+                if (not resource.submitted) continue;
+
                 TryAssert(resource.in_flight.wait(), "Failed to wait in_flight fence!");
-                TryAssert(resource.in_flight.reset(), "Failed to reset in_flight fence!");
+                resource.submitted = false;
             }
 
             refresh_board();
             upload_board();
             context_.board_dirty = false;
-        } else {
+        } else if (submission_resource.submitted) {
             TryAssert(in_flight.wait(), "Failed to wait in_flight fence!");
-            TryAssert(in_flight.reset(), "Failed to reset in_flight fence!");
+            submission_resource.submitted = false;
         }
+
+        TryAssert(in_flight.reset(), "Failed to reset in_flight fence!");
 
         TryToAssert(next_image, m_swapchain->acquire_next_image(100ms, wait), "Failed to acquire next swapchain image!");
         const auto image_index = next_image.id;
@@ -388,6 +393,8 @@ class Application: public base::Application {
                                     std::array<gpu::view::semaphore, 1> { view_of(signal) },
                                     in_flight),
                   "Failed to submit render command buffer");
+
+        submission_resource.submitted = true;
 
         // present it
         TryAssert(m_raster_queue->present(std::array<gpu::view::swapchain, 1> { view_of(*m_swapchain) },
