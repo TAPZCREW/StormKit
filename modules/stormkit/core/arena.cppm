@@ -4,17 +4,20 @@
 
 module;
 
+#include <stormkit/core/api.hpp>
 #include <stormkit/core/contract_macro.hpp>
-#include <stormkit/entities/api.hpp>
 
-export module stormkit.entities:arena;
+export module stormkit.core.arena;
 
 import std;
 
-import stormkit.core;
+import stormkit.core.byte;
+import stormkit.core.contract;
+import stormkit.core.heap;
+import stormkit.core.types;
 
-export namespace stormkit::ecs {
-    class STORMKIT_ENTITIES_API arena {
+export namespace stormkit { inline namespace core {
+    class STORMKIT_CORE_API arena {
       public:
         static constexpr usize default_chunk_size = 64 * 1024;
 
@@ -53,13 +56,13 @@ export namespace stormkit::ecs {
         usize           chunk_size_ = default_chunk_size;
         usize           size_       = 0;
     };
-} // namespace stormkit::ecs
+}} // namespace stormkit::core
 
 ////////////////////////////////////////////////////////////////
 ///                      IMPLEMENTATION                          ///
 ////////////////////////////////////////////////////////////////
 
-namespace stormkit::ecs {
+namespace stormkit { inline namespace core {
     /////////////////////////////////////
     /////////////////////////////////////
     inline arena::arena() noexcept = default;
@@ -170,4 +173,5 @@ namespace stormkit::ecs {
     inline auto arena::chunk_size() const noexcept -> usize {
         return chunk_size_;
     }
-} // namespace stormkit::ecs
+}
+} // namespace stormkit::core

@@ -409,7 +409,7 @@ namespace {
 
           { "entities.arena.bump_and_size",
             [] static noexcept {
-                ecs::arena a { 64 };
+                core::arena a { 64 };
                 EXPECTS(a.chunk_size() == 64);
                 EXPECTS(a.size() == 0);
 
@@ -422,7 +422,7 @@ namespace {
 
           { "entities.arena.lifo_deallocate",
             [] static noexcept {
-                ecs::arena a { 64 };
+                core::arena a { 64 };
 
                 auto* p1 = a.allocate(16);
                 auto* p2 = a.allocate(16);
@@ -436,7 +436,7 @@ namespace {
 
           { "entities.arena.multiple_chunks",
             [] static noexcept {
-                ecs::arena a { 32 };
+                core::arena a { 32 };
 
                 auto* p1 = a.allocate(24);
                 auto* p2 = a.allocate(24);
@@ -458,7 +458,7 @@ namespace {
 
           { "entities.arena.oversized_allocation",
             [] static noexcept {
-                ecs::arena a { 32 };
+                core::arena a { 32 };
 
                 auto* p = a.allocate(256);
                 EXPECTS(p != nullptr);
@@ -474,7 +474,7 @@ namespace {
 
           { "entities.arena.lifo_unaligned_sizes",
             [] static noexcept {
-                ecs::arena a { 64 };
+                core::arena a { 64 };
 
                 auto* p1 = a.allocate(12);
                 auto* p2 = a.allocate(12);
@@ -496,7 +496,7 @@ namespace {
 
           { "entities.arena.lifo_across_chunks",
             [] static noexcept {
-                ecs::arena a { 16 };
+                core::arena a { 16 };
 
                 auto* p1 = a.allocate(12);
                 auto* p2 = a.allocate(12);
@@ -516,7 +516,7 @@ namespace {
 
           { "entities.arena.over_aligned_after_partial_chunk",
             [] static noexcept {
-                ecs::arena a { 12 };
+                core::arena a { 12 };
 
                 auto* p1 = a.allocate(8);
                 auto* p2 = a.allocate(8, 16);
@@ -536,7 +536,7 @@ namespace {
 
           { "entities.arena.lower_alignment_after_over_aligned",
             [] static noexcept {
-                ecs::arena a { 64 };
+                core::arena a { 64 };
 
                 auto* p1 = a.allocate(16, 32);
                 EXPECTS(p1 != nullptr);
@@ -587,7 +587,7 @@ namespace {
 
           { "entities.arena.alignment",
             [] static noexcept {
-                ecs::arena a { 64 };
+                core::arena a { 64 };
 
                 (void)a.allocate(1);
                 auto* p = a.allocate(8, 16);
@@ -596,7 +596,7 @@ namespace {
 
           { "entities.arena.reset",
             [] static noexcept {
-                ecs::arena a { 64 };
+                core::arena a { 64 };
 
                 (void)a.allocate(16);
                 (void)a.allocate(16);
@@ -610,14 +610,14 @@ namespace {
 
           { "entities.arena.move",
             [] static noexcept {
-                ecs::arena a { 64 };
+                core::arena a { 64 };
                 (void)a.allocate(16);
 
-                ecs::arena b { std::move(a) };
+                core::arena b { std::move(a) };
                 EXPECTS(b.size() == 16);
                 EXPECTS(a.size() == 0);
 
-                ecs::arena c { 32 };
+                core::arena c { 32 };
                 c = std::move(b);
                 EXPECTS(c.size() == 16);
                 EXPECTS(b.size() == 0);

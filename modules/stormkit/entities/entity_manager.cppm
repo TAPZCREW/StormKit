@@ -15,7 +15,6 @@ import std;
 import stormkit.core;
 
 import :base;
-import :arena;
 import :meta;
 import :message;
 import :system;
@@ -107,7 +106,7 @@ export namespace stormkit::ecs {
             component_id          type;
             usize                 size;
             dynarray<entity>      entities;
-            arena                 data;
+            core::arena           data;
             dynarray<byte*>       slots;
             hash_map<entity, u32> slot_of;
             delete_cb             delete_func;

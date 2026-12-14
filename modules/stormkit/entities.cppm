@@ -5,7 +5,6 @@
 export module stormkit.entities;
 
 export import :base;
-export import :arena;
 export import :meta;
 export import :message;
 export import :system;
