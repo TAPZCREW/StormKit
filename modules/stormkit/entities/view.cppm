@@ -14,16 +14,21 @@ import stormkit.core;
 
 import :base;
 
+namespace cmeta = stormkit::core::meta;
+
 export namespace stormkit::ecs {
     template<typename T>
-    inline constexpr auto component_ref = [](byte* slot) -> T& { return *std::launder(reinterpret_cast<T*>(slot)); };
+    inline constexpr auto component_ref = [](byte* slot) static noexcept -> T& {
+        return *std::launder(reinterpret_cast<T*>(slot));
+    };
 
     template<typename T>
-    inline constexpr auto system_ref = [](system& sys) -> T& { return sys; };
+    inline constexpr auto system_ref = [](system& sys) static noexcept -> T& { return sys; };
 
     template<typename T>
-    using component_view = std::ranges::transform_view<array_view<byte* const>, decltype(component_ref<T>)>;
+    using component_view = std::ranges::transform_view<array_view<byte* const>,
+                                                       cmeta::remove_const_of<decltype(component_ref<T>)>>;
 
     template<typename T>
-    using system_view = std::ranges::transform_view<array_view<T>, decltype(system_ref<T>)>;
+    using system_view = std::ranges::transform_view<array_view<T>, cmeta::remove_const_of<decltype(system_ref<T>)>>;
 } // namespace stormkit::ecs
