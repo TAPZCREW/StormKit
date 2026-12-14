@@ -18,6 +18,8 @@ import std;
 
 import stormkit.core;
 
+namespace stdr = std::ranges;
+
 namespace stormkit::gpu {
     namespace {
         /////////////////////////////////////
@@ -40,7 +42,7 @@ namespace stormkit::gpu {
                 .flags         = 0,
                 .maxSets       = max_sets,
                 .poolSizeCount = as<u32>(vk_sizes.size()),
-                .pPoolSizes    = std::ranges::data(vk_sizes),
+                .pPoolSizes    = stdr::data(vk_sizes),
             };
 
             auto out = descriptor_pool_handle {};

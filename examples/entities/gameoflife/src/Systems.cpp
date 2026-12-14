@@ -11,13 +11,15 @@ import Components;
     #include "Systems.mpp"
 #endif
 
+namespace stdr = std::ranges;
+
 using namespace stormkit;
 
-UpdateBoardSystem::UpdateBoardSystem(stormkit::image::image&  board,
-                                     Renderer&                renderer,
-                                     entities::EntityManager& manager)
-    : entities::System { manager, 0, { PositionComponent::TYPE } }, m_board { &board },
-      m_renderer { &renderer }, m_last_update { Clock::now() } {
+UpdateBoardSystem::UpdateBoardSystem(stormkit::image::image& board, Renderer& renderer, entities::EntityManager& manager)
+    : entities::System { manager, 0, { PositionComponent::TYPE } },
+      m_board { &board },
+      m_renderer { &renderer },
+      m_last_update { Clock::now() } {
 }
 
 UpdateBoardSystem::~UpdateBoardSystem()                                               = default;
@@ -52,19 +54,16 @@ auto UpdateBoardSystem::update(stormkit::fsecond delta) -> void {
 
     constexpr auto CELL_COUNT = BOARD_SIZE * BOARD_SIZE;
 
-    auto cell_status = transform(range(CELL_COUNT), [](const auto i) {
-        return Cell { i % BOARD_SIZE, i / BOARD_SIZE };
-    });
+    auto cell_status = transform(range(CELL_COUNT), [](const auto i) { return Cell { i % BOARD_SIZE, i / BOARD_SIZE }; });
 
     for (const auto e : m_entities) {
         const auto& position = m_manager->getComponent<PositionComponent>(e);
 
-        auto it
-            = std::ranges::find_if(cell_status, [x = position.x, y = position.y](const auto& cell) {
-                  return cell.x == x && cell.y == y;
-              });
+        auto it = stdr::find_if(cell_status, [x = position.x, y = position.y](const auto& cell) {
+            return cell.x == x && cell.y == y;
+        });
 
-        if (it != std::ranges::cend(cell_status)) {
+        if (it != stdr::cend(cell_status)) {
             it->alive = true;
             it->e     = e;
 
@@ -79,24 +78,19 @@ auto UpdateBoardSystem::update(stormkit::fsecond delta) -> void {
                 cell_status[id].adjacent_alive_cells += 1;
             if (const auto id = x + BOARD_SIZE * (y + 1); id < CELL_COUNT && (y + 1) < BOARD_SIZE)
                 cell_status[id].adjacent_alive_cells += 1;
-            if (const auto id = (x - 1) + BOARD_SIZE * (y - 1);
-                id < CELL_COUNT && (x - 1) < BOARD_SIZE && (y - 1) < BOARD_SIZE)
+            if (const auto id = (x - 1) + BOARD_SIZE * (y - 1); id < CELL_COUNT && (x - 1) < BOARD_SIZE && (y - 1) < BOARD_SIZE)
                 cell_status[id].adjacent_alive_cells += 1;
-            if (const auto id = (x - 1) + BOARD_SIZE * (y + 1);
-                id < CELL_COUNT && (x - 1) < BOARD_SIZE && (y + 1) < BOARD_SIZE)
+            if (const auto id = (x - 1) + BOARD_SIZE * (y + 1); id < CELL_COUNT && (x - 1) < BOARD_SIZE && (y + 1) < BOARD_SIZE)
                 cell_status[id].adjacent_alive_cells += 1;
-            if (const auto id = (x + 1) + BOARD_SIZE * (y - 1);
-                id < CELL_COUNT && (x + 1) < BOARD_SIZE && (y - 1) < BOARD_SIZE)
+            if (const auto id = (x + 1) + BOARD_SIZE * (y - 1); id < CELL_COUNT && (x + 1) < BOARD_SIZE && (y - 1) < BOARD_SIZE)
                 cell_status[id].adjacent_alive_cells += 1;
-            if (const auto id = (x + 1) + BOARD_SIZE * (y + 1);
-                id < CELL_COUNT && (x + 1) < BOARD_SIZE && (y + 1) < BOARD_SIZE)
+            if (const auto id = (x + 1) + BOARD_SIZE * (y + 1); id < CELL_COUNT && (x + 1) < BOARD_SIZE && (y + 1) < BOARD_SIZE)
                 cell_status[id].adjacent_alive_cells += 1;
         }
     }
 
     for (const auto& cell : cell_status) {
-        const auto alive
-            = cell.adjacent_alive_cells == 3 || (cell.alive && cell.adjacent_alive_cells == 2);
+        const auto alive = cell.adjacent_alive_cells == 3 || (cell.alive && cell.adjacent_alive_cells == 2);
 
         if (alive && !m_manager->has_entity(cell.e)) {
             auto  e        = m_manager->make_entity();

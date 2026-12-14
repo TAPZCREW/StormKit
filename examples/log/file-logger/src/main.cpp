@@ -10,6 +10,8 @@ import stormkit;
 
 #include <stormkit/main/main_macro.hpp>
 
+namespace stdfs = std::filesystem;
+
 using namespace stormkit;
 
 struct Bar {
@@ -33,9 +35,9 @@ constexpr auto tag_invoke(format_as_fn<CharT>, const Foo& value, FormatContext& 
 }
 
 #if STORMKIT_COMPILER_IS_CL
-static const auto LOG_FILE = std::filesystem::path { L"log/log.txt" };
+static const auto LOG_FILE = stdfs::path { L"log/log.txt" };
 #else
-static const auto LOG_FILE = std::filesystem::path { "log/log.txt" };
+static const auto LOG_FILE = stdfs::path { "log/log.txt" };
 #endif
 
 ////////////////////////////////////////

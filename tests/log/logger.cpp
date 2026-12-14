@@ -14,19 +14,21 @@ import stormkit.test;
 
 using namespace stormkit;
 
+namespace stdfs = std::filesystem;
+
 namespace {
-    auto temp_log_file(string_view test_name) noexcept -> std::filesystem::path {
+    auto temp_log_file(string_view test_name) noexcept -> stdfs::path {
         const auto stamp
           = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-        return std::filesystem::temp_directory_path() / std::format("{}_{}.log", test_name, stamp);
+        return stdfs::temp_directory_path() / std::format("{}_{}.log", test_name, stamp);
     }
 
-    auto clean_log_file(const std::filesystem::path& path) noexcept -> void {
+    auto clean_log_file(const stdfs::path& path) noexcept -> void {
         std::error_code ec;
-        std::filesystem::remove(path, ec);
+        stdfs::remove(path, ec);
     }
 
-    auto read_log_file(const std::filesystem::path& path) noexcept -> string {
+    auto read_log_file(const stdfs::path& path) noexcept -> string {
         std::ifstream file { path };
         return { std::istreambuf_iterator<char> { file }, std::istreambuf_iterator<char> {} };
     }
@@ -86,7 +88,7 @@ namespace {
                 {
                     auto instance = log::logger::create_logger_instance(log::file_sink { file });
                     EXPECTS(log::logger::has_logger());
-                    EXPECTS(std::filesystem::exists(file));
+                    EXPECTS(stdfs::exists(file));
 
                     log::logger::ilog("hello {}", 42);
                     "FileMod"_module.ilog("module message");

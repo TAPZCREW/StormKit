@@ -17,6 +17,8 @@ import Constants;
     #include "Constants.mpp"
 #endif
 
+namespace stdr = std::ranges;
+
 using namespace stormkit;
 
 App::App() = default;
@@ -142,13 +144,13 @@ auto App::handleMouse(const stormkit::wsi::MouseButtonPushedEventData& event) ->
     const auto y = glm::floor(as<f32>(event.position.y) / cell_height);
 
     const auto cells = m_entities.entities_with_component<PositionComponent>();
-    const auto it    = std::ranges::find_if(cells, [&](const auto e) {
+    const auto it    = stdr::find_if(cells, [&](const auto e) {
         const auto& position = m_entities.getComponent<PositionComponent>(e);
 
         return position.x == x && position.y == y;
     });
 
-    if (it != std::ranges::cend(cells)) m_entities.destroy_entity(*it);
+    if (it != stdr::cend(cells)) m_entities.destroy_entity(*it);
     else
         createCell(x, y);
 }

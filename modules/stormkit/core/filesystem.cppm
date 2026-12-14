@@ -431,7 +431,7 @@ namespace stormkit { inline namespace core { namespace io {
             p = p.lexically_normal();
 
             auto native = p.string();
-            std::ranges::replace(native, '/', '\\');
+            stdr::replace(native, '/', '\\');
 
             if (native.starts_with(R"(\\?\\)")) return native;
             if (native.starts_with(R"(\\)")) return R"(\\?\UNC\)" + native.substr(2);

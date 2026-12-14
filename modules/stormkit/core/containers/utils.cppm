@@ -141,7 +141,7 @@ namespace stormkit { inline namespace core {
     constexpr auto filled_with(usize size, T value) noexcept -> Container<T> {
         auto out = Container<T> {};
         out.resize(size);
-        std::ranges::fill(out, value);
+        stdr::fill(out, value);
         return out;
     }
 
@@ -152,7 +152,7 @@ namespace stormkit { inline namespace core {
     constexpr auto filled_with(usize size) noexcept -> Container<decltype(Value)> {
         auto out = Container<decltype(Value)> {};
         out.resize(size);
-        std::ranges::fill(out, Value);
+        stdr::fill(out, Value);
         return out;
     }
 
@@ -163,7 +163,7 @@ namespace stormkit { inline namespace core {
     constexpr auto filled_with() noexcept -> Container<decltype(Value)> {
         auto out = Container<decltype(Value)> {};
         out.resize(N);
-        std::ranges::fill(out, Value);
+        stdr::fill(out, Value);
         return out;
     }
 
@@ -173,7 +173,7 @@ namespace stormkit { inline namespace core {
     STORMKIT_FORCE_INLINE
     constexpr auto filled_with(T value) noexcept -> array<T, N> {
         auto out = array<T, N> {};
-        std::ranges::fill(out, value);
+        stdr::fill(out, value);
         return out;
     }
 
@@ -183,7 +183,7 @@ namespace stormkit { inline namespace core {
     STORMKIT_FORCE_INLINE STORMKIT_CONST
     constexpr auto filled_with() noexcept -> array<decltype(Value), N> {
         auto out = array<decltype(Value), N> {};
-        std::ranges::fill(out, Value);
+        stdr::fill(out, Value);
         return out;
     }
 

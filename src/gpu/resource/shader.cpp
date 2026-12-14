@@ -18,6 +18,8 @@ import std;
 
 import stormkit.core;
 
+namespace stdfs = std::filesystem;
+
 namespace stormkit::gpu {
     namespace {
         /////////////////////////////////////
@@ -51,8 +53,8 @@ namespace stormkit::gpu {
 
         /////////////////////////////////////
         /////////////////////////////////////
-        auto read_shader_source(const std::filesystem::path& filepath) noexcept -> expected<dynarray<spirv_id>> {
-            expects(std::filesystem::is_regular_file(filepath), "the shader filepath is not a regular file");
+        auto read_shader_source(const stdfs::path& filepath) noexcept -> expected<dynarray<spirv_id>> {
+            expects(stdfs::is_regular_file(filepath), "the shader filepath is not a regular file");
 
             TryToTransform(bytes, io::readfile(filepath), [](const auto&) noexcept { return result::error_unknown; });
 
@@ -73,7 +75,7 @@ namespace stormkit::gpu {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto shader::create_from_file(view::device device, const std::filesystem::path& filepath, shader_stage_flag type) noexcept
+    auto shader::create_from_file(view::device device, const stdfs::path& filepath, shader_stage_flag type) noexcept
       -> expected<shader> {
         TryTo(source, read_shader_source(filepath));
 
@@ -103,7 +105,7 @@ namespace stormkit::gpu {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto shader::allocate_from_file(view::device device, const std::filesystem::path& filepath, shader_stage_flag type) noexcept
+    auto shader::allocate_from_file(view::device device, const stdfs::path& filepath, shader_stage_flag type) noexcept
       -> expected<heap_ptr<shader>> {
         TryTo(source, read_shader_source(filepath));
 

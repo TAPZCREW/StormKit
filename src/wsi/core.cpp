@@ -14,6 +14,8 @@ import stormkit.core;
 
 import :core;
 
+namespace stdr = std::ranges;
+
 namespace stormkit::wsi {
     namespace {
         constinit auto wm_hint = std::optional<window_manager> {};
@@ -22,9 +24,9 @@ namespace stormkit::wsi {
     /////////////////////////////////////
     /////////////////////////////////////
     auto parse_args(array_view<const string_view> args) noexcept -> void {
-        auto hint = std::ranges::find_if(args, [](auto&& v) { return v == "--x11" or v == "--wayland"; });
+        auto hint = stdr::find_if(args, [](auto&& v) { return v == "--x11" or v == "--wayland"; });
 
-        if (hint != std::ranges::cend(args)) {
+        if (hint != stdr::cend(args)) {
             if (*hint == "--x11") wm_hint = window_manager::x11;
             else if (*hint == "--wayland")
                 wm_hint = window_manager::wayland;

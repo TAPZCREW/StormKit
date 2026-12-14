@@ -18,6 +18,8 @@ import std;
 
 import stormkit.core;
 
+namespace stdr = std::ranges;
+
 namespace stormkit::gpu {
     /////////////////////////////////////
     /////////////////////////////////////
@@ -42,7 +44,7 @@ namespace stormkit::gpu {
             .flags           = 0,
             .renderPass      = render_pass.native_handle(),
             .attachmentCount = as<u32>(vk_attachments.size()),
-            .pAttachments    = std::ranges::data(vk_attachments),
+            .pAttachments    = stdr::data(vk_attachments),
             .width           = extent->width,
             .height          = extent->height,
             .layers          = 1u,
