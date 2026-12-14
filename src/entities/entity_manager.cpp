@@ -30,7 +30,27 @@ namespace stormkit::ecs {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto entity_manager::operator=(entity_manager&&) noexcept -> entity_manager& = default;
+    auto entity_manager::operator=(entity_manager&& other) noexcept -> entity_manager& {
+        if (this == &other) return *this;
+
+        for (auto& pool : components_)
+            if (pool.delete_func)
+                for (const auto ptr : pool.slots) pool.delete_func(ptr);
+
+        next_valid_entity_ = std::move(other.next_valid_entity_);
+        entities_          = std::move(other.entities_);
+        free_entities_     = std::move(other.free_entities_);
+        alive_entities_    = std::move(other.alive_entities_);
+        added_entities_    = std::move(other.added_entities_);
+        updated_entities_  = std::move(other.updated_entities_);
+        removed_entities_  = std::move(other.removed_entities_);
+        systems_           = std::move(other.systems_);
+        components_        = std::move(other.components_);
+        pool_of_type_      = std::move(other.pool_of_type_);
+        message_bus_       = std::move(other.message_bus_);
+
+        return *this;
+    }
 
     /////////////////////////////////////
     /////////////////////////////////////

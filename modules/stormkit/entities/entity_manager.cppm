@@ -93,8 +93,11 @@ export namespace stormkit::ecs {
 
         auto entity_count() const noexcept -> usize;
 
-        auto add_raw_component(entity entity, component_id type, array_view<const byte> component, delete_cb delete_func) noexcept
-          -> array_view<byte>;
+        auto add_raw_component(entity                 entity,
+                               component_id           type,
+                               array_view<const byte> component,
+                               delete_cb              delete_func,
+                               usize                  alignment = alignof(std::max_align_t)) noexcept -> array_view<byte>;
 
         template<class Self>
         auto get_raw_component(this Self& self, entity entity, component_id type) noexcept
@@ -345,7 +348,8 @@ namespace stormkit::ecs {
     auto entity_manager::add_raw_component(entity                 entity,
                                            component_id           type,
                                            array_view<const byte> component,
-                                           delete_cb              delete_func) noexcept -> array_view<byte> {
+                                           delete_cb              delete_func,
+                                           usize                  alignment) noexcept -> array_view<byte> {
         EXPECTS(has_entity(entity));
         EXPECTS(not has_component(entity, type));
 
@@ -364,7 +368,7 @@ namespace stormkit::ecs {
         ENSURES(pool.size == _size);
 
         const auto slot = as<u32>(std::size(pool.entities));
-        auto*      ptr  = pool.data.allocate(_size);
+        auto*      ptr  = pool.data.allocate(_size, alignment);
         pool.slots.emplace_back(ptr);
         pool.entities.emplace_back(entity);
         pool.slot_of.emplace(entity, slot);
