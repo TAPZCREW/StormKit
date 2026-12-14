@@ -155,7 +155,7 @@ extern "C" {
     #else
         #undef STORMKIT_CPPLIB_IS_LIBSTDCPP
         #define STORMKIT_CPPLIB_IS_LIBSTDCPP true
-        #define STORMKIT_CPPLIB              STORMKIT_CPPLIB_IS_LIBSTDCPP
+        #define STORMKIT_CPPLIB              STORMKIT_CPPLIB_LIBSTDCPP
     #endif
     #define STORMKIT_COMPILER STORMKIT_COMPILER_CLANG
 
@@ -176,9 +176,9 @@ extern "C" {
     #define STORMKIT_COMPILER         STORMKIT_COMPILER_CL
     #define STORMKIT_COMPILER_VERSION string { "cl " } + _MSC_VER
 
-    #undef STORMKIT_COMPILER_IS_MSSTL
-    #define STORMKIT_COMPILER_IS_MSSTL true
-    #define STORMKIT_CPPLIB            STORMKIT_CPPLIB_MSSTL
+    #undef STORMKIT_CPPLIB_IS_MSSTL
+    #define STORMKIT_CPPLIB_IS_MSSTL true
+    #define STORMKIT_CPPLIB          STORMKIT_CPPLIB_MSSTL
 
     #define STORMKIT_INTRINSIC    [[msvc::intrinsic]]
     #define STORMKIT_FORCE_INLINE [[msvc::forceinline]]
