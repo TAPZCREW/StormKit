@@ -135,7 +135,7 @@ namespace {
 
                 auto components = manager.components_of_type<position>();
                 EXPECTS(std::size(components) == 1);
-                components[0]->x = 20.0f;
+                for (auto& component : components) component.x = 20.0f;
                 EXPECTS(manager.get_component<position>(e).x == 20.0f);
 
                 const auto types = manager.components_types_of(e);
@@ -332,14 +332,20 @@ namespace {
 
                 auto components = manager.components_of_type<position>();
                 EXPECTS(std::size(components) == 3);
-                EXPECTS(components[0]->x == 1.0f);
-                EXPECTS(components[0]->y == 2.0f);
-                EXPECTS(components[1]->x == 3.0f);
-                EXPECTS(components[1]->y == 4.0f);
-                EXPECTS(components[2]->x == 5.0f);
-                EXPECTS(components[2]->y == 6.0f);
 
-                components[1]->x = 30.0f;
+                auto it = std::ranges::begin(components);
+                EXPECTS((*it).x == 1.0f);
+                EXPECTS((*it).y == 2.0f);
+                ++it;
+                EXPECTS((*it).x == 3.0f);
+                EXPECTS((*it).y == 4.0f);
+                ++it;
+                EXPECTS((*it).x == 5.0f);
+                EXPECTS((*it).y == 6.0f);
+
+                auto second = std::ranges::begin(components);
+                ++second;
+                (*second).x = 30.0f;
                 EXPECTS(manager.get_component<position>(e2).x == 30.0f);
             } },
 

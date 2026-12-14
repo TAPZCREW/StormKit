@@ -18,6 +18,7 @@ import :base;
 import :meta;
 import :message;
 import :system;
+import :view;
 
 namespace stdr = std::ranges;
 namespace stdv = std::views;
@@ -67,13 +68,11 @@ export namespace stormkit::ecs {
         auto get_component(this Self& self, entity entity, string_view) noexcept -> cmeta::forward_const_to<Self, T>&;
 
         template<meta::component_with_static_type T, class Self>
-        auto components_of_type(this Self& self) noexcept -> dynarray<core::ref_ptr<cmeta::forward_const_to<Self, T>>>;
+        auto components_of_type(this Self& self) noexcept -> component_view<cmeta::forward_const_to<Self, T>>;
         template<meta::is_component T, class Self>
-        auto components_of_type(this Self& self, component_id) noexcept
-          -> dynarray<core::ref_ptr<cmeta::forward_const_to<Self, T>>>;
+        auto components_of_type(this Self& self, component_id) noexcept -> component_view<cmeta::forward_const_to<Self, T>>;
         template<meta::is_component T, class Self>
-        auto components_of_type(this Self& self, string_view) noexcept
-          -> dynarray<core::ref_ptr<cmeta::forward_const_to<Self, T>>>;
+        auto components_of_type(this Self& self, string_view) noexcept -> component_view<cmeta::forward_const_to<Self, T>>;
 
         auto components_types_of(entity entity) const noexcept -> dynarray<component_id>;
 
@@ -84,7 +83,7 @@ export namespace stormkit::ecs {
         auto remove_system(string_view name) noexcept -> void;
 
         template<class Self>
-        auto systems(this Self& self) noexcept -> dynarray<core::ref_ptr<cmeta::forward_const_to<Self, system>>>;
+        auto systems(this Self& self) noexcept -> system_view<cmeta::forward_const_to<Self, system>>;
 
         template<class Self>
         auto get_system(this Self& self, string_view name) noexcept -> cmeta::forward_const_to<Self, system>&;
@@ -236,8 +235,7 @@ namespace stormkit::ecs {
     /////////////////////////////////////
     /////////////////////////////////////
     template<meta::component_with_static_type T, class Self>
-    auto entity_manager::components_of_type(this Self& self) noexcept
-      -> dynarray<core::ref_ptr<cmeta::forward_const_to<Self, T>>> {
+    auto entity_manager::components_of_type(this Self& self) noexcept -> component_view<cmeta::forward_const_to<Self, T>> {
         return self.template components_of_type<T>(T::type());
     }
 
@@ -245,26 +243,22 @@ namespace stormkit::ecs {
     /////////////////////////////////////
     template<meta::is_component T, class Self>
     auto entity_manager::components_of_type(this Self& self, component_id type) noexcept
-      -> dynarray<core::ref_ptr<cmeta::forward_const_to<Self, T>>> {
+      -> component_view<cmeta::forward_const_to<Self, T>> {
         const auto pool_it = self.pool_of_type_.find(type);
-        if (pool_it == self.pool_of_type_.end()) return {};
+        if (pool_it == self.pool_of_type_.end())
+            return stdv::transform(array_view<byte* const> {}, component_ref<cmeta::forward_const_to<Self, T>>);
 
         auto& pool = self.components_[pool_it->second];
 
-        auto out = dynarray<core::ref_ptr<cmeta::forward_const_to<Self, T>>> {};
-        out.reserve(std::size(pool.entities));
-
-        for (const auto i : stdv::iota(usize {}, std::size(pool.entities)))
-            out.emplace_back(*std::launder(reinterpret_cast<cmeta::forward_const_to<Self, T>*>(pool.slots[i])));
-
-        return out;
+        return stdv::transform(array_view<byte* const> { std::data(pool.slots), std::size(pool.slots) },
+                               component_ref<cmeta::forward_const_to<Self, T>>);
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     template<meta::is_component T, class Self>
     auto entity_manager::components_of_type(this Self& self, string_view name) noexcept
-      -> dynarray<core::ref_ptr<cmeta::forward_const_to<Self, T>>> {
+      -> component_view<cmeta::forward_const_to<Self, T>> {
         return self.template components_of_type<T>(as<component_id>(hash_of<hash32>(name)));
     }
 
@@ -322,13 +316,10 @@ namespace stormkit::ecs {
     /////////////////////////////////////
     /////////////////////////////////////
     template<class Self>
-    auto entity_manager::systems(this Self& self) noexcept -> dynarray<core::ref_ptr<cmeta::forward_const_to<Self, system>>> {
-        auto out = dynarray<core::ref_ptr<cmeta::forward_const_to<Self, system>>> {};
-        out.reserve(std::size(self.systems_));
-
-        for (auto& sys : self.systems_) out.emplace_back(sys);
-
-        return out;
+    auto entity_manager::systems(this Self& self) noexcept -> system_view<cmeta::forward_const_to<Self, system>> {
+        return stdv::transform(array_view<cmeta::forward_const_to<Self, system>> { std::data(self.systems_),
+                                                                                   std::size(self.systems_) },
+                               system_ref<cmeta::forward_const_to<Self, system>>);
     }
 
     /////////////////////////////////////

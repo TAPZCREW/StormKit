@@ -9,3 +9,4 @@ export import :meta;
 export import :message;
 export import :system;
 export import :entity_manager;
+export import :view;
