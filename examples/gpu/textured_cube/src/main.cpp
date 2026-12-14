@@ -13,17 +13,8 @@ import gpu_app;
 #include <stormkit/core/try_expected.hpp>
 #include <stormkit/main/main_macro.hpp>
 
-#ifndef SHADER_DIR
-static constexpr auto SHADER_DIR = "../share/stormkit/shaders/";
-#endif
-
-#ifndef RESOURCE_DIR
-static constexpr auto RESOURCE_DIR = "../share/stormkit/";
-#endif
-
-namespace stdc  = std::chrono;
-namespace stdr  = std::ranges;
-namespace stdfs = std::filesystem;
+namespace stdc = std::chrono;
+namespace stdr = std::ranges;
 
 using clock = stdc::high_resolution_clock;
 
@@ -77,8 +68,16 @@ struct ViewerData {
 };
 
 namespace {
-    const auto shader_path  = stdfs::path { SHADER_DIR } / "textured_cube.spv";
-    const auto texture_path = stdfs::path { RESOURCE_DIR } / "textures/cube.png";
+    constexpr u8 shader_spv_embedded[] = {
+#embed TEXTURECUBE_SPIRV
+    };
+
+    constexpr u8 texture_png_embedded[] = {
+#embed TEXTURECUBE_TEXTURE
+    };
+
+    constexpr auto shader_spv  = into<array>(as_bytes, shader_spv_embedded);
+    auto           texture_png = view_of(as_bytes, texture_png_embedded);
 
     constexpr auto vertices = std::array<Vertex, 36> {
         Vertex { { -1.f, -1.f, -1.f }, { 2.f / 3.f, 3.f / 4.f } }, // -X side
@@ -155,12 +154,12 @@ class Application: public base::Application {
 
         // load shaders
         TryInAssert(m_vertex_shader,
-                    gpu::shader::create_from_file(*m_device, shader_path, gpu::shader_stage_flag::vertex),
-                    std::format("Failed to load vertex shader {}!", shader_path.string()));
+                    gpu::shader::create_from_bytes(*m_device, view_of(shader_spv), gpu::shader_stage_flag::vertex),
+                    "Failed to create vertex shader!");
 
         TryInAssert(m_fragment_shader,
-                    gpu::shader::create_from_file(*m_device, shader_path, gpu::shader_stage_flag::fragment),
-                    std::format("Failed to load fragment shader {}!", shader_path.string()));
+                    gpu::shader::create_from_bytes(*m_device, view_of(shader_spv), gpu::shader_stage_flag::fragment),
+                    "Failed to create fragment shader!");
 
         TryInAssert(m_descriptor_set_layout,
                     gpu::descriptor_set_layout::create(*m_device, layout_bindings),
@@ -244,8 +243,7 @@ class Application: public base::Application {
 
         // load texture
         auto texture_data = image::image {};
-        TryAssert(texture_data.load_from_file(texture_path),
-                  std::format("Failed to load texture file {}!", texture_path.string()));
+        TryAssert(texture_data.load_from_memory(texture_png), "Failed to load texture!");
 
         TryInAssert(m_texture,
                     gpu::image::create(*m_device,

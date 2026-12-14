@@ -2,44 +2,54 @@
 // This file is subject to the license terms in the LICENSE file
 // found in the top-level of this distribution
 
+module;
+
+#include <stormkit/core/contract_macro.hpp>
+
 module stormkit.entities;
 
 import std;
 
 import stormkit.core;
 
-namespace stormkit::entities {
+import :message;
+
+namespace stormkit::ecs {
     /////////////////////////////////////
     /////////////////////////////////////
-    MessageBus::MessageBus() = default;
+    message_bus::message_bus() = default;
 
     /////////////////////////////////////
     /////////////////////////////////////
-    MessageBus::~MessageBus() = default;
+    message_bus::~message_bus() = default;
 
     /////////////////////////////////////
     /////////////////////////////////////
-    MessageBus::MessageBus(MessageBus&&) = default;
+    message_bus::message_bus(message_bus&&) = default;
 
     /////////////////////////////////////
     /////////////////////////////////////
-    MessageBus& MessageBus::operator=(MessageBus&&) = default;
+    auto message_bus::operator=(message_bus&&) -> message_bus& = default;
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto MessageBus::push(Message&& message) -> void {
-        m_messages.emplace(std::move(message));
+    auto message_bus::push(message&& msg) -> void {
+        messages_.emplace(std::move(msg));
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto MessageBus::top() const -> const Message& {
-        return m_messages.front();
+    auto message_bus::top() const -> const message& {
+        EXPECTS(not empty());
+
+        return messages_.front();
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto MessageBus::pop() -> void {
-        m_messages.pop();
+    auto message_bus::pop() -> void {
+        EXPECTS(not empty());
+
+        messages_.pop();
     }
-} // namespace stormkit::entities
+} // namespace stormkit::ecs

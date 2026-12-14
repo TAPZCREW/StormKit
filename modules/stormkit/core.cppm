@@ -6,6 +6,7 @@ export module stormkit.core;
 
 import std.compat;
 
+export import stormkit.core.arena;
 export import stormkit.core.at_scope_exit;
 export import stormkit.core.byte;
 export import stormkit.core.color;

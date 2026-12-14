@@ -10,12 +10,7 @@ import gpu_app;
 #include <stormkit/core/try_expected.hpp>
 #include <stormkit/main/main_macro.hpp>
 
-#ifndef SHADER_DIR
-static constexpr auto SHADER_DIR = "../share/stormkit/shaders/";
-#endif
-
-namespace stdr  = std::ranges;
-namespace stdfs = std::filesystem;
+namespace stdr = std::ranges;
 
 using namespace std::literals;
 using namespace stormkit;
@@ -35,7 +30,12 @@ struct SwapchainImageResource {
 
 namespace {
     constexpr auto buffering_count = 2_u32;
-    const auto     shader_path     = stdfs::path { SHADER_DIR } / "triangle.spv";
+
+    constexpr u8 shader_spv_embedded[] = {
+#embed TRIANGLE_SPIRV
+    };
+
+    constexpr auto shader_spv = into<array>(as_bytes, shader_spv_embedded);
 } // namespace
 
 class Application: public base::Application {
@@ -43,12 +43,12 @@ class Application: public base::Application {
     auto init_example() {
         // load shaders
         TryInAssert(m_vertex_shader,
-                    gpu::shader::create_from_file(*m_device, shader_path, gpu::shader_stage_flag::vertex),
-                    std::format("Failed to load vertex shader {}!", shader_path.string()));
+                    gpu::shader::create_from_bytes(*m_device, view_of(shader_spv), gpu::shader_stage_flag::vertex),
+                    "Failed to create vertex shader!");
 
         TryInAssert(m_fragment_shader,
-                    gpu::shader::create_from_file(*m_device, shader_path, gpu::shader_stage_flag::fragment),
-                    std::format("Failed to load fragment shader {}!", shader_path.string()));
+                    gpu::shader::create_from_bytes(*m_device, view_of(shader_spv), gpu::shader_stage_flag::fragment),
+                    "Failed to create fragment shader!");
 
         TryInAssert(m_pipeline_layout,
                     gpu::pipeline_layout::create(*m_device, gpu::raster_pipeline_layout {}),
