@@ -42,11 +42,11 @@ export namespace stormkit::ecs {
 
       private:
         struct chunk {
-            std::unique_ptr<byte[]> raw;
-            byte*                   memory    = nullptr;
-            usize                   alignment = alignof(std::max_align_t);
-            usize                   capacity  = 0;
-            usize                   used      = 0;
+            heap_ptr<byte[]> raw;
+            byte*            memory    = nullptr;
+            usize            alignment = alignof(std::max_align_t);
+            usize            capacity  = 0;
+            usize            used      = 0;
         };
 
         dynarray<chunk> chunks_;
@@ -115,7 +115,7 @@ namespace stormkit::ecs {
         const auto chunk_alignment = std::max(alignof(std::max_align_t), alignment);
         const auto padded          = (size + chunk_alignment - 1) / chunk_alignment * chunk_alignment;
         const auto capacity        = std::max(chunk_size_, padded);
-        auto       raw             = std::make_unique_for_overwrite<byte[]>(capacity + chunk_alignment);
+        auto       raw             = heap_ptr<byte[]> { new byte[capacity + chunk_alignment] };
         auto*      memory          = reinterpret_cast<byte*>((reinterpret_cast<std::uintptr_t>(raw.get()) + chunk_alignment - 1)
                                                              / chunk_alignment
                                                              * chunk_alignment);
