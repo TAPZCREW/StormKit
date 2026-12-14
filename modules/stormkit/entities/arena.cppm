@@ -49,9 +49,9 @@ export namespace stormkit::ecs {
             usize                   used      = 0;
         };
 
-        dynarray<chunk> m_chunks;
-        usize           m_chunk_size = default_chunk_size;
-        usize           m_size       = 0;
+        dynarray<chunk> chunks_;
+        usize           chunk_size_ = default_chunk_size;
+        usize           size_       = 0;
     };
 } // namespace stormkit::ecs
 
@@ -66,7 +66,7 @@ namespace stormkit::ecs {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    inline arena::arena(usize chunk_size) noexcept : m_chunk_size { chunk_size == 0 ? default_chunk_size : chunk_size } {
+    inline arena::arena(usize chunk_size) noexcept : chunk_size_ { chunk_size == 0 ? default_chunk_size : chunk_size } {
     }
 
     /////////////////////////////////////
@@ -76,8 +76,8 @@ namespace stormkit::ecs {
     /////////////////////////////////////
     /////////////////////////////////////
     inline arena::arena(arena&& other) noexcept
-        : m_chunks { std::move(other.m_chunks) }, m_chunk_size { other.m_chunk_size }, m_size { other.m_size } {
-        other.m_size = 0;
+        : chunks_ { std::move(other.chunks_) }, chunk_size_ { other.chunk_size_ }, size_ { other.size_ } {
+        other.size_ = 0;
     }
 
     /////////////////////////////////////
@@ -85,10 +85,10 @@ namespace stormkit::ecs {
     inline auto arena::operator=(arena&& other) noexcept -> arena& {
         if (this != &other) {
             reset();
-            m_chunks     = std::move(other.m_chunks);
-            m_chunk_size = other.m_chunk_size;
-            m_size       = other.m_size;
-            other.m_size = 0;
+            chunks_     = std::move(other.chunks_);
+            chunk_size_ = other.chunk_size_;
+            size_       = other.size_;
+            other.size_ = 0;
         }
         return *this;
     }
@@ -99,14 +99,14 @@ namespace stormkit::ecs {
         EXPECTS(alignment > 0);
         EXPECTS((alignment & (alignment - 1)) == 0);
 
-        if (not std::empty(m_chunks)) {
-            auto& last = m_chunks.back();
+        if (not std::empty(chunks_)) {
+            auto& last = chunks_.back();
             if (alignment <= last.alignment) {
                 const auto padded = (size + last.alignment - 1) / last.alignment * last.alignment;
                 if (padded <= last.capacity - last.used) {
                     const auto start = last.used;
                     last.used += padded;
-                    m_size += size;
+                    size_ += size;
                     return last.memory + start;
                 }
             }
@@ -114,26 +114,26 @@ namespace stormkit::ecs {
 
         const auto chunk_alignment = std::max(alignof(std::max_align_t), alignment);
         const auto padded          = (size + chunk_alignment - 1) / chunk_alignment * chunk_alignment;
-        const auto capacity        = std::max(m_chunk_size, padded);
+        const auto capacity        = std::max(chunk_size_, padded);
         auto       raw             = std::make_unique_for_overwrite<byte[]>(capacity + chunk_alignment);
         auto*      memory          = reinterpret_cast<byte*>((reinterpret_cast<std::uintptr_t>(raw.get()) + chunk_alignment - 1)
                                                              / chunk_alignment
                                                              * chunk_alignment);
 
-        m_chunks.emplace_back(chunk { std::move(raw), memory, chunk_alignment, capacity, 0 });
+        chunks_.emplace_back(chunk { std::move(raw), memory, chunk_alignment, capacity, 0 });
 
-        auto& last = m_chunks.back();
+        auto& last = chunks_.back();
         last.used  = padded;
-        m_size += size;
+        size_ += size;
         return last.memory;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     inline auto arena::deallocate(byte* ptr, usize size) noexcept -> bool {
-        if (std::empty(m_chunks)) return false;
+        if (std::empty(chunks_)) return false;
 
-        auto& last = m_chunks.back();
+        auto& last = chunks_.back();
 
         auto* base = last.memory;
         if (ptr < base or ptr >= base + last.capacity) return false;
@@ -145,9 +145,9 @@ namespace stormkit::ecs {
         if (padded != last.used - start) return false;
 
         last.used = start;
-        m_size -= size;
+        size_ -= size;
 
-        while (m_chunks.size() > 1 and m_chunks.back().used == 0) m_chunks.pop_back();
+        while (chunks_.size() > 1 and chunks_.back().used == 0) chunks_.pop_back();
 
         return true;
     }
@@ -155,19 +155,19 @@ namespace stormkit::ecs {
     /////////////////////////////////////
     /////////////////////////////////////
     inline auto arena::reset() noexcept -> void {
-        m_chunks.clear();
-        m_size = 0;
+        chunks_.clear();
+        size_ = 0;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     inline auto arena::size() const noexcept -> usize {
-        return m_size;
+        return size_;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     inline auto arena::chunk_size() const noexcept -> usize {
-        return m_chunk_size;
+        return chunk_size_;
     }
 } // namespace stormkit::ecs

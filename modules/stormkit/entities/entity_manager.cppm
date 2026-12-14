@@ -119,23 +119,23 @@ export namespace stormkit::ecs {
         auto remove_from_systems(entity e) noexcept -> void;
         auto get_needed_entities(system& sys) noexcept -> void;
 
-        entity m_next_valid_entity = 1;
+        entity next_valid_entity_ = 1;
 
-        dynarray<entity> m_entities;
+        dynarray<entity> entities_;
 
-        dynarray<entity> m_free_entities;
+        dynarray<entity> free_entities_;
 
-        hash_set<entity> m_alive_entities;
-        hash_set<entity> m_added_entities;
-        hash_set<entity> m_updated_entities;
-        hash_set<entity> m_removed_entities;
+        hash_set<entity> alive_entities_;
+        hash_set<entity> added_entities_;
+        hash_set<entity> updated_entities_;
+        hash_set<entity> removed_entities_;
 
-        dynarray<system> m_systems;
+        dynarray<system> systems_;
 
-        component_store             m_components;
-        hash_map<component_id, u32> m_pool_of_type;
+        component_store             components_;
+        hash_map<component_id, u32> pool_of_type_;
 
-        message_bus m_message_bus;
+        message_bus message_bus_;
     };
 } // namespace stormkit::ecs
 
@@ -184,25 +184,25 @@ namespace stormkit::ecs {
     inline auto entity_manager::has_component(entity entity, component_id type) const noexcept -> bool {
         EXPECTS(entity != invalid_entity);
 
-        const auto pool_it = m_pool_of_type.find(type);
-        if (pool_it == m_pool_of_type.end()) return false;
+        const auto pool_it = pool_of_type_.find(type);
+        if (pool_it == pool_of_type_.end()) return false;
 
-        return m_components[pool_it->second].slot_of.contains(entity);
+        return components_[pool_it->second].slot_of.contains(entity);
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     inline auto entity_manager::entities() const noexcept -> const dynarray<entity>& {
-        return m_entities;
+        return entities_;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     inline auto entity_manager::entities_with_component(component_id type) const noexcept -> dynarray<entity> {
-        const auto pool_it = m_pool_of_type.find(type);
-        if (pool_it == m_pool_of_type.end()) return {};
+        const auto pool_it = pool_of_type_.find(type);
+        if (pool_it == pool_of_type_.end()) return {};
 
-        return m_components[pool_it->second].entities;
+        return components_[pool_it->second].entities;
     }
 
     /////////////////////////////////////
@@ -247,10 +247,10 @@ namespace stormkit::ecs {
     template<meta::is_component T, class Self>
     auto entity_manager::components_of_type(this Self& self, component_id type) noexcept
       -> dynarray<core::ref_ptr<cmeta::forward_const_to<Self, T>>> {
-        const auto pool_it = self.m_pool_of_type.find(type);
-        if (pool_it == self.m_pool_of_type.end()) return {};
+        const auto pool_it = self.pool_of_type_.find(type);
+        if (pool_it == self.pool_of_type_.end()) return {};
 
-        auto& pool = self.m_components[pool_it->second];
+        auto& pool = self.components_[pool_it->second];
 
         auto out = dynarray<core::ref_ptr<cmeta::forward_const_to<Self, T>>> {};
         out.reserve(std::size(pool.entities));
@@ -275,7 +275,7 @@ namespace stormkit::ecs {
         EXPECTS(has_entity(entity));
 
         auto out = dynarray<component_id> {};
-        for (const auto& pool : m_components)
+        for (const auto& pool : components_)
             if (pool.slot_of.contains(entity)) out.emplace_back(pool.type);
 
         return out;
@@ -301,7 +301,7 @@ namespace stormkit::ecs {
     /////////////////////////////////////
     inline auto entity_manager::add_system(string name, system::component_ids types, system::closures&& closures) noexcept
       -> system& {
-        auto& sys = m_systems.emplace_back(std::move(name), std::move(types), std::move(closures));
+        auto& sys = systems_.emplace_back(std::move(name), std::move(types), std::move(closures));
 
         get_needed_entities(sys);
 
@@ -311,13 +311,13 @@ namespace stormkit::ecs {
     /////////////////////////////////////
     /////////////////////////////////////
     inline auto entity_manager::has_system(string_view name) const noexcept -> bool {
-        return stdr::any_of(m_systems, [name](const auto& sys) noexcept { return sys.name() == name; });
+        return stdr::any_of(systems_, [name](const auto& sys) noexcept { return sys.name() == name; });
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     inline auto entity_manager::remove_system(string_view name) noexcept -> void {
-        std::erase_if(m_systems, [name](const auto& sys) noexcept { return name == sys.name(); });
+        std::erase_if(systems_, [name](const auto& sys) noexcept { return name == sys.name(); });
     }
 
     /////////////////////////////////////
@@ -325,9 +325,9 @@ namespace stormkit::ecs {
     template<class Self>
     auto entity_manager::systems(this Self& self) noexcept -> dynarray<core::ref_ptr<cmeta::forward_const_to<Self, system>>> {
         auto out = dynarray<core::ref_ptr<cmeta::forward_const_to<Self, system>>> {};
-        out.reserve(std::size(self.m_systems));
+        out.reserve(std::size(self.systems_));
 
-        for (auto& sys : self.m_systems) out.emplace_back(sys);
+        for (auto& sys : self.systems_) out.emplace_back(sys);
 
         return out;
     }
@@ -338,8 +338,8 @@ namespace stormkit::ecs {
     auto entity_manager::get_system(this Self& self, string_view name) noexcept -> cmeta::forward_const_to<Self, system>& {
         EXPECTS(self.has_system(name));
 
-        const auto it = stdr::find_if(self.m_systems, [name](const auto& sys) noexcept { return sys.name() == name; });
-        ENSURES(it != stdr::cend(self.m_systems));
+        const auto it = stdr::find_if(self.systems_, [name](const auto& sys) noexcept { return sys.name() == name; });
+        ENSURES(it != stdr::cend(self.systems_));
 
         return *it;
     }
@@ -347,7 +347,7 @@ namespace stormkit::ecs {
     /////////////////////////////////////
     /////////////////////////////////////
     inline auto entity_manager::entity_count() const noexcept -> usize {
-        return std::size(m_entities);
+        return std::size(entities_);
     }
 
     /////////////////////////////////////
@@ -362,13 +362,13 @@ namespace stormkit::ecs {
         const auto _size = stdr::size(component);
 
         auto& pool = [&]() noexcept -> component_pool& {
-            const auto it = m_pool_of_type.find(type);
-            if (it != m_pool_of_type.end()) return m_components[it->second];
+            const auto it = pool_of_type_.find(type);
+            if (it != pool_of_type_.end()) return components_[it->second];
 
-            const auto index = as<u32>(std::size(m_components));
-            m_pool_of_type.emplace(type, index);
-            m_components.emplace_back(component_pool { type, _size, {}, {}, {}, {}, std::move(delete_func) });
-            return m_components.back();
+            const auto index = as<u32>(std::size(components_));
+            pool_of_type_.emplace(type, index);
+            components_.emplace_back(component_pool { type, _size, {}, {}, {}, {}, std::move(delete_func) });
+            return components_.back();
         }();
 
         ENSURES(pool.size == _size);
@@ -382,7 +382,7 @@ namespace stormkit::ecs {
         auto _component = array_view<byte> { ptr, _size };
         stdr::copy(component, stdr::begin(_component));
 
-        m_updated_entities.emplace(entity);
+        updated_entities_.emplace(entity);
 
         return _component;
     }
@@ -395,10 +395,10 @@ namespace stormkit::ecs {
         EXPECTS(self.has_entity(entity));
         EXPECTS(self.has_component(entity, type));
 
-        const auto pool_it = self.m_pool_of_type.find(type);
-        ENSURES(pool_it != self.m_pool_of_type.end());
+        const auto pool_it = self.pool_of_type_.find(type);
+        ENSURES(pool_it != self.pool_of_type_.end());
 
-        auto&      pool = self.m_components[pool_it->second];
+        auto&      pool = self.components_[pool_it->second];
         const auto slot = pool.slot_of.at(entity);
 
         return { pool.slots[slot], pool.size };

@@ -57,13 +57,13 @@ export namespace stormkit::ecs {
 
         auto on_message_received(entity_manager&, const message&) noexcept -> void;
 
-        string m_name;
+        string name_;
 
-        component_ids m_types;
+        component_ids types_;
 
-        closures m_closures;
+        closures closures_;
 
-        dynarray<entity> m_entities;
+        dynarray<entity> entities_;
 
         friend class entity_manager;
     };
@@ -77,18 +77,18 @@ namespace stormkit::ecs {
     /////////////////////////////////////
     /////////////////////////////////////
     inline auto system::name() const noexcept -> const string& {
-        return m_name;
+        return name_;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     inline auto system::components_used() const noexcept -> const component_ids& {
-        return m_types;
+        return types_;
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     inline auto system::clear_entities() noexcept -> void {
-        m_entities.clear();
+        entities_.clear();
     }
 } // namespace stormkit::ecs

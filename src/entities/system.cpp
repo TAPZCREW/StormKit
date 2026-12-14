@@ -21,7 +21,7 @@ namespace stormkit::ecs {
     /////////////////////////////////////
     /////////////////////////////////////
     system::system(string name, component_ids components, closures&& closures) noexcept
-        : m_name { std::move(name) }, m_types { std::move(components) }, m_closures { std::move(closures) } {
+        : name_ { std::move(name) }, types_ { std::move(components) }, closures_ { std::move(closures) } {
     }
 
     /////////////////////////////////////
@@ -41,7 +41,7 @@ namespace stormkit::ecs {
     auto system::add_entity(entity e) noexcept -> void {
         EXPECTS(e != invalid_entity);
 
-        if (not stdr::contains(m_entities, e)) m_entities.emplace_back(e);
+        if (not stdr::contains(entities_, e)) entities_.emplace_back(e);
     }
 
     /////////////////////////////////////
@@ -49,30 +49,30 @@ namespace stormkit::ecs {
     auto system::remove_entity(entity e) noexcept -> void {
         EXPECTS(e != invalid_entity);
 
-        std::erase_if(m_entities, [e](const auto candidate) noexcept { return candidate == e; });
+        std::erase_if(entities_, [e](const auto candidate) noexcept { return candidate == e; });
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     auto system::pre_update(entity_manager& manager) noexcept -> void {
-        m_closures.pre_update(manager, m_entities);
+        closures_.pre_update(manager, entities_);
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     auto system::update(entity_manager& manager, fsecond delta) noexcept -> void {
-        m_closures.update(manager, delta, m_entities);
+        closures_.update(manager, delta, entities_);
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     auto system::post_update(entity_manager& manager) noexcept -> void {
-        m_closures.post_update(manager, m_entities);
+        closures_.post_update(manager, entities_);
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     auto system::on_message_received(entity_manager& manager, const message& msg) noexcept -> void {
-        m_closures.on_message_received(manager, msg, m_entities);
+        closures_.on_message_received(manager, msg, entities_);
     }
 } // namespace stormkit::ecs

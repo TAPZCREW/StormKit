@@ -34,7 +34,7 @@ namespace stormkit::ecs {
     /////////////////////////////////////
     /////////////////////////////////////
     auto message_bus::push(message&& msg) -> void {
-        m_messages.emplace(std::move(msg));
+        messages_.emplace(std::move(msg));
     }
 
     /////////////////////////////////////
@@ -42,7 +42,7 @@ namespace stormkit::ecs {
     auto message_bus::top() const -> const message& {
         EXPECTS(not empty());
 
-        return m_messages.front();
+        return messages_.front();
     }
 
     /////////////////////////////////////
@@ -50,6 +50,6 @@ namespace stormkit::ecs {
     auto message_bus::pop() -> void {
         EXPECTS(not empty());
 
-        m_messages.pop();
+        messages_.pop();
     }
 } // namespace stormkit::ecs

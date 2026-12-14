@@ -40,17 +40,17 @@ namespace stormkit::ecs {
     /////////////////////////////////////
     auto entity_manager::make_entity() noexcept -> entity {
         const auto e = [this]() noexcept -> entity {
-            if (stdr::empty(m_free_entities)) return m_next_valid_entity++;
+            if (stdr::empty(free_entities_)) return next_valid_entity_++;
 
-            const auto entity = m_free_entities.back();
-            m_free_entities.pop_back();
+            const auto entity = free_entities_.back();
+            free_entities_.pop_back();
             return entity;
         }();
 
-        m_alive_entities.emplace(e);
-        m_added_entities.emplace(e);
-        m_updated_entities.emplace(e);
-        m_message_bus.push(message { added_entity_message_id, { e } });
+        alive_entities_.emplace(e);
+        added_entities_.emplace(e);
+        updated_entities_.emplace(e);
+        message_bus_.push(message { added_entity_message_id, { e } });
 
         return e;
     }
@@ -61,17 +61,17 @@ namespace stormkit::ecs {
         EXPECTS(e != invalid_entity);
 
         if (has_entity(e)) {
-            m_removed_entities.emplace(e);
-            m_message_bus.push(message { removed_entity_message_id, { e } });
+            removed_entities_.emplace(e);
+            message_bus_.push(message { removed_entity_message_id, { e } });
         }
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     auto entity_manager::destroy_all_entities() noexcept -> void {
-        for (const auto e : m_alive_entities) {
-            m_removed_entities.emplace(e);
-            m_message_bus.push(message { removed_entity_message_id, { e } });
+        for (const auto e : alive_entities_) {
+            removed_entities_.emplace(e);
+            message_bus_.push(message { removed_entity_message_id, { e } });
         }
     }
 
@@ -80,7 +80,7 @@ namespace stormkit::ecs {
     auto entity_manager::has_entity(entity e) const noexcept -> bool {
         EXPECTS(e != invalid_entity);
 
-        return m_alive_entities.contains(e);
+        return alive_entities_.contains(e);
     }
 
     /////////////////////////////////////
@@ -89,7 +89,7 @@ namespace stormkit::ecs {
         EXPECTS(has_entity(entity));
         EXPECTS(has_component(entity, type));
 
-        auto&      pool = m_components[m_pool_of_type.at(type)];
+        auto&      pool = components_[pool_of_type_.at(type)];
         const auto slot = pool.slot_of.at(entity);
 
         auto* ptr = pool.slots[slot];
@@ -108,15 +108,15 @@ namespace stormkit::ecs {
         ENSURES(pool.data.deallocate(pool.slots.back(), pool.size));
         pool.slots.pop_back();
 
-        m_updated_entities.emplace(entity);
+        updated_entities_.emplace(entity);
     }
 
     /////////////////////////////////////
     /////////////////////////////////////
     auto entity_manager::flush() noexcept -> void {
-        if (not stdr::empty(m_removed_entities)) {
-            if (stdr::empty(m_added_entities) and stdr::size(m_removed_entities) == stdr::size(m_entities)) {
-                for (auto& pool : m_components) {
+        if (not stdr::empty(removed_entities_)) {
+            if (stdr::empty(added_entities_) and stdr::size(removed_entities_) == stdr::size(entities_)) {
+                for (auto& pool : components_) {
                     if (pool.delete_func)
                         for (const auto ptr : pool.slots) pool.delete_func(ptr);
 
@@ -126,41 +126,41 @@ namespace stormkit::ecs {
                     pool.slot_of.clear();
                 }
 
-                for (auto& sys : m_systems) sys.clear_entities();
+                for (auto& sys : systems_) sys.clear_entities();
 
-                merge(m_free_entities, m_entities);
-                m_entities.clear();
-                m_alive_entities.clear();
+                merge(free_entities_, entities_);
+                entities_.clear();
+                alive_entities_.clear();
             } else {
-                for (const auto e : m_removed_entities) {
+                for (const auto e : removed_entities_) {
                     const auto types = components_types_of(e);
 
                     for (const auto type : types) destroy_component(e, type);
 
                     remove_from_systems(e);
 
-                    m_alive_entities.erase(e);
-                    m_free_entities.emplace_back(e);
+                    alive_entities_.erase(e);
+                    free_entities_.emplace_back(e);
                 }
 
-                std::erase_if(m_entities, [this](const auto e) noexcept { return m_removed_entities.contains(e); });
+                std::erase_if(entities_, [this](const auto e) noexcept { return removed_entities_.contains(e); });
             }
         }
 
-        for (const auto e : m_added_entities)
-            if (not m_removed_entities.contains(e)) m_entities.emplace_back(e);
+        for (const auto e : added_entities_)
+            if (not removed_entities_.contains(e)) entities_.emplace_back(e);
 
-        m_added_entities.clear();
-        m_removed_entities.clear();
+        added_entities_.clear();
+        removed_entities_.clear();
 
-        for (const auto e : m_updated_entities)
+        for (const auto e : updated_entities_)
             if (has_entity(e)) purpose_to_systems(e);
 
-        m_updated_entities.clear();
+        updated_entities_.clear();
 
-        while (not m_message_bus.empty()) {
-            for (auto& sys : m_systems) sys.on_message_received(*this, m_message_bus.top());
-            m_message_bus.pop();
+        while (not message_bus_.empty()) {
+            for (auto& sys : systems_) sys.on_message_received(*this, message_bus_.top());
+            message_bus_.pop();
         }
     }
 
@@ -169,9 +169,9 @@ namespace stormkit::ecs {
     auto entity_manager::step(fsecond delta) noexcept -> void {
         flush();
 
-        for (auto& sys : m_systems) sys.pre_update(*this);
-        for (auto& sys : m_systems) sys.update(*this, delta);
-        for (auto& sys : m_systems) sys.post_update(*this);
+        for (auto& sys : systems_) sys.pre_update(*this);
+        for (auto& sys : systems_) sys.update(*this, delta);
+        for (auto& sys : systems_) sys.post_update(*this);
     }
 
     /////////////////////////////////////
@@ -181,7 +181,7 @@ namespace stormkit::ecs {
 
         if (not has_entity(e)) return;
 
-        for (auto& sys : m_systems) {
+        for (auto& sys : systems_) {
             auto matches = true;
             for (const auto type : sys.components_used())
                 if (not has_component(e, type)) {
@@ -200,7 +200,7 @@ namespace stormkit::ecs {
     auto entity_manager::remove_from_systems(entity e) noexcept -> void {
         EXPECTS(e != invalid_entity);
 
-        for (auto& sys : m_systems) sys.remove_entity(e);
+        for (auto& sys : systems_) sys.remove_entity(e);
     }
 
     /////////////////////////////////////

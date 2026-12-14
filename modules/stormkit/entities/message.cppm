@@ -43,7 +43,7 @@ export namespace stormkit::ecs {
         auto empty() const noexcept -> bool;
 
       private:
-        std::queue<message> m_messages;
+        std::queue<message> messages_;
     };
 } // namespace stormkit::ecs
 
@@ -55,6 +55,6 @@ namespace stormkit::ecs {
     /////////////////////////////////////
     /////////////////////////////////////
     inline auto message_bus::empty() const noexcept -> bool {
-        return m_messages.empty();
+        return messages_.empty();
     }
 } // namespace stormkit::ecs
