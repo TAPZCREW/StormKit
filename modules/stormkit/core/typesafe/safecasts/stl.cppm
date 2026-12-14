@@ -169,14 +169,16 @@ export namespace stormkit { inline namespace core {
 
     template<stdr::contiguous_range From>
     [[nodiscard]]
-    constexpr auto tag_invoke(meta::tag<mutable_view_of>, as_bytes_type, From& value) noexcept
-      -> array_view<byte, meta::details::get_byte_extent_value_of<From, meta::details::get_constexpr_size<From>()>()>
+    constexpr auto tag_invoke(meta::tag<mutable_view_of>, as_bytes_type, From& value) noexcept -> array_view<
+      byte,
+      meta::details::get_byte_extent_value_of<meta::range_value_type<From>, meta::details::get_constexpr_size<From>()>()>
         requires(/*not meta::std_span<From> and */ not meta::constant_range<From>);
 
     template<stdr::contiguous_range From>
     [[nodiscard]]
-    constexpr auto tag_invoke(meta::tag<view_of>, as_bytes_type, const From& value) noexcept
-      -> array_view<const byte, meta::details::get_byte_extent_value_of<From, meta::details::get_constexpr_size<From>()>()>;
+    constexpr auto tag_invoke(meta::tag<view_of>, as_bytes_type, const From& value) noexcept -> array_view<
+      const byte,
+      meta::details::get_byte_extent_value_of<meta::range_value_type<From>, meta::details::get_constexpr_size<From>()>()>;
 
     // view_of(as_bytes, value);
     template<meta::standard_layout From>
@@ -494,11 +496,14 @@ namespace stormkit { inline namespace core {
     /////////////////////////////////////
     template<stdr::contiguous_range From>
     STORMKIT_FORCE_INLINE
-    constexpr auto tag_invoke(meta::tag<mutable_view_of>, as_bytes_type, From& value) noexcept
-      -> array_view<byte, meta::details::get_byte_extent_value_of<From, meta::details::get_constexpr_size<From>()>()>
+    constexpr auto tag_invoke(meta::tag<mutable_view_of>, as_bytes_type, From& value) noexcept -> array_view<
+      byte,
+      meta::details::get_byte_extent_value_of<meta::range_value_type<From>, meta::details::get_constexpr_size<From>()>()>
         requires(/*not meta::std_span<From> and */ not meta::constant_range<From>)
     {
-        return array_view<byte, meta::details::get_byte_extent_value_of<From, meta::details::get_constexpr_size<From>()>()> {
+        return array_view<
+          byte,
+          meta::details::get_byte_extent_value_of<meta::range_value_type<From>, meta::details::get_constexpr_size<From>()>()> {
             static_cast<byte*>(static_cast<void*>(stdr::data(value))),
             sizeof(meta::range_value_type<From>) * stdr::size(value)
         };
@@ -508,10 +513,12 @@ namespace stormkit { inline namespace core {
     /////////////////////////////////////
     template<stdr::contiguous_range From>
     STORMKIT_FORCE_INLINE
-    constexpr auto tag_invoke(meta::tag<view_of>, as_bytes_type, const From& value) noexcept
-      -> array_view<const byte, meta::details::get_byte_extent_value_of<From, meta::details::get_constexpr_size<From>()>()> {
-        return array_view<const byte,
-                          meta::details::get_byte_extent_value_of<From, meta::details::get_constexpr_size<From>()>()> {
+    constexpr auto tag_invoke(meta::tag<view_of>, as_bytes_type, const From& value) noexcept -> array_view<
+      const byte,
+      meta::details::get_byte_extent_value_of<meta::range_value_type<From>, meta::details::get_constexpr_size<From>()>()> {
+        return array_view<
+          const byte,
+          meta::details::get_byte_extent_value_of<meta::range_value_type<From>, meta::details::get_constexpr_size<From>()>()> {
             static_cast<const byte*>(static_cast<const void*>(stdr::data(value))),
             sizeof(meta::range_value_type<From>) * stdr::size(value)
         };
