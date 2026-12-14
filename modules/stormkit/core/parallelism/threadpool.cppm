@@ -91,12 +91,14 @@ export namespace stormkit { inline namespace core {
         std::queue<task>            tasks_;
     };
 
-    template<meta::plain::apply_to<std::ranges::input_range>                     Range,
-             std::invocable<meta::range_value_type<meta::to_plain_type<Range>>&> F>
+    template<typename Range, typename F>
+        requires(std::ranges::input_range<meta::to_plain_type<Range>>
+                 and std::invocable<F&, meta::range_value_type<meta::to_plain_type<Range>>&>)
     auto parallel_for(thread_pool& pool, Range&& range, F&& f) noexcept -> void;
 
-    template<meta::plain::apply_to<std::ranges::input_range>                     Range,
-             std::invocable<meta::range_value_type<meta::to_plain_type<Range>>&> F>
+    template<typename Range, typename F>
+        requires(std::ranges::input_range<meta::to_plain_type<Range>>
+                 and std::invocable<F&, meta::range_value_type<meta::to_plain_type<Range>>&>)
     auto parallel_for_async(thread_pool& pool, Range& range, F&& f) noexcept -> dynarray<std::future<void>>;
 }} // namespace stormkit::core
 
@@ -193,8 +195,9 @@ namespace stormkit { inline namespace core {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<meta::plain::apply_to<std::ranges::input_range>                     Range,
-             std::invocable<meta::range_value_type<meta::to_plain_type<Range>>&> F>
+    template<typename Range, typename F>
+        requires(std::ranges::input_range<meta::to_plain_type<Range>>
+                 and std::invocable<F&, meta::range_value_type<meta::to_plain_type<Range>>&>)
     inline auto parallel_for(thread_pool& pool, Range&& range, F&& f) noexcept -> void {
         auto futures = parallel_for_async(pool, range, std::forward<F>(f));
         wait_all(futures);
@@ -202,8 +205,9 @@ namespace stormkit { inline namespace core {
 
     ////////////////////////////////////////
     ////////////////////////////////////////
-    template<meta::plain::apply_to<std::ranges::input_range>                     Range,
-             std::invocable<meta::range_value_type<meta::to_plain_type<Range>>&> F>
+    template<typename Range, typename F>
+        requires(std::ranges::input_range<meta::to_plain_type<Range>>
+                 and std::invocable<F&, meta::range_value_type<meta::to_plain_type<Range>>&>)
     inline auto parallel_for_async(thread_pool& pool, Range& range, F&& f) noexcept -> dynarray<std::future<void>> {
         const auto size        = stdr::size(range);
         const auto chunk_size  = size / pool.worker_count();

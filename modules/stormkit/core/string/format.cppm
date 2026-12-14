@@ -66,7 +66,7 @@ export namespace stormkit { inline namespace core {
 
         namespace plain {
             template<typename T, typename CharT>
-            concept has_format_as = apply_to<T, meta::has_format_as, CharT>;
+            concept has_format_as = meta::has_format_as<meta::to_plain_type<T>, meta::to_plain_type<CharT>>;
         }
     } // namespace meta
 
