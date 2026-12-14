@@ -13,6 +13,7 @@ import std;
 import stormkit.core;
 
 namespace stdr = std::ranges;
+namespace stdv = std::views;
 
 namespace stormkit::log {
     namespace {
@@ -70,7 +71,7 @@ namespace stormkit::log {
     auto logger::write(severity severity, const module& module, string_view string) noexcept -> void {
         const auto lock = std::unique_lock(mutex_);
 
-        for (auto [index, s] : sinks_ | std::views::enumerate) {
+        for (auto [index, s] : sinks_ | stdv::enumerate) {
             if (index < 64 and not has_flag_bit(sink_mask_, sink_mask { 1 } << index)) continue;
             s.write(severity, module, string);
         }

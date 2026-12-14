@@ -13,6 +13,9 @@ import stormkit.test;
 
 using namespace stormkit;
 
+namespace stdr  = std::ranges;
+namespace stdfs = std::filesystem;
+
 namespace {
     auto _ = test::test_suite {
         "image.image",
@@ -56,7 +59,7 @@ namespace {
                 EXPECTS(img.faces() == 1u);
                 EXPECTS(img.mip_levels() == 1u);
                 EXPECTS(img.size() == 24u);
-                EXPECTS(std::ranges::all_of(img.data(), [](const auto b) noexcept { return b == byte { 0u }; }));
+                EXPECTS(stdr::all_of(img.data(), [](const auto b) noexcept { return b == byte { 0u }; }));
             } },
           { "image.pixel",
             [] static noexcept {
@@ -80,7 +83,7 @@ namespace {
                 EXPECTS(by_id[3] == byte { 255u });
 
                 const auto untouched = img.pixel(0u);
-                EXPECTS(std::ranges::all_of(untouched, [](const auto b) noexcept { return b == byte { 0u }; }));
+                EXPECTS(stdr::all_of(untouched, [](const auto b) noexcept { return b == byte { 0u }; }));
             } },
           { "image.convert_to",
             [] static noexcept {
@@ -121,7 +124,7 @@ namespace {
                 const auto same = img.convert_to(image::image_format::rgba8_unorm);
                 EXPECTS(same.format() == image::image_format::rgba8_unorm);
                 EXPECTS(same.size() == img.size());
-                EXPECTS(std::ranges::equal(same.data(), img.data()));
+                EXPECTS(stdr::equal(same.data(), img.data()));
             } },
           { "image.flip_x",
             [] static noexcept {
@@ -141,7 +144,7 @@ namespace {
                 EXPECTS(flipped.pixel(1u)[1] == byte { 2u });
 
                 const auto twice = flipped.flip_x();
-                EXPECTS(std::ranges::equal(twice.data(), img.data()));
+                EXPECTS(stdr::equal(twice.data(), img.data()));
             } },
           { "image.flip_y",
             [] static noexcept {
@@ -209,17 +212,17 @@ namespace {
                 EXPECTS(loaded.channel_count() == 4u);
                 EXPECTS(loaded.bytes_per_channel() == 1u);
                 EXPECTS(loaded.size() == img.size());
-                EXPECTS(std::ranges::equal(loaded.data(), img.data()));
+                EXPECTS(stdr::equal(loaded.data(), img.data()));
             } },
           { "image.load_from_file.invalid_format",
             [] static noexcept {
                 const auto stamp = std::chrono::duration_cast<
                                      std::chrono::nanoseconds>(std::chrono::system_clock::now().time_since_epoch())
                                      .count();
-                const auto dir   = std::filesystem::temp_directory_path() / std::format("stormkit_image_tests_{}", stamp);
+                const auto dir   = stdfs::temp_directory_path() / std::format("stormkit_image_tests_{}", stamp);
                 const auto path  = dir / "not_an_image.xyz";
 
-                std::filesystem::create_directories(dir);
+                stdfs::create_directories(dir);
                 {
                     std::ofstream file { path, std::ios::binary };
                     file << "this is definitely not an image";
@@ -230,7 +233,7 @@ namespace {
                 EXPECTS(not res.has_value());
 
                 std::error_code ec;
-                std::filesystem::remove_all(dir, ec);
+                stdfs::remove_all(dir, ec);
             } },
           }
     };

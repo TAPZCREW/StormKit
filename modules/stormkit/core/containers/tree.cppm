@@ -292,7 +292,7 @@ namespace stormkit { inline namespace core {
 
         // check if parent is real node
         if (parent_index != tree_node::invalid_index) {
-            auto& parent_node = *(std::ranges::begin(tree_) + parent_index);
+            auto& parent_node = *(stdr::begin(tree_) + parent_index);
 
             // new node is first child
             if (parent_node.first_child() == tree_node::invalid_index) parent_node.set_first_child(index);
@@ -408,7 +408,7 @@ namespace stormkit { inline namespace core {
     template<typename tree_nodeClass>
     STORMKIT_FORCE_INLINE
     inline auto tree<tree_nodeClass>::begin() noexcept {
-        return std::ranges::begin(tree_);
+        return stdr::begin(tree_);
     }
 
     ////////////////////////////////////////
@@ -432,7 +432,7 @@ namespace stormkit { inline namespace core {
     template<typename tree_nodeClass>
     STORMKIT_FORCE_INLINE
     inline auto tree<tree_nodeClass>::end() noexcept {
-        return std::ranges::end(tree_);
+        return stdr::end(tree_);
     }
 
     ////////////////////////////////////////

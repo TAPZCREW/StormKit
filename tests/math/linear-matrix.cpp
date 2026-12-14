@@ -17,6 +17,8 @@ using namespace std::literals;
 using stormkit::math::col;
 using stormkit::math::row;
 
+namespace stdv = std::views;
+
 namespace {
     auto _ = test::test_suite {
         "core.math.linear.matrix",
@@ -281,8 +283,8 @@ namespace {
                         EXPECTS(std::abs(math::determinant(m) - 1.f) < 1e-4f);
 
                         const auto gram = math::mul(m, math::transpose(m));
-                        for (auto i : std::views::iota(0u, 4u)) {
-                            for (auto j : std::views::iota(0u, 4u)) {
+                        for (auto i : stdv::iota(0u, 4u)) {
+                            for (auto j : stdv::iota(0u, 4u)) {
                                 const auto expected = (i == j) ? 1.f : 0.f;
                                 EXPECTS(std::abs(gram[i, j] - expected) < 1e-4f);
                             }

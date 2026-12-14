@@ -22,7 +22,8 @@ import stormkit.gpu.resource;
 
 import :descriptors;
 
-namespace stdr = std::ranges;
+namespace stdr  = std::ranges;
+namespace stdfs = std::filesystem;
 
 namespace cmeta    = stormkit::core::meta;
 namespace cmonadic = stormkit::core::monadic;
@@ -252,31 +253,31 @@ namespace stormkit::gpu {
         class STORMKIT_GPU_API pipeline_cache: public owned<pipeline_cache_trait> {
           public:
             [[nodiscard]]
-            static auto create_from_file(view::device                 device,
-                                         view::physical_device        physical_device,
-                                         const std::filesystem::path& filepath) noexcept -> expected<pipeline_cache>;
+            static auto create_from_file(view::device          device,
+                                         view::physical_device physical_device,
+                                         const stdfs::path&    filepath) noexcept -> expected<pipeline_cache>;
 
             [[nodiscard]]
-            static auto allocate_from_file(view::device                 device,
-                                           view::physical_device        physical_device,
-                                           const std::filesystem::path& filepath) noexcept -> expected<heap_ptr<pipeline_cache>>;
+            static auto allocate_from_file(view::device          device,
+                                           view::physical_device physical_device,
+                                           const stdfs::path&    filepath) noexcept -> expected<heap_ptr<pipeline_cache>>;
 
             auto save_cache() noexcept -> expected<void>;
 
             [[nodiscard]]
-            auto path() const noexcept -> const std::filesystem::path&;
+            auto path() const noexcept -> const stdfs::path&;
 
           private:
-            static auto do_create(view::device                 device,
-                                  view::physical_device        physical_device,
-                                  const std::filesystem::path& filepath) noexcept -> expected<pipeline_cache_handle>;
+            static auto do_create(view::device          device,
+                                  view::physical_device physical_device,
+                                  const stdfs::path&    filepath) noexcept -> expected<pipeline_cache_handle>;
 
             pipeline_cache(pipeline_cache_handle handle) noexcept;
 
             STORMKIT_PRIVATE_ALLOCATABLE;
 
-            std::filesystem::path m_path;
-            physical_device_info  m_device_info;
+            stdfs::path          m_path;
+            physical_device_info m_device_info;
         };
 
         [[nodiscard]]

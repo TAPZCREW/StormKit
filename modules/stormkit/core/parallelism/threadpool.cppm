@@ -19,6 +19,9 @@ import stormkit.core.types;
 import stormkit.core.typesafe;
 import stormkit.core.parallelism.threadutils;
 
+namespace stdr = std::ranges;
+namespace stdv = std::views;
+
 export namespace stormkit { inline namespace core {
     inline constexpr struct no_future_type {
     } no_future = {};
@@ -92,12 +95,12 @@ export namespace stormkit { inline namespace core {
     };
 
     template<typename Range, typename F>
-        requires(std::ranges::input_range<meta::to_plain_type<Range>>
+        requires(stdr::input_range<meta::to_plain_type<Range>>
                  and std::invocable<F&, meta::range_value_type<meta::to_plain_type<Range>>&>)
     auto parallel_for(thread_pool& pool, Range&& range, F&& f) noexcept -> void;
 
     template<typename Range, typename F>
-        requires(std::ranges::input_range<meta::to_plain_type<Range>>
+        requires(stdr::input_range<meta::to_plain_type<Range>>
                  and std::invocable<F&, meta::range_value_type<meta::to_plain_type<Range>>&>)
     auto parallel_for_async(thread_pool& pool, Range& range, F&& f) noexcept -> dynarray<std::future<void>>;
 }} // namespace stormkit::core
@@ -105,9 +108,6 @@ export namespace stormkit { inline namespace core {
 ////////////////////////////////////////////////////////////////////
 ///                      IMPLEMENTATION                          ///
 ////////////////////////////////////////////////////////////////////
-
-namespace stdr = std::ranges;
-namespace stdv = std::views;
 
 namespace stormkit { inline namespace core {
     /////////////////////////////////////
@@ -196,7 +196,7 @@ namespace stormkit { inline namespace core {
     ////////////////////////////////////////
     ////////////////////////////////////////
     template<typename Range, typename F>
-        requires(std::ranges::input_range<meta::to_plain_type<Range>>
+        requires(stdr::input_range<meta::to_plain_type<Range>>
                  and std::invocable<F&, meta::range_value_type<meta::to_plain_type<Range>>&>)
     inline auto parallel_for(thread_pool& pool, Range&& range, F&& f) noexcept -> void {
         auto futures = parallel_for_async(pool, range, std::forward<F>(f));
@@ -206,7 +206,7 @@ namespace stormkit { inline namespace core {
     ////////////////////////////////////////
     ////////////////////////////////////////
     template<typename Range, typename F>
-        requires(std::ranges::input_range<meta::to_plain_type<Range>>
+        requires(stdr::input_range<meta::to_plain_type<Range>>
                  and std::invocable<F&, meta::range_value_type<meta::to_plain_type<Range>>&>)
     inline auto parallel_for_async(thread_pool& pool, Range& range, F&& f) noexcept -> dynarray<std::future<void>> {
         const auto size        = stdr::size(range);

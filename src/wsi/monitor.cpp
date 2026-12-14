@@ -33,6 +33,8 @@ namespace impl = stormkit::wsi::ios;
     #error "OS not supported !"
 #endif
 
+namespace stdr = std::ranges;
+
 using namespace std::literals;
 
 namespace stormkit::wsi {
@@ -46,7 +48,7 @@ namespace stormkit::wsi {
     /////////////////////////////////////
     auto get_primary_monitor() noexcept -> core::system_result<std::reference_wrapper<const monitor>> {
         TryTo(monitors, get_monitors());
-        const auto primary = std::ranges::find_if(monitors, [](const auto& monitor) static noexcept {
+        const auto primary = stdr::find_if(monitors, [](const auto& monitor) static noexcept {
             return has_flag_bit(monitor.flags, monitor::flag::primary);
         });
         if (primary == monitors.end()) return std::unexpected { core::error_code::from_stderrc(std::errc::no_such_device) };

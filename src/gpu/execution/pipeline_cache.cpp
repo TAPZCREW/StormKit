@@ -64,9 +64,9 @@ namespace stormkit::gpu {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto pipeline_cache::do_create(view::device                 device,
-                                   view::physical_device        physical_device,
-                                   const std::filesystem::path& filepath) noexcept -> expected<pipeline_cache_handle> {
+    auto pipeline_cache::do_create(view::device          device,
+                                   view::physical_device physical_device,
+                                   const stdfs::path&    filepath) noexcept -> expected<pipeline_cache_handle> {
         const auto element = device.handle();
         const auto info    = physical_device.info();
 
@@ -122,9 +122,9 @@ namespace stormkit::gpu {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto pipeline_cache::create_from_file(view::device                 device,
-                                          view::physical_device        physical_device,
-                                          const std::filesystem::path& filepath) noexcept -> expected<pipeline_cache> {
+    auto pipeline_cache::create_from_file(view::device          device,
+                                          view::physical_device physical_device,
+                                          const stdfs::path&    filepath) noexcept -> expected<pipeline_cache> {
         TryTo(handle, do_create(device, physical_device, filepath));
 
         auto out          = pipeline_cache { std::move(handle) };
@@ -136,10 +136,9 @@ namespace stormkit::gpu {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto pipeline_cache::allocate_from_file(view::device                 device,
-                                            view::physical_device        physical_device,
-                                            const std::filesystem::path& filepath) noexcept
-      -> expected<heap_ptr<pipeline_cache>> {
+    auto pipeline_cache::allocate_from_file(view::device          device,
+                                            view::physical_device physical_device,
+                                            const stdfs::path&    filepath) noexcept -> expected<heap_ptr<pipeline_cache>> {
         TryTo(handle, do_create(device, physical_device, filepath));
 
         auto out           = allocate_unsafe<pipeline_cache>(std::move(handle));
@@ -192,7 +191,7 @@ namespace stormkit::gpu {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    auto pipeline_cache::path() const noexcept -> const std::filesystem::path& {
+    auto pipeline_cache::path() const noexcept -> const stdfs::path& {
         return m_path;
     }
 } // namespace stormkit::gpu

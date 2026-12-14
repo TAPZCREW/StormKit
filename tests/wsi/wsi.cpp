@@ -14,6 +14,8 @@ import stormkit.wsi;
 
 using namespace stormkit;
 
+namespace stdr = std::ranges;
+
 namespace {
     auto _ = test::test_suite {
         "wsi.wsi",
@@ -122,7 +124,7 @@ namespace {
 
                 const std::string_view prefix = "[monitor name: test_monitor, flags: monitor::flag::none";
                 const auto             str    = std::format("{}", m);
-                EXPECTS(std::ranges::starts_with(str, prefix));
+                EXPECTS(stdr::starts_with(str, prefix));
                 EXPECTS(str.contains("scale_factor: 2"));
             } },
           { "wsi.wm.platform",

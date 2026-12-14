@@ -19,6 +19,8 @@ import std;
 import stormkit.core;
 import stormkit.gpu.core;
 
+namespace stdfs = std::filesystem;
+
 namespace cmeta = stormkit::core::meta;
 
 namespace stormkit::gpu {
@@ -43,9 +45,8 @@ namespace stormkit::gpu {
         class STORMKIT_GPU_API shader: public owned<shader_trait> {
           public:
             [[nodiscard]]
-            static auto create_from_file(view::device                 device,
-                                         const std::filesystem::path& filepath,
-                                         shader_stage_flag            type) noexcept -> expected<shader>;
+            static auto create_from_file(view::device device, const stdfs::path& filepath, shader_stage_flag type) noexcept
+              -> expected<shader>;
 
             [[nodiscard]]
             static auto create_from_bytes(view::device device, array_view<const std::byte> data, shader_stage_flag type) noexcept
@@ -56,9 +57,8 @@ namespace stormkit::gpu {
               -> expected<shader>;
 
             [[nodiscard]]
-            static auto allocate_from_file(view::device                 device,
-                                           const std::filesystem::path& filepath,
-                                           shader_stage_flag            type) noexcept -> expected<heap_ptr<shader>>;
+            static auto allocate_from_file(view::device device, const stdfs::path& filepath, shader_stage_flag type) noexcept
+              -> expected<heap_ptr<shader>>;
 
             [[nodiscard]]
             static auto allocate_from_bytes(view::device                device,
