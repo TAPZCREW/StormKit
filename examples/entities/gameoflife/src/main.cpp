@@ -10,12 +10,7 @@ import gpu_app;
 #include <stormkit/core/try_expected.hpp>
 #include <stormkit/main/main_macro.hpp>
 
-#ifndef SHADER_DIR
-static constexpr auto SHADER_DIR = "../share/stormkit/shaders/";
-#endif
-
-namespace stdr  = std::ranges;
-namespace stdfs = std::filesystem;
+namespace stdr = std::ranges;
 
 using namespace std::literals;
 using namespace stormkit;
@@ -24,7 +19,12 @@ using namespace stormkit::literals;
 namespace {
     constexpr auto board_size      = 100_u32;
     constexpr auto buffering_count = 2_u32;
-    const auto     shader_path     = stdfs::path { SHADER_DIR } / "gameoflife.spv";
+
+    constexpr u8 shader_spv_embedded[] = {
+#embed GAMEOFLIFE_SPIRV
+    };
+
+    constexpr auto shader_spv = into<array>(as_bytes, shader_spv_embedded);
 } // namespace
 
 struct cell_position {
@@ -149,12 +149,12 @@ class Application: public base::Application {
     auto init_example() {
         // load shaders
         TryInAssert(vertex_shader_,
-                    gpu::shader::create_from_file(*m_device, shader_path, gpu::shader_stage_flag::vertex),
-                    std::format("Failed to load vertex shader {}!", shader_path.string()));
+                    gpu::shader::create_from_bytes(*m_device, view_of(shader_spv), gpu::shader_stage_flag::vertex),
+                    "Failed to create vertex shader!");
 
         TryInAssert(fragment_shader_,
-                    gpu::shader::create_from_file(*m_device, shader_path, gpu::shader_stage_flag::fragment),
-                    std::format("Failed to load fragment shader {}!", shader_path.string()));
+                    gpu::shader::create_from_bytes(*m_device, view_of(shader_spv), gpu::shader_stage_flag::fragment),
+                    "Failed to create fragment shader!");
 
         // descriptor set layout: one storage buffer at binding 0
         const auto layout_bindings = std::to_array<gpu::descriptor_set_layout_binding>({
