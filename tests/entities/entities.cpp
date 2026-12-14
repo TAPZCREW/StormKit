@@ -35,6 +35,12 @@ namespace {
         }
     };
 
+    struct owned_component {
+        dynarray<u32> data;
+
+        static constexpr auto type() noexcept -> ecs::component_id { return 3; }
+    };
+
     struct counter_system {
         usize update_count = 0;
         usize last_count   = 0;
@@ -196,6 +202,33 @@ namespace {
 
                 manager.destroy_component(e, "named");
                 EXPECTS(not manager.has_component(e, "named"));
+            } },
+
+          { "entities.components.owned_component_relocate",
+            [] static noexcept {
+                ecs::entity_manager manager;
+                const auto          e1 = manager.make_entity();
+                const auto          e2 = manager.make_entity();
+                manager.flush();
+
+                manager.add_component(e1,
+                                      owned_component {
+                                        { 1, 2, 3 } });
+                manager.add_component(e2,
+                                      owned_component {
+                                        { 4, 5, 6 } });
+
+                EXPECTS(std::size(manager.get_component<owned_component>(e1).data) == 3);
+                EXPECTS(manager.get_component<owned_component>(e2).data[2] == 6);
+
+                manager.destroy_component(e1, owned_component::type());
+
+                EXPECTS(not manager.has_component<owned_component>(e1));
+                EXPECTS(manager.has_component<owned_component>(e2));
+
+                auto& relocated = manager.get_component<owned_component>(e2);
+                EXPECTS(std::size(relocated.data) == 3);
+                EXPECTS(relocated.data[0] == 4 and relocated.data[1] == 5 and relocated.data[2] == 6);
             } },
 
           { "entities.systems.update_and_remove",

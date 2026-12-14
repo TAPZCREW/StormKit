@@ -28,7 +28,8 @@ namespace cmeta = stormkit::core::meta;
 export namespace stormkit::ecs {
     class STORMKIT_ENTITIES_API entity_manager {
       public:
-        using delete_cb = std23::move_only_function<void(byte*)>;
+        using delete_cb   = std23::move_only_function<void(byte*)>;
+        using relocate_cb = std23::move_only_function<void(byte*, byte*)>;
 
         entity_manager() noexcept;
         ~entity_manager() noexcept;
@@ -112,6 +113,7 @@ export namespace stormkit::ecs {
             dynarray<byte*>       slots;
             hash_map<entity, u32> slot_of;
             delete_cb             delete_func;
+            relocate_cb           relocate_func;
         };
 
         using component_store = dynarray<component_pool>;
@@ -119,6 +121,9 @@ export namespace stormkit::ecs {
         auto purpose_to_systems(entity e) noexcept -> void;
         auto remove_from_systems(entity e) noexcept -> void;
         auto get_needed_entities(system& sys) noexcept -> void;
+
+        auto pool_for(component_id type, usize size, delete_cb delete_func) noexcept -> component_pool&;
+        auto emplace_component(component_pool& pool, entity entity, usize size, usize alignment) noexcept -> byte*;
 
         entity next_valid_entity_ = 1;
 
@@ -151,14 +156,23 @@ namespace stormkit::ecs {
     auto entity_manager::add_component(entity entity, T&& component) noexcept -> cmeta::to_plain_type<T>& {
         using PureT = cmeta::to_plain_type<T>;
 
-        auto _component = add_raw_component(entity,
-                                            component.type(),
-                                            std::bit_cast<array<byte, sizeof(T)>>(std::forward<T>(component)),
-                                            [](auto ptr) static noexcept {
-                                                std::launder(reinterpret_cast<PureT*>(ptr))->~PureT();
-                                            });
+        EXPECTS(has_entity(entity));
+        EXPECTS(not has_component(entity, component.type()));
 
-        return *std::launder(reinterpret_cast<PureT*>(stdr::data(_component)));
+        auto& pool         = pool_for(component.type(), sizeof(PureT), [](auto ptr) static noexcept {
+            std::launder(reinterpret_cast<PureT*>(ptr))->~PureT();
+        });
+        pool.relocate_func = [](byte* dst, byte* src) static noexcept {
+            std::construct_at(std::launder(reinterpret_cast<PureT*>(dst)),
+                              std::move(*std::launder(reinterpret_cast<PureT*>(src))));
+        };
+
+        auto* ptr = emplace_component(pool, entity, sizeof(PureT), alignof(PureT));
+        auto* obj = std::construct_at(std::launder(reinterpret_cast<PureT*>(ptr)), std::forward<T>(component));
+
+        updated_entities_.emplace(entity);
+
+        return *obj;
     }
 
     /////////////////////////////////////
@@ -355,23 +369,11 @@ namespace stormkit::ecs {
 
         const auto _size = stdr::size(component);
 
-        auto& pool = [&]() noexcept -> component_pool& {
-            const auto it = pool_of_type_.find(type);
-            if (it != pool_of_type_.end()) return components_[it->second];
-
-            const auto index = as<u32>(std::size(components_));
-            pool_of_type_.emplace(type, index);
-            components_.emplace_back(component_pool { type, _size, {}, {}, {}, {}, std::move(delete_func) });
-            return components_.back();
-        }();
+        auto& pool = pool_for(type, _size, std::move(delete_func));
 
         ENSURES(pool.size == _size);
 
-        const auto slot = as<u32>(std::size(pool.entities));
-        auto*      ptr  = pool.data.allocate(_size, alignment);
-        pool.slots.emplace_back(ptr);
-        pool.entities.emplace_back(entity);
-        pool.slot_of.emplace(entity, slot);
+        auto* ptr = emplace_component(pool, entity, _size, alignment);
 
         auto _component = array_view<byte> { ptr, _size };
         stdr::copy(component, stdr::begin(_component));

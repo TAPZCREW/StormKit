@@ -54,7 +54,11 @@ namespace stormkit::ecs {
 
     /////////////////////////////////////
     /////////////////////////////////////
-    entity_manager::~entity_manager() noexcept = default;
+    entity_manager::~entity_manager() noexcept {
+        for (auto& pool : components_)
+            if (pool.delete_func)
+                for (const auto ptr : pool.slots) pool.delete_func(ptr);
+    }
 
     /////////////////////////////////////
     /////////////////////////////////////
@@ -105,6 +109,29 @@ namespace stormkit::ecs {
 
     /////////////////////////////////////
     /////////////////////////////////////
+    auto entity_manager::pool_for(component_id type, usize size, delete_cb delete_func) noexcept -> component_pool& {
+        const auto it = pool_of_type_.find(type);
+        if (it != pool_of_type_.end()) return components_[it->second];
+
+        const auto index = as<u32>(std::size(components_));
+        pool_of_type_.emplace(type, index);
+        components_.emplace_back(component_pool { type, size, {}, {}, {}, {}, std::move(delete_func), {} });
+        return components_.back();
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
+    auto entity_manager::emplace_component(component_pool& pool, entity entity, usize size, usize alignment) noexcept -> byte* {
+        const auto slot = as<u32>(std::size(pool.entities));
+        auto*      ptr  = pool.data.allocate(size, alignment);
+        pool.slots.emplace_back(ptr);
+        pool.entities.emplace_back(entity);
+        pool.slot_of.emplace(entity, slot);
+        return ptr;
+    }
+
+    /////////////////////////////////////
+    /////////////////////////////////////
     auto entity_manager::destroy_component(entity entity, component_id type) noexcept -> void {
         EXPECTS(has_entity(entity));
         EXPECTS(has_component(entity, type));
@@ -117,7 +144,12 @@ namespace stormkit::ecs {
 
         const auto last = std::size(pool.entities) - 1;
         if (slot != last) {
-            std::copy_n(pool.slots[last], pool.size, ptr);
+            if (pool.relocate_func) {
+                pool.relocate_func(ptr, pool.slots[last]);
+                if (pool.delete_func) pool.delete_func(pool.slots[last]);
+            } else {
+                std::copy_n(pool.slots[last], pool.size, ptr);
+            }
 
             pool.slot_of.at(pool.entities[last]) = slot;
             pool.entities[slot]                  = pool.entities[last];
