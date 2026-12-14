@@ -8,9 +8,6 @@ module;
 
 #if STORMKIT_OS_IS_WINDOWS
     #include <cstdio>
-
-    #include <fcntl.h>
-    #include <io.h>
 #endif
 
 module stormkit.log.console_sink;
@@ -49,39 +46,11 @@ namespace stormkit::log {
         static auto console_opened = false;
 
         if (not console_opened) {
-            const auto file_type = ::win32::GetFileType(::win32::GetStdHandle(::win32::STD_OUTPUT_HANDLE));
+            const auto state = stormkit::core::open_console();
 
-            if (file_type == ::win32::FILE_TYPE_CHAR) {
+            if (state != stormkit::core::console_state::unavailable) {
+                owns_console_  = (state == stormkit::core::console_state::allocated);
                 console_opened = true;
-            } else if (file_type != ::win32::FILE_TYPE_PIPE) {
-                auto has_console = ::win32::AttachConsole(::win32::ATTACH_PARENT_PROCESS) == ::win32::TRUE;
-
-                if (not has_console) {
-                    has_console   = ::win32::AllocConsole() == ::win32::TRUE;
-                    owns_console_ = has_console;
-                }
-
-                if (has_console) {
-                    auto std_handle = ::win32::GetStdHandle(::win32::STD_INPUT_HANDLE);
-                    auto fd         = _open_osfhandle(std::bit_cast<iptr>(std_handle), _O_TEXT);
-                    auto fp         = _fdopen(fd, "r");
-                    _dup2(_fileno(fp), _fileno(stdin));
-
-                    std_handle = ::win32::GetStdHandle(::win32::STD_OUTPUT_HANDLE);
-                    fd         = _open_osfhandle(std::bit_cast<iptr>(std_handle), _O_TEXT);
-                    fp         = _fdopen(fd, "w");
-                    _dup2(_fileno(fp), _fileno(stdout));
-
-                    std_handle = ::win32::GetStdHandle(::win32::STD_ERROR_HANDLE);
-                    fd         = _open_osfhandle(std::bit_cast<iptr>(std_handle), _O_TEXT);
-                    fp         = _fdopen(fd, "w");
-                    _dup2(_fileno(fp), _fileno(stderr));
-
-                    ::win32::SetConsoleOutputCP(::win32::CP_UTF8);
-                    ::win32::SetConsoleCP(::win32::CP_UTF8);
-
-                    console_opened = true;
-                }
             }
         }
 #endif
