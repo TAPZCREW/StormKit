@@ -65,6 +65,16 @@ namespace stormkit { inline namespace core {
 
             redirect_stream(device, mode, stream);
         }
+
+        /////////////////////////////////////
+        /////////////////////////////////////
+        auto enable_virtual_terminal_processing(::win32::HANDLE handle) noexcept -> void {
+            auto mode = ::win32::DWORD {};
+
+            if (::win32::GetConsoleMode(handle, &mode) == ::win32::FALSE) return;
+
+            ::win32::SetConsoleMode(handle, mode | ::win32::ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+        }
     } // namespace
 
     /////////////////////////////////////
@@ -84,7 +94,10 @@ namespace stormkit { inline namespace core {
     /////////////////////////////////////
     /////////////////////////////////////
     auto open_console(bool allocate) noexcept -> console_state {
-        if (has_console()) return console_state::attached;
+        if (has_console()) {
+            enable_virtual_terminal_processing(::win32::GetStdHandle(::win32::STD_OUTPUT_HANDLE));
+            return console_state::attached;
+        }
 
         auto state = console_state::unavailable;
 
@@ -99,15 +112,20 @@ namespace stormkit { inline namespace core {
             connect_stream(::win32::STD_OUTPUT_HANDLE, "CONOUT$", stdout, "w");
             connect_stream(::win32::STD_ERROR_HANDLE, "CONOUT$", stderr, "w");
 
+            const auto handle = open_console_device(L"CONOUT$", ::win32::GENERIC_READ | ::win32::GENERIC_WRITE);
+
+            enable_virtual_terminal_processing(handle);
+
             if (state == console_state::allocated) {
                 // grow the screen buffer so the output can scroll
-                const auto handle = open_console_device(L"CONOUT$", ::win32::GENERIC_READ | ::win32::GENERIC_WRITE);
-                auto       info   = ::win32::CONSOLE_SCREEN_BUFFER_INFO {};
+                auto info = ::win32::CONSOLE_SCREEN_BUFFER_INFO {};
 
                 ::win32::GetConsoleScreenBufferInfo(handle, &info);
                 info.dwSize.Y = max_console_lines;
                 ::win32::SetConsoleScreenBufferSize(handle, info.dwSize);
             }
+
+            ::win32::CloseHandle(handle);
 
             std::locale::global(std::locale { "" });
             ::win32::SetConsoleOutputCP(::win32::CP_UTF8);
