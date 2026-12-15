@@ -68,6 +68,18 @@ namespace stormkit { inline namespace core {
 
         /////////////////////////////////////
         /////////////////////////////////////
+        auto console_output_handle() noexcept -> ::win32::HANDLE {
+            const auto handle = ::win32::GetStdHandle(::win32::STD_OUTPUT_HANDLE);
+
+            if (::win32::GetFileType(handle) == ::win32::FILE_TYPE_CHAR) return handle;
+
+            const auto fd = get_stdout_fd();
+
+            return fd >= 0 ? reinterpret_cast<::win32::HANDLE>(::_get_osfhandle(fd)) : handle;
+        }
+
+        /////////////////////////////////////
+        /////////////////////////////////////
         auto enable_virtual_terminal_processing(::win32::HANDLE handle) noexcept -> void {
             auto mode = ::win32::DWORD {};
 
@@ -95,7 +107,7 @@ namespace stormkit { inline namespace core {
     /////////////////////////////////////
     auto open_console(bool allocate) noexcept -> console_state {
         if (has_console()) {
-            enable_virtual_terminal_processing(::win32::GetStdHandle(::win32::STD_OUTPUT_HANDLE));
+            enable_virtual_terminal_processing(console_output_handle());
             return console_state::attached;
         }
 
