@@ -1,5 +1,5 @@
 target("framebuffer", function()
-    add_rules("stormkit::example")
+    add_rules("stormkit::example", { subsystem = "windows" })
 
     add_files("src/*.cpp")
 

@@ -1,5 +1,5 @@
 target("textured_cube", function()
-    add_rules("stormkit::example")
+    add_rules("stormkit::example", { subsystem = "windows" })
     add_deps("stormkit::log")
 
     add_files("src/*.cpp", "src/*.cppm", "../common/app.cppm", "../common/app_impl.cpp")

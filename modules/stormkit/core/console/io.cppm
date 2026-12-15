@@ -6,17 +6,21 @@ module;
 
 #include <cstdio>
 
+#include <stormkit/core/api.hpp>
 #include <stormkit/core/platform_macro.hpp>
-
-#if not STORMKIT_OS_IS_WINDOWS
-    #include <unistd.h>
-#endif
 
 export module stormkit.core.console.io;
 
 import std;
+import stormkit.core.types;
 
 export namespace stormkit { inline namespace core {
+    enum class console_state : u8 {
+        unavailable,
+        attached,
+        allocated,
+    };
+
     [[nodiscard]]
     auto get_stderr() noexcept -> std::FILE*;
     [[nodiscard]]
@@ -25,11 +29,17 @@ export namespace stormkit { inline namespace core {
     auto get_stdin() noexcept -> std::FILE*;
 
     [[nodiscard]]
-    auto get_stderr_fd() noexcept -> int;
+    STORMKIT_CORE_API auto get_stderr_fd() noexcept -> int;
     [[nodiscard]]
-    auto get_stdout_fd() noexcept -> int;
+    STORMKIT_CORE_API auto get_stdout_fd() noexcept -> int;
     [[nodiscard]]
-    auto get_stdin_fd() noexcept -> int;
+    STORMKIT_CORE_API auto get_stdin_fd() noexcept -> int;
+
+    STORMKIT_CORE_API
+    auto has_console() noexcept -> bool;
+
+    STORMKIT_CORE_API
+    auto open_console(bool allocate = true) noexcept -> console_state;
 }} // namespace stormkit::core
 
 ////////////////////////////////////////////////////////////////////
@@ -56,38 +66,5 @@ namespace stormkit { inline namespace core {
     STORMKIT_FORCE_INLINE STORMKIT_INTRINSIC
     inline auto get_stdin() noexcept -> std::FILE* {
         return std::bit_cast<std::FILE*>(stdin);
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline auto get_stderr_fd() noexcept -> int {
-#if STORMKIT_OS_IS_WINDOWS
-        return ::_fileno(get_stderr());
-#else
-        return STDERR_FILENO;
-#endif
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline auto get_stdout_fd() noexcept -> int {
-#if STORMKIT_OS_IS_WINDOWS
-        return ::_fileno(get_stdout());
-#else
-        return STDOUT_FILENO;
-#endif
-    }
-
-    /////////////////////////////////////
-    /////////////////////////////////////
-    STORMKIT_FORCE_INLINE
-    inline auto get_stdin_fd() noexcept -> int {
-#if STORMKIT_OS_IS_WINDOWS
-        return ::_fileno(get_stdin());
-#else
-        return STDIN_FILENO;
-#endif
     }
 }} // namespace stormkit::core

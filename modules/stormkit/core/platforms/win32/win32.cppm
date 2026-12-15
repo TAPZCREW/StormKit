@@ -279,6 +279,7 @@ export namespace win32 {
     using ::GetClipboardData;
     using ::GetComputerNameExA;
     using ::GetComputerNameExW;
+    using ::GetConsoleMode;
     using ::GetConsoleScreenBufferInfo;
     using ::GetCurrentProcess;
     using ::GetCurrentProcessToken;
@@ -572,6 +573,7 @@ export namespace win32 {
     using ::SendMessageW;
     using ::SetClipboardData;
     using ::SetConsoleCP;
+    using ::SetConsoleMode;
     using ::SetConsoleOutputCP;
     using ::SetConsoleScreenBufferSize;
     using ::SetCursorPos;
@@ -742,6 +744,12 @@ export namespace win32 {
     inline constexpr auto ATTACH_PARENT_PROCESS
     #pragma pop_macro("ATTACH_PARENT_PROCESS")
       = ATTACH_PARENT_PROCESS;
+
+    #pragma push_macro("ENABLE_VIRTUAL_TERMINAL_PROCESSING")
+    #undef ENABLE_VIRTUAL_TERMINAL_PROCESSING
+    inline constexpr auto ENABLE_VIRTUAL_TERMINAL_PROCESSING
+    #pragma pop_macro("ENABLE_VIRTUAL_TERMINAL_PROCESSING")
+      = ENABLE_VIRTUAL_TERMINAL_PROCESSING;
 
     #pragma push_macro("FILE_TYPE_UNKNOWN")
     #undef FILE_TYPE_UNKNOWN

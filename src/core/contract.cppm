@@ -6,6 +6,10 @@ module;
 
 #include <stormkit/core/platform_macro.hpp>
 
+#if STORMKIT_OS_IS_WINDOWS
+    #include <conio.h>
+#endif
+
 #ifndef STORMKIT_ASSERT
     #define STORMKIT_ASSERT 1
 #endif
@@ -32,7 +36,11 @@ namespace stormkit { inline namespace core {
                 .modifiers = style_modifier::bold | style_modifier::inverse
             } | "[Assertion]"sv;
             if (not cond) [[unlikely]] {
+                // spawn a console when the process has none, so the message is actually visible
+                const auto console = open_console();
+
                 auto lock = std::unique_lock { mutex };
+
                 std::println(get_stderr(),
                              "{} {} failed in \n"
                              "    > file:     {}:{}:{}\n"
@@ -46,9 +54,23 @@ namespace stormkit { inline namespace core {
                              console_style { .fg = console_color::yellow } | location.function_name(),
                              console_style { .fg = console_color::red, .modifiers = style_modifier::bold } | message);
                 std::fflush(get_stderr());
+
 #if defined(__cpp_lib_debugging) and __cpp_lib_debugging >= 202311L
-                if (std::is_debugger_present()) { std::breakpoint(); }
+                if (std::is_debugger_present()) {
+                    std::breakpoint();
+                } else
 #endif
+                  if (console == console_state::allocated) {
+                    // keep the spawned console open until the user has read the message
+                    std::println(get_stdout(), "press any key to continue...");
+                    std::fflush(get_stdout());
+#if STORMKIT_OS_IS_WINDOWS
+                    for (auto waited = 0; waited < 50; ++waited) {
+                        if (::_kbhit()) break;
+                        std::this_thread::sleep_for(100ms);
+                    }
+#endif
+                }
 
                 std::terminate();
             }
